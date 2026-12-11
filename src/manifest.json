@@ -1,0 +1,33 @@
+{
+ "css": [
+  "css/game.css"
+ ],
+ "js": [
+  "core/util.js",
+  "core/kernel.js",
+  "data/states.js",
+  "data/platform.js",
+  "model/ideology.js",
+  "data/rules.js",
+  "world/calendar.js",
+  "world/offices.js",
+  "model/vote.js",
+  "model/dna.js",
+  "world/races.js",
+  "engine/setup.js",
+  "engine/actions.js",
+  "world/world.js",
+  "engine/turn.js",
+  "content/events.js",
+  "ui/modals.js",
+  "ui/map.js",
+  "ui/title.js",
+  "ui/setup.js",
+  "ui/desk.js",
+  "ui/game.js",
+  "ui/night.js",
+  "ui/results.js",
+  "app/persistence.js",
+  "app/boot.js"
+ ]
+}

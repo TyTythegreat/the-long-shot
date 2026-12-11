@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Long Shot 2028</title>
+<meta name="claude:search" content="A turn-based strategy game about running a third-party campaign for U.S. president in 2028. Found a party, choose a candidate, running mate and platform, then campaign state by state: petition for ballot access, buy ads, hold rallies, raise money and try to reach the debate stage. On election night a clickable electoral map fills in as states are called. Similar to political campaign simulators such as The Political Machine or President Infinity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*@CSS*/</style>
+</head>
+<body>
+
+<section id="title" class="screen on">
+ <div class="band">
+  <div class="ttop">
+   <h1>The Long Shot<em>A third-party run for president, 2028</em></h1>
+   <div>
+    <p class="lede">Voters are fed up with both parties. Found a new one, get your name on fifty ballots, fight your way onto the debate stage, and try to break the two-party map on November 7, 2028.</p>
+    <div class="row"><button id="bNew" class="btn big me">Found a new party</button><button id="bCont" class="btn big" hidden>Continue campaign</button><button id="bHow" class="btn">How it works</button></div>
+   </div>
+  </div>
+  <div class="tmap" id="tmap"></div>
+  <div class="tlegend"><span><i style="background:var(--dem)"></i>Leans Democratic</span><span><i style="background:color-mix(in srgb,var(--dem) 45%,var(--land))"></i>Toss-up, tilting D</span><span><i style="background:color-mix(in srgb,var(--rep) 45%,var(--land))"></i>Toss-up, tilting R</span><span><i style="background:var(--rep)"></i>Leans Republican</span><span>The 2028 forecast before your party enters the race</span></div>
+  <div class="facts">
+   <div><b>1968</b><span>The last time a third-party candidate won a state: George Wallace, 46 electoral votes</span></div>
+   <div><b>18.9%</b><span>Ross Perot's share of the 1992 vote, which won him zero electoral votes</span></div>
+   <div><b>62%</b><span>say a third major party is needed, and a record 45% call themselves independents (Gallup, 2025)</span></div>
+   <div><b>270</b><span>electoral votes to win. If nobody gets there, the House picks the president</span></div>
+  </div>
+  <div class="sotr"><b>State of the race · December 2026</b>
+   <p>Democrats won the 2026 midterms in a wave: the House vote by about 14 points, a 56–44 Senate and governor's offices in all seven 2024 swing states. Trump's approval sits near 37%. Neither party has a declared front-runner. Vance and Rubio split Republican primary polls, while Harris, Newsom and Ossoff lead a scattered Democratic field. Voters want an alternative, but only about 1 in 7 say they are very likely to vote for one.</p></div>
+ </div>
+</section>
+
+<section id="setup" class="screen">
+ <div class="sbar"><h2>Found your party</h2><nav class="steps" id="steps"></nav></div>
+ <div class="sgrid"><div id="sform"></div><aside class="sside" id="sside"></aside></div>
+ <div class="snav"><button class="btn" id="sBack">Back</button><button class="btn me" id="sNext">Next</button></div>
+</section>
+
+<section id="game" class="screen">
+ <header class="hud" id="hud"></header>
+ <div class="ggrid">
+  <div class="mapcard">
+   <div class="mhead2"><h3>Campaign map</h3><div class="mtabs" id="mtabs"></div></div>
+   <div id="gmap"></div>
+   <div class="dchips" id="dchips"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+  <aside class="desk"><nav class="dtabs" id="dtabs"></nav><div id="dbody"></div></aside>
+ </div>
+ <div class="lower">
+  <div class="card"><h3>National polls</h3><small>Average of five national polls each turn. Reach 15% to make the debates.</small><div class="fig" id="chart"></div></div>
+  <div class="card"><h3>Campaign wire</h3><ol id="news"></ol></div>
+ </div>
+ <div class="endbar" id="endbar"></div>
+</section>
+
+<section id="night" class="screen">
+ <div class="nhead"><h2>Election night</h2><div class="clock" id="clock">7:00 PM ET</div><div class="row"><button class="btn sm" id="nSpeed">Faster</button><button class="btn sm" id="nSkip">Skip to the end</button></div></div>
+ <div class="evbar" id="evbar"></div>
+ <div class="ngrid"><div><div id="nmap"></div><div class="dchips" id="ndchips"></div></div><aside><div id="nside"></div><ol id="calls"></ol></aside></div>
+</section>
+
+<section id="results" class="screen"><div class="band" id="rbody"></div></section>
+
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div id="mbody"></div></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+'use strict';
+/*@JS*/}
+</script>
+</body>
+</html>

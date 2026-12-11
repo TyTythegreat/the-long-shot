@@ -1,0 +1,40 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
+  await p.goto(require('./lib').url());
+  await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
+  await p.click('#bNew'); await p.click('#steps [data-step="3"]'); await p.waitForTimeout(500);
+  await p.screenshot({ path: require('./lib').shot('r1.png'), fullPage:true });
+  await p.selectOption('#fPreset','6'); await p.waitForTimeout(600);
+  console.log('lib:', await p.$eval('[data-ideo]',e=>e.textContent));
+  await p.click('[data-open="econ"]'); await p.waitForTimeout(300);
+  await p.$eval('[data-lvs="trate"]',e=>{e.value=50;e.dispatchEvent(new Event('input',{bubbles:true}))});
+  await p.click('[data-lv="wtax"][data-o="1"]');
+  await p.click('[data-ptab="gov"]'); await p.click('[data-open="govt"]'); await p.waitForTimeout(300);
+  await p.click('[data-lv="emerg"][data-o="0"]'); await p.click('[data-core="govt"]');
+  await p.screenshot({ path: require('./lib').shot('r2.png') });
+  await p.click('#steps [data-step="5"]'); await p.click('#fLaunch'); await p.waitForTimeout(300);
+  await p.click('#mbody .choice'); await p.click('#mNext'); await p.waitForTimeout(300);
+  await p.screenshot({ path: require('./lib').shot('r3.png') });
+  await p.click('#dtabs [data-tab="plat"]'); await p.waitForTimeout(300);
+  await p.screenshot({ path: require('./lib').shot('r4.png') });
+  await p.click('[data-rev="health"]'); await p.waitForTimeout(200);
+  await p.click('[data-mlv="hsys"][data-o="0"]');
+  await p.screenshot({ path: require('./lib').shot('r5.png') });
+  await p.click('#rvOK'); await p.waitForTimeout(200);
+  console.log('revTurn', await p.evaluate(()=>[__LS.G.revTurn,__LS.G.plat.hsys,__LS.G.hot]));
+  await p.click('#dtabs [data-tab="camp"]');
+  const gb=await p.$('[data-act="gapads"]'); console.log('gap btn disabled', await gb.evaluate(e=>e.disabled));
+  if(!(await gb.evaluate(e=>e.disabled))) await gb.click();
+  await p.click('#bEnd'); await p.waitForTimeout(500);
+  // handle any modals
+  for(let k=0;k<6;k++){const c=await p.$('#mbody .choice'); if(c){await c.click();await p.waitForTimeout(150)} const n=await p.$('#mNext'); if(n){await n.click();await p.waitForTimeout(250)} else break}
+  await p.screenshot({ path: require('./lib').shot('r6.png') });
+  console.log('turn', await p.evaluate(()=>[__LS.G.turn,__LS.G.gapAd,__LS.G.hot]));
+  console.log(errs.length?errs.join('\n'):'NO ERRORS');
+  await b.close();
+})();

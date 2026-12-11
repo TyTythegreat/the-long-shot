@@ -1,0 +1,126 @@
+# Architecture
+
+For the planned releases built on this code, see [ROADMAP.md](ROADMAP.md).
+
+## Build
+
+`index.html` is generated. Never edit it by hand.
+
+```
+src/
+  index.template.html   page shell: <head>, screen markup, /*@CSS*/ and /*@JS*/ markers
+  manifest.json         the CSS and JS files, in load order
+  css/game.css
+  js/…                  modules (below)
+map-data.json           state outlines, inlined where __MAP__ appears
+build.js                concatenates everything into index.html
+```
+
+All modules are concatenated into a single `{ 'use strict'; … }` block, so they share one scope:
+anything declared at the top of a module is visible to the modules after it (function declarations
+are visible everywhere). **Order in `manifest.json` matters for `const`/`let` values used while the
+page loads.** Add a new module by creating the file and listing it in the manifest.
+
+`CHECK=/some/path.js node build.js` also writes the bare script so `node --check` can parse it.
+
+## Modules
+
+| Folder | File | What it holds |
+|---|---|---|
+| core | util.js | `$`, `clamp`, `pick`, `gauss`, formatting helpers, `MAP` |
+| core | kernel.js | `Hooks` (events) and `makeRegistry` (keyed definition lists), `inScope` |
+| data | states.js | Real-world data: 2024 results, 2028 forecast, ballot rules, districts (`DISTS`), entities (`ENT`), House delegations (`HOUSE`) |
+| data | platform.js | Policy levers and issues |
+| data | rules.js | Difficulty levels (`DIFF`), staff, pollsters |
+| model | ideology.js | Compass, party placement, nominees (`NOM`) |
+| model | vote.js | Support model: voter blocs, persuasion, coalition |
+| model | dna.js | Party DNA (type, communities, tone, goals, custom policies) and `shares()`, the core of the vote model |
+| world | calendar.js | Election dates for any year, cycle types (`CYCLES`), the active `SEASON` |
+| world | offices.js | Senate classes, governor cycles, House seats, `seedOffices()`, `racesFor(year)` |
+| world | races.js | Deciding any office: `resolveRace`, voting systems (`RACE_SYSTEMS`), modifiers (`RACE_MODS`) |
+| world | world.js | The persistent world `W`: parties, offices, history; `recordElection`, `nextCycle` |
+| engine | setup.js | `newDraft()` (setup screen state) and `newGame()` (creates campaign `G`) |
+| engine | actions.js | `ACTIONS` registry: every schedulable campaign action and its effect |
+| engine | turn.js | Queue, end-of-turn pipeline (`TURN_PHASES`, `BEAT_TYPES`), passive effects, opponents, money, decay |
+| content | events.js | Random events, endorsements, conventions, debates |
+| ui | modals, map, title, setup, desk, game, night, results | Screens and widgets |
+| app | persistence.js | Save slot, schema and migrations |
+| app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
+
+## The two state objects
+
+- **`G` — one campaign.** Created by `newGame()`, changed every turn, saved after every turn.
+  Every gameplay system reads and writes `G`. It carries `G.wid` (its world) and `G.cycle` (`{year, kind}`).
+- **`W` — the world that outlives a campaign.** Created when a campaign launches (hook `game:new`).
+  Holds parties (`W.parties.P` is yours, `D` and `R` the majors, each with an `org` block for party
+  management), every office and its holder (`W.offices`), the calendar position (`W.cycle`, `W.stage`)
+  and past results (`W.history`). The results screen writes the outcome into `W` (hook
+  `election:decided` → `recordElection`). Nothing in the current game reads `W` back yet.
+
+Saves hold both: `{schema: 3, W, G}` under `longshot.save.v3`.
+
+## Calendar and seasons
+
+`makeSeason(year, kind)` builds a campaign calendar from a cycle type in `CYCLES`:
+turn count, turn length, how long before Election Day it starts, and *beats* (conventions, early
+voting, debates) placed by days before Election Day, so they land on the right turn in any year.
+`setSeason()` makes one active; `tStart`, `tEnd`, `dlTurn`, `daysLeft`, `DEBATES`, `TURNS`,
+`milestones()` and every date shown in the UI follow it. The game currently runs `makeSeason(2028)`.
+
+## Extension points
+
+**Registries** (`X.add({...})`, `X.get(id)`, `X.all()`, `X.where(fn)`):
+
+| Registry | Entries | Used by |
+|---|---|---|
+| `ACTIONS` | `{id, scope, label(q,{who,s}), resolve(g,q,{x,s,vp,bg,rep})}` | the end-of-turn queue |
+| `CYCLES` | `{id, label, playable, turns, turnDays, leadDays, beats}` | `makeSeason` |
+| `RACE_SYSTEMS` | `{id, decide(shares, opts)}`: plurality, rcv, runoff | `resolveRace` |
+| `RACE_MODS` | `{id, apply(shares, race, {g, w})}`: incumbency | `raceShares` |
+| `ORG_ACTIONS` | party-management actions (empty) | future "between elections" screen |
+
+**Ordered lists:** `TURN_PHASES` (`addTurnPhase(phase, {before|after})`) and `BEAT_TYPES` (how a
+calendar beat plays: `now` runs at once, `seq` runs as a modal step before the turn report).
+
+**`scope`:** actions, events and turn phases may list the cycle kinds they apply to
+(`scope:['presidential']`). Missing means every kind. `inScope(def, SEASON.kind)` checks it; random
+events are already filtered this way.
+
+**Hooks** (`Hooks.on(name, fn, {id, pri})`, `Hooks.emit(name, …)`):
+
+| Hook | Arguments | When |
+|---|---|---|
+| `season:set` | season | `setSeason()` |
+| `game:new` | G | end of `newGame()` (the world layer creates `W` here) |
+| `game:resumed` | G, W | a save is continued |
+| `turn:start` | G, rep | start of `endTurn()` |
+| `action:resolved` | q, G, rep | after each queued action |
+| `turn:end` | G, rep | end of a turn, before saving |
+| `election:computed` | G | `computeFinal()` has produced `G.res` |
+| `election:decided` | G, {winner, winnerName, goalMet} | results screen, once per campaign |
+| `world:recorded` | W, record | `recordElection()` finished |
+| `world:advanced` | W, next | `advanceWorld()` |
+| `race:shares` | shares, race, G | inside `raceShares()`, may adjust shares |
+| `save:before` | data | before writing the save |
+
+Hook handlers must not call `Math.random()` unless they are meant to change play.
+
+## Saves and migrations
+
+`app/persistence.js`. `save()` writes `{schema, W, G}`; `loadSave()` reads it and runs `MIGRATIONS`
+one schema step at a time. A schema-1 save (the v1 game's `longshot2028.save.v1`) is imported once,
+only if there is no newer save, and is never written or deleted, so the archived game keeps its own
+save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migration.
+
+## Tests
+
+`tests/` (Playwright, already installed in this environment). `node tests/run.js` runs all of them.
+
+- `determinism.js` replaces `Math.random` with a seeded generator, plays the same campaigns on the
+  archived v1 build and on the current build, and compares the whole campaign state after every turn.
+  **Run it after any refactor that should not change play.** Once a deliberate gameplay change ships,
+  update `ARCHIVE` in the file to point at a new frozen build.
+- `world.test.js` checks the calendar, Senate classes, governor cycles, House seats, race
+  resolution, the world record and save migration.
+- `flow`, `ui`, `ui2`, `save`, `migrate-v1`, `dna` drive the real UI.
+- `sim-basic.js` and `sim-strong.js` are balance simulations (averages printed, no pass/fail).

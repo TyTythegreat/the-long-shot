@@ -1,0 +1,10 @@
+const fs=require('fs');
+const m=JSON.parse(fs.readFileSync(__dirname+'/map-data.json','utf8'));
+const out={};for(const [k,v] of Object.entries(m)) out[k]={d:v.d,c:v.c};
+const src=fs.readFileSync(__dirname+'/src.html','utf8');
+if(src.split('__MAP__').length!==2) throw new Error('placeholder count');
+fs.writeFileSync(__dirname+'/index.html',src.replace('__MAP__',JSON.stringify(out)));
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const js=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+if(process.env.CHECK)fs.writeFileSync(process.env.CHECK,js);
+console.log('built', html.length, 'bytes');

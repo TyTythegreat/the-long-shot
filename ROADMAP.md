@@ -1,0 +1,189 @@
+# Roadmap: from one campaign to a party-management game
+
+## The vision
+
+You run a third party across many elections. Each turn is **one month**. Spend it building the party:
+open state chapters, recruit members and candidates, raise money, shape the platform, and handle your
+officeholders. Elections come up on the calendar: odd-year governor races, midterms, special elections
+and presidential years. You don't run every race yourself. You set the party's **strategy**: which
+races to contest, who runs, where the money goes and what the message is, and the result follows from
+that and from how strong the party is in each state. In a presidential year you can let the party run
+the race from your strategy, or **take direct control** and play the full 18-turn campaign that exists
+today.
+
+Each release below can be played on its own and builds on the one before it. The code they rely on is
+described in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## At a glance
+
+| Release | What the player gets |
+|---|---|
+| R0 Housekeeping | Nothing visible: code kept safe on GitHub, office data filled in |
+| R1 Party headquarters | After 2028, keep going: run the party month by month from January 2029 |
+| R2 Elections from strategy | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
+| R3 Presidential years from the world | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
+| R4 Start options | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
+| R5 Officeholders | Your elected officials face votes, budgets and scandals that move your reputation |
+| R6 Party politics | Factions, internal primaries, defections, alliances and fusion voting |
+| R7 Living rivals | The two major parties respond to you every month; optional other third parties |
+| R8 The long game | Census changes, shifting voter groups, endless mode, legacy score and achievements |
+
+## How every release works
+
+1. Edit files in `src/`, then run `node build.js`.
+2. Add a test in `tests/` and run `node tests/run.js`.
+3. Decide whether the release should change 2028 play.
+   - **No:** `tests/determinism.js` must still pass.
+   - **Yes, on purpose:** freeze the new build in `archive/` and point `ARCHIVE` in `tests/determinism.js` at it.
+4. If `G` or `W` change shape, bump `SAVE_SCHEMA` and add a step to `MIGRATIONS` in `src/js/app/persistence.js`.
+5. Check balance with `tests/sim-strong.js` and `tests/sim-basic.js`. From R2 on, also add a multi-cycle simulation that plays several elections in a row.
+6. Publish to the main artifact and freeze a copy in `archive/`.
+
+## Releases
+
+### R0 — Housekeeping (no gameplay change)
+- Save the project to a GitHub repository. It currently exists only in a temporary cloud session.
+- Research who holds each Senate seat and governorship after the 2026 midterms, and fill them in
+  `seedOffices()` (`src/js/world/offices.js`). Today those holders are `null`.
+
+### R1 — Party headquarters: the monthly loop
+**Player gets:** after the 2028 results, a "What you built" summary (vote share, federal funding,
+ballot lines kept, seats), then **Continue**. Running the party then begins in January 2029, one month
+per turn, with a monthly report and news.
+
+**Party stats** (in `W.parties.P.org`, already created by `world.js`):
+- treasury
+- members and donors
+- a chapter in each state, with strength 0–100
+- name recognition
+- reputation and unity
+- a bench of potential candidates (`W.parties.P.bench`)
+
+**Monthly actions**, each with a cost and a limit of a few HQ actions per month. They are registered in
+`ORG_ACTIONS`, which already exists and is empty:
+- open or grow a state chapter
+- membership drive
+- party fundraiser
+- recruit candidates for the bench
+- media push
+- policy convention: change the platform without the mid-campaign flip-flop penalty
+
+**Build:**
+- `src/js/engine/org.js` (new): the monthly pipeline, modelled on `TURN_PHASES` in `engine/turn.js`.
+- `src/js/ui/hq.js` (new) and an `hq` screen in `src/index.template.html`.
+- `src/js/world/calendar.js`: a month-based `between` cycle type next to the existing ones in `CYCLES`.
+- `src/js/content/events.js`: events with `scope:['between']`. The random-event picker already filters by `scope`.
+- `src/js/ui/results.js`: the summary and the **Continue** button, which calls `advanceWorld()`.
+- `src/js/app/boot.js`: `resume()` sends `W.stage==='between'` to the HQ screen.
+
+**Save:** schema 4.
+
+**Tests:**
+- Play 12 months automatically; money and members stay within sensible ranges.
+- Save and reload mid-year.
+- `determinism.js` still passes for 2028.
+
+### R2 — Elections decided from strategy (odd-year, midterm, special)
+**Player gets:** elections appear on the HQ calendar:
+- 2029: New Jersey and Virginia governors
+- 2030: the midterm (Senate, House and governors)
+- 2031: Kentucky, Louisiana and Mississippi governors
+- special elections, when random events create vacancies
+
+A few months before each election, one strategy screen sets the party's plan:
+- which races to contest (from `racesFor(year)`)
+- which bench candidate runs where
+- how to split the election budget
+- the national message
+
+On election day the results arrive as a summary: seats won, a map, and close races.
+
+**Build:**
+- Results use `resolveRace()` (`src/js/world/races.js`). New modifiers in `RACE_MODS` account for:
+  - chapter strength
+  - spending
+  - candidate quality
+  - party reputation
+  - the national mood, including the usual midterm loss for the president's party
+- `forecastFor(year, W)` (new): each cycle's starting map is the last result plus the national swing, instead of fixed 2028 data.
+- Vacancies go into `SPECIALS`; `racesFor()` already includes them.
+- Results are written to `W.offices` and `W.history`. `recordElection()` in `world/world.js` gets a non-presidential path.
+
+**Save:** schema 5.
+
+**Tests:**
+- A multi-cycle simulation from 2029 to 2031: seat counts are plausible and no errors occur.
+- Strong strategy beats weak strategy on average.
+
+### R3 — Presidential years from the world (2032 and later)
+**Player gets:** in a presidential year, HQ asks who your nominee is: someone from the bench or your
+previous candidate. Then you choose how to run the race.
+- **Party-run** (default): a handful of big decisions:
+  - running mate
+  - target states
+  - message
+  - debate approach
+  - budget
+
+  The result is resolved like `computeFinal()` (`src/js/ui/night.js`), with broad modifiers.
+- **Take direct control:** the full 18-turn campaign from today's game. It starts from the world:
+  - ballot lines you already hold start as on the ballot
+  - name recognition and chapters carry over
+  - federal funding arrives if you earned it
+
+Either way the result goes back through `recordElection()` and HQ resumes.
+
+**Build:**
+- `campaignFromWorld(W, year)` (new), built from `newGame()` in `src/js/engine/setup.js`.
+- A nominee generator for each cycle to replace the fixed 2028 `NOM` list (`src/js/model/ideology.js`): an incumbent running again, or an open field.
+- `makeSeason(year)` already produces the right calendar for any year.
+
+**Tests:** play 2028 → HQ → 2030 → HQ → 2032 both ways (party-run and direct control).
+
+After R3 the full loop works: one cycle after another, indefinitely.
+
+### R4 — Start options
+**Player gets:** two ways to start.
+- **Found a party in 2027:** start at HQ, contest the 2027 governor races, then decide how to run 2028.
+- **Jump into the 2028 campaign:** today's game.
+
+**Build:** reuse the setup screens (`src/js/ui/setup.js`), with `W` created directly from the draft.
+
+### R5 — Officeholders and reputation
+**Player gets:** once your party holds offices, its officeholders face monthly choices: key votes,
+budgets and scandals. These move reputation, unity and donors.
+
+**Build:** events with `scope:['between']` that trigger on your seats in `W.offices`.
+
+### R6 — Party politics
+- **Factions** inside your party with platform demands. Ignore them and unity falls; at worst they split off or run a primary challenge.
+- **Internal primaries** for major nominations.
+- **Defections:** officeholders from other parties may switch to yours.
+- **Alliances:**
+  - fusion voting in New York and Connecticut
+  - deals with a major party not to run against each other
+
+### R7 — Living rivals
+- The Democrats and Republicans act every month: they adopt your popular issues, move their platforms, and target your strongholds.
+- Optionally, other third parties compete for the same voters.
+
+### R8 — The long game
+- **Reapportionment** after the 2030 census, which changes electoral votes and House seats from 2032.
+- **Demographic drift:** voter groups change in size over decades.
+- **Endless mode** through 2040 and beyond.
+- **Legacy score and achievements:** first House seat, first governor, first Senate seat, the White House.
+
+### Ongoing, alongside any release
+- Data refreshes: polls, likely nominees, ballot-access law.
+- Difficulty tuning across multiple cycles.
+- UI polish.
+
+## Data that will need updating
+
+| Data | Where | Note |
+|---|---|---|
+| Officeholders after the 2026 midterms | `world/offices.js` | Senate and governor holders are `null` (R0) |
+| House delegations | `HOUSE` in `data/states.js` | Estimated in December 2026; official counts pending |
+| Ballot-access rules | `data/states.js` | Approximated from 2024 law |
+| Ballot-line retention thresholds | `PARTY_RULES` in `world/world.js` | One 5% rule for all states; real thresholds vary |
+| Reapportionment after the 2030 census | `data/states.js` | Changes electoral votes from 2032 (R8) |
