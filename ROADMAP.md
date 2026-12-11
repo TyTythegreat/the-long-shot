@@ -18,7 +18,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Release | What the player gets |
 |---|---|
-| R0 Housekeeping | Nothing visible: code kept safe on GitHub, office data filled in |
+| R0 Housekeeping ✅ | Nothing visible: code kept safe on GitHub, office data filled in |
 | R1 Party headquarters | After 2028, keep going: run the party month by month from January 2029 |
 | R2 Elections from strategy | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
 | R3 Presidential years from the world | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
@@ -41,10 +41,12 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Releases
 
-### R0 — Housekeeping (no gameplay change)
-- Save the project to a GitHub repository. It currently exists only in a temporary cloud session.
-- Research who holds each Senate seat and governorship after the 2026 midterms, and fill them in
-  `seedOffices()` (`src/js/world/offices.js`). Today those holders are `null`.
+### R0 — Housekeeping (no gameplay change) — **done**
+- ✅ Project saved to GitHub (`TyTythegreat/the-long-shot`).
+- ✅ Every Senate seat and governorship after the 2026 midterms is in `src/js/data/officeholders.js`
+  (research: `docs/research/officeholders-2026.md`). January 2027: Senate 54 D + 2 I (caucus D) vs
+  44 R; governors 30 D vs 20 R. Rows from a single source are marked `unconfirmed`. The Minnesota and
+  Tennessee Senate appointees are `pending` until named, and their special elections (2027, 2028) are in `SPECIALS`.
 
 ### R1 — Party headquarters: the monthly loop
 **Player gets:** after the 2028 results, a "What you built" summary (vote share, federal funding,
@@ -182,7 +184,7 @@ budgets and scandals. These move reputation, unity and donors.
 
 | Data | Where | Note |
 |---|---|---|
-| Officeholders after the 2026 midterms | `world/offices.js` | Senate and governor holders are `null` (R0) |
+| Officeholders | `data/officeholders.js` | As of Dec 11, 2026; re-check unconfirmed rows, name the MN and TN appointees, update after each election |
 | House delegations | `HOUSE` in `data/states.js` | Estimated in December 2026; official counts pending |
 | Ballot-access rules | `data/states.js` | Approximated from 2024 law |
 | Ballot-line retention thresholds | `PARTY_RULES` in `world/world.js` | One 5% rule for all states; real thresholds vary |

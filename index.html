@@ -613,6 +613,168 @@ const CLOSE={GA:19,IN:19,KY:19,SC:19,VT:19,VA:19,NC:19.5,OH:19.5,WV:19.5,AL:20,C
 const HOUSE={AL:'R',AK:'R',AZ:'D',AR:'R',CA:'D',CO:'D',CT:'D',DE:'D',FL:'R',GA:'R',HI:'D',ID:'R',IL:'D',IN:'R',IA:'T',KS:'R',KY:'R',LA:'R',ME:'D',MD:'D',MA:'D',MI:'D',MN:'D',MS:'R',MO:'R',MT:'R',NE:'R',NV:'D',NH:'D',NJ:'D',NM:'D',NY:'D',NC:'T',ND:'R',OH:'R',OK:'R',OR:'D',PA:'D',RI:'D',SC:'R',SD:'R',TN:'R',TX:'R',UT:'R',VT:'D',VA:'D',WA:'D',WV:'R',WI:'T',WY:'R'};
 const HISTORY=[['Theodore Roosevelt','1912',.274,88],['Millard Fillmore','1856',.215,8],['Ross Perot','1992',.189,0],['Robert La Follette','1924',.166,13],['George Wallace','1968',.135,46],['Ross Perot','1996',.084,0],['John Anderson','1980',.066,0],['Gary Johnson','2016',.033,0],['Ralph Nader','2000',.027,0],['Strom Thurmond','1948',.024,39]];
 
+/* ===== Officeholders, January 2027 =====
+ Who holds each Senate seat and governorship after the November 2026 midterms.
+ Researched December 11, 2026 (docs/research/officeholders-2026.md). Most results came from news
+ search snippets rather than certified returns, so each row carries a status:
+ c = confirmed (two or more sources, or certified), u = unconfirmed (one source), p = pending appointment.
+ senate['ST-class']: [name, party, caucus, next election year, flipped in 2026 (1/0), status]
+ governor['ST']:     [name, party, next election year, term-limited at next election (1/0/null = unclear), flipped in 2026, status]
+ Independents (party 'I') list the party they caucus with. */
+const OFFICEHOLDERS={asOf:'2026-12-11',
+ senate:{
+  'AL-2':["Barry Moore", "R", "R", 2032, 0, "c"],
+  'AL-3':["Katie Britt", "R", "R", 2028, 0, "c"],
+  'AK-2':["Mary Peltola", "D", "D", 2032, 1, "c"],
+  'AK-3':["Lisa Murkowski", "R", "R", 2028, 0, "c"],
+  'AZ-1':["Ruben Gallego", "D", "D", 2030, 0, "c"],
+  'AZ-3':["Mark Kelly", "D", "D", 2028, 0, "c"],
+  'AR-2':["Tom Cotton", "R", "R", 2032, 0, "c"],
+  'AR-3':["John Boozman", "R", "R", 2028, 0, "c"],
+  'CA-1':["Adam Schiff", "D", "D", 2030, 0, "c"],
+  'CA-3':["Alex Padilla", "D", "D", 2028, 0, "c"],
+  'CO-2':["John Hickenlooper", "D", "D", 2032, 0, "c"],
+  'CO-3':["Michael Bennet", "D", "D", 2028, 0, "c"],
+  'CT-1':["Chris Murphy", "D", "D", 2030, 0, "c"],
+  'CT-3':["Richard Blumenthal", "D", "D", 2028, 0, "c"],
+  'DE-1':["Lisa Blunt Rochester", "D", "D", 2030, 0, "c"],
+  'DE-2':["Chris Coons", "D", "D", 2032, 0, "c"],
+  'FL-1':["Rick Scott", "R", "R", 2030, 0, "c"],
+  'FL-3':["Ashley Moody", "R", "R", 2028, 0, "c"],
+  'GA-2':["Jon Ossoff", "D", "D", 2032, 0, "c"],
+  'GA-3':["Raphael Warnock", "D", "D", 2028, 0, "c"],
+  'HI-1':["Mazie Hirono", "D", "D", 2030, 0, "c"],
+  'HI-3':["Brian Schatz", "D", "D", 2028, 0, "c"],
+  'ID-2':["Jim Risch", "R", "R", 2032, 0, "u"],
+  'ID-3':["Mike Crapo", "R", "R", 2028, 0, "c"],
+  'IL-2':["Juliana Stratton", "D", "D", 2032, 0, "c"],
+  'IL-3':["Tammy Duckworth", "D", "D", 2028, 0, "c"],
+  'IN-1':["Jim Banks", "R", "R", 2030, 0, "c"],
+  'IN-3':["Todd Young", "R", "R", 2028, 0, "c"],
+  'IA-2':["Josh Turek", "D", "D", 2032, 1, "c"],
+  'IA-3':["Chuck Grassley", "R", "R", 2028, 0, "c"],
+  'KS-2':["Adam Hamilton", "D", "D", 2032, 1, "c"],
+  'KS-3':["Jerry Moran", "R", "R", 2028, 0, "c"],
+  'KY-2':["Andy Barr", "R", "R", 2032, 0, "c"],
+  'KY-3':["Rand Paul", "R", "R", 2028, 0, "c"],
+  'LA-2':["Julia Letlow", "R", "R", 2032, 0, "c"],
+  'LA-3':["John Kennedy", "R", "R", 2028, 0, "c"],
+  'ME-1':["Angus King", "I", "D", 2030, 0, "c"],
+  'ME-2':["Troy Jackson", "D", "D", 2032, 1, "c"],
+  'MD-1':["Angela Alsobrooks", "D", "D", 2030, 0, "c"],
+  'MD-3':["Chris Van Hollen", "D", "D", 2028, 0, "c"],
+  'MA-1':["Elizabeth Warren", "D", "D", 2030, 0, "c"],
+  'MA-2':["Ed Markey", "D", "D", 2032, 0, "c"],
+  'MI-1':["Elissa Slotkin", "D", "D", 2030, 0, "c"],
+  'MI-2':["Abdul El-Sayed", "D", "D", 2032, 0, "c"],
+  'MN-1':["Appointee to be named", "D", "D", 2027, 0, "p"],
+  'MN-2':["Peggy Flanagan", "D", "D", 2032, 0, "c"],
+  'MS-1':["Roger Wicker", "R", "R", 2030, 0, "c"],
+  'MS-2':["Scott Colom", "D", "D", 2032, 1, "c"],
+  'MO-1':["Josh Hawley", "R", "R", 2030, 0, "c"],
+  'MO-3':["Eric Schmitt", "R", "R", 2028, 0, "c"],
+  'MT-1':["Tim Sheehy", "R", "R", 2030, 0, "c"],
+  'MT-2':["Kurt Alme", "R", "R", 2032, 0, "c"],
+  'NE-1':["Deb Fischer", "R", "R", 2030, 0, "c"],
+  'NE-2':["Pete Ricketts", "R", "R", 2032, 0, "c"],
+  'NV-1':["Jacky Rosen", "D", "D", 2030, 0, "c"],
+  'NV-3':["Catherine Cortez Masto", "D", "D", 2028, 0, "c"],
+  'NH-2':["Chris Pappas", "D", "D", 2032, 0, "c"],
+  'NH-3':["Maggie Hassan", "D", "D", 2028, 0, "c"],
+  'NJ-1':["Andy Kim", "D", "D", 2030, 0, "c"],
+  'NJ-2':["Cory Booker", "D", "D", 2032, 0, "u"],
+  'NM-1':["Martin Heinrich", "D", "D", 2030, 0, "c"],
+  'NM-2':["Ben Ray Luján", "D", "D", 2032, 0, "u"],
+  'NY-1':["Kirsten Gillibrand", "D", "D", 2030, 0, "c"],
+  'NY-3':["Chuck Schumer", "D", "D", 2028, 0, "c"],
+  'NC-2':["Roy Cooper", "D", "D", 2032, 1, "c"],
+  'NC-3':["Ted Budd", "R", "R", 2028, 0, "c"],
+  'ND-1':["Kevin Cramer", "R", "R", 2030, 0, "c"],
+  'ND-3':["John Hoeven", "R", "R", 2028, 0, "c"],
+  'OH-1':["Bernie Moreno", "R", "R", 2030, 0, "c"],
+  'OH-3':["Sherrod Brown", "D", "D", 2028, 1, "c"],
+  'OK-2':["Kevin Hern", "R", "R", 2032, 0, "c"],
+  'OK-3':["James Lankford", "R", "R", 2028, 0, "c"],
+  'OR-2':["Jeff Merkley", "D", "D", 2032, 0, "u"],
+  'OR-3':["Ron Wyden", "D", "D", 2028, 0, "c"],
+  'PA-1':["Dave McCormick", "R", "R", 2030, 0, "c"],
+  'PA-3':["John Fetterman", "D", "D", 2028, 0, "c"],
+  'RI-1':["Sheldon Whitehouse", "D", "D", 2030, 0, "c"],
+  'RI-2':["Jack Reed", "D", "D", 2032, 0, "u"],
+  'SC-2':["Annie Andrews", "D", "D", 2032, 1, "c"],
+  'SC-3':["Tim Scott", "R", "R", 2028, 0, "c"],
+  'SD-2':["Mike Rounds", "R", "R", 2032, 0, "u"],
+  'SD-3':["John Thune", "R", "R", 2028, 0, "c"],
+  'TN-1':["Appointee to be named", "R", "R", 2028, 0, "p"],
+  'TN-2':["Bill Hagerty", "R", "R", 2032, 0, "c"],
+  'TX-1':["Ted Cruz", "R", "R", 2030, 0, "c"],
+  'TX-2':["James Talarico", "D", "D", 2032, 1, "c"],
+  'UT-1':["John Curtis", "R", "R", 2030, 0, "c"],
+  'UT-3':["Mike Lee", "R", "R", 2028, 0, "c"],
+  'VT-1':["Bernie Sanders", "I", "D", 2030, 0, "c"],
+  'VT-3':["Peter Welch", "D", "D", 2028, 0, "c"],
+  'VA-1':["Tim Kaine", "D", "D", 2030, 0, "c"],
+  'VA-2':["Mark Warner", "D", "D", 2032, 0, "c"],
+  'WA-1':["Maria Cantwell", "D", "D", 2030, 0, "c"],
+  'WA-3':["Patty Murray", "D", "D", 2028, 0, "c"],
+  'WV-1':["Jim Justice", "R", "R", 2030, 0, "c"],
+  'WV-2':["Shelley Moore Capito", "R", "R", 2032, 0, "c"],
+  'WI-1':["Tammy Baldwin", "D", "D", 2030, 0, "c"],
+  'WI-3':["Ron Johnson", "R", "R", 2028, 0, "c"],
+  'WY-1':["John Barrasso", "R", "R", 2030, 0, "c"],
+  'WY-2':["Harriet Hageman", "R", "R", 2032, 0, "c"]},
+ governor:{
+  AL:["Tommy Tuberville", "R", 2030, 0, 0, "u"],
+  AK:["Jonathan Kreiss-Tomkins", "D", 2030, 0, 1, "c"],
+  AZ:["Katie Hobbs", "D", 2030, 1, 0, "c"],
+  AR:["Sarah Huckabee Sanders", "R", 2030, 1, 0, "c"],
+  CA:["Xavier Becerra", "D", 2030, 0, 0, "c"],
+  CO:["Phil Weiser", "D", 2030, 0, 0, "c"],
+  CT:["Ned Lamont", "D", 2030, 0, 0, "c"],
+  DE:["Matt Meyer", "D", 2028, 0, 0, "c"],
+  FL:["Byron Donalds", "R", 2030, 0, 0, "c"],
+  GA:["Keisha Lance Bottoms", "D", 2030, 0, 1, "c"],
+  HI:["Josh Green", "D", 2030, 1, 0, "c"],
+  ID:["Brad Little", "R", 2030, 0, 0, "c"],
+  IL:["JB Pritzker", "D", 2030, 0, 0, "c"],
+  IN:["Mike Braun", "R", 2028, 0, 0, "c"],
+  IA:["Rob Sand", "D", 2030, 0, 1, "c"],
+  KS:["Cindy Holscher", "D", 2030, 0, 0, "c"],
+  KY:["Andy Beshear", "D", 2027, 1, 0, "c"],
+  LA:["Jeff Landry", "R", 2027, 0, 0, "c"],
+  ME:["Hannah Pingree", "D", 2030, 0, 0, "c"],
+  MD:["Wes Moore", "D", 2030, 1, 0, "c"],
+  MA:["Maura Healey", "D", 2030, 0, 0, "c"],
+  MI:["Jocelyn Benson", "D", 2030, 0, 0, "c"],
+  MN:["Amy Klobuchar", "D", 2030, 0, 0, "c"],
+  MS:["Tate Reeves", "R", 2027, 1, 0, "c"],
+  MO:["Mike Kehoe", "R", 2028, 0, 0, "c"],
+  MT:["Greg Gianforte", "R", 2028, 1, 0, "c"],
+  NE:["Jim Pillen", "R", 2030, 1, 0, "c"],
+  NV:["Aaron Ford", "D", 2030, 0, 1, "c"],
+  NH:["Kelly Ayotte", "R", 2028, 0, 0, "c"],
+  NJ:["Mikie Sherrill", "D", 2029, 0, 0, "c"],
+  NM:["Deb Haaland", "D", 2030, 0, 0, "c"],
+  NY:["Kathy Hochul", "D", 2030, 0, 0, "c"],
+  NC:["Josh Stein", "D", 2028, 0, 0, "c"],
+  ND:["Kelly Armstrong", "R", 2028, 0, 0, "c"],
+  OH:["Amy Acton", "D", 2030, 0, 1, "c"],
+  OK:["Mike Mazzei", "R", 2030, 0, 0, "u"],
+  OR:["Tina Kotek", "D", 2030, 1, 0, "c"],
+  PA:["Josh Shapiro", "D", 2030, 1, 0, "c"],
+  RI:["Helena Foulkes", "D", 2030, 0, 0, "c"],
+  SC:["Alan Wilson", "R", 2030, 0, 0, "u"],
+  SD:["Larry Rhoden", "R", 2030, null, 0, "c"],
+  TN:["Marsha Blackburn", "R", 2030, 0, 0, "c"],
+  TX:["Gina Hinojosa", "D", 2030, 0, 1, "c"],
+  UT:["Spencer Cox", "R", 2028, 0, 0, "c"],
+  VT:["Phil Scott", "R", 2028, 0, 0, "c"],
+  VA:["Abigail Spanberger", "D", 2029, 1, 0, "c"],
+  WA:["Bob Ferguson", "D", 2028, 0, 0, "c"],
+  WV:["Patrick Morrisey", "R", 2028, 0, 0, "c"],
+  WI:["David Crowley", "D", 2030, 0, 0, "c"],
+  WY:["Eric Barlow", "R", 2030, 0, 0, "c"]}};
+
 /* ===== Platform: policy levers =====
  Each issue holds several policy levers. A lever is either a choice (pick one) or a slider (any value; the
  numbers between stops are interpolated). Every stop is [label or value, lean -2..2, national support %,
@@ -984,8 +1146,7 @@ function milestones(){const m={};if(SM.TX)m[dlTurn(SM.TX)]='TX deadline';
 /* ===== Offices and the election schedule =====
  Every federal and statewide office the game may contest, and which ones are up in a given year.
  Used today only by the save and the docs; future midterm and down-ballot features read it.
- Holders: the presidency and the House delegations (HOUSE, see data/states.js) are filled in.
- Senate seats and governorships after the 2026 midterms still need sourcing: holder is null until then. */
+ Holders come from OFFICEHOLDERS (data/officeholders.js, January 2027) and HOUSE (data/states.js). */
 const SENATE_CLASS={
  1:'AZ CA CT DE FL HI IN ME MD MA MI MN MS MO MT NE NV NJ NM NY ND OH PA RI TN TX UT VT VA WA WV WI WY'.split(' '),
  2:'AL AK AR CO DE GA ID IL IA KS KY LA ME MA MI MN MS MT NE NH NJ NM NC OK OR RI SC SD TN TX VA WV WY'.split(' '),
@@ -1002,15 +1163,22 @@ const GOV_TWO_YEAR=['NH','VT'];
 const govUp=(ab,y)=>GOV_TWO_YEAR.includes(ab)?y%2===0:(GOV_CYCLE[y%4]||[]).includes(ab);
 /* Electoral votes minus two. Maine's and Nebraska's statewide entries carry only their 2 at-large votes, so count their districts. */
 const houseSeats=ab=>ab==='DC'?0:SM[ab].ev-2+DISTS.filter(d=>d[1]===ab).length;
-/* Special elections are added here as they are scheduled: {office:'sen-OH-3',year:2026,reason:'vacancy'}. */
-const SPECIALS=[];
+/* Special elections, as they are scheduled. Senators elected governor in 2026 appoint successors who serve until these. */
+const SPECIALS=[
+ {office:'sen-MN-1',year:2027,reason:'Klobuchar elected governor; appointee serves until the special election'},
+ {office:'sen-TN-1',year:2028,reason:'Blackburn elected governor; appointee serves until the special election'}];
 const OFFICE_KIND={pres:'president',sen:'senate',gov:'governor',house:'house'};
+const HOLDER_STATUS={c:'confirmed',u:'unconfirmed',p:'pending appointment'};
+function senHolder(ab,cls){const r=OFFICEHOLDERS.senate[`${ab}-${cls}`];if(!r)return null;
+ return{name:r[0],party:r[1],caucus:r[2],next:r[3],flipped2026:!!r[4],status:HOLDER_STATUS[r[5]],asOf:OFFICEHOLDERS.asOf}}
+function govHolder(ab){const r=OFFICEHOLDERS.governor[ab];if(!r)return null;
+ return{name:r[0],party:r[1],next:r[2],termLimited:r[3],flipped2026:!!r[4],status:HOLDER_STATUS[r[5]],asOf:OFFICEHOLDERS.asOf}}
 
 function seedOffices(){
  const o={pres:{id:'pres',kind:'president',st:'US',seats:1,holder:{party:'R',name:'Donald Trump',since:2025,termLimited:true}}};
- for(const [cls,list] of Object.entries(SENATE_CLASS))for(const ab of list)o[`sen-${ab}-${cls}`]={id:`sen-${ab}-${cls}`,kind:'senate',st:ab,cls:+cls,seats:1,holder:null};
+ for(const [cls,list] of Object.entries(SENATE_CLASS))for(const ab of list)o[`sen-${ab}-${cls}`]={id:`sen-${ab}-${cls}`,kind:'senate',st:ab,cls:+cls,seats:1,holder:senHolder(ab,+cls)};
  for(const s of STATES){if(s.ab==='DC')continue;
-  o['gov-'+s.ab]={id:'gov-'+s.ab,kind:'governor',st:s.ab,seats:1,holder:null};
+  o['gov-'+s.ab]={id:'gov-'+s.ab,kind:'governor',st:s.ab,seats:1,holder:govHolder(s.ab)};
   o['house-'+s.ab]={id:'house-'+s.ab,kind:'house',st:s.ab,seats:houseSeats(s.ab),control:HOUSE[s.ab]||null,holders:null}}
  return o}
 /* All regularly scheduled races in a year, plus any specials. Each race: {id,office,kind,st,year,seats}. */
@@ -1019,7 +1187,7 @@ function racesFor(y){const out=[],add=(office,kind,st,seats=1,extra={})=>out.pus
  if(y%2===0){for(const [cls,list] of Object.entries(SENATE_CLASS))if(senateUp(+cls,y))for(const ab of list)add(`sen-${ab}-${cls}`,'senate',ab);
   for(const s of STATES)if(s.ab!=='DC')add('house-'+s.ab,'house',s.ab,houseSeats(s.ab))}
  for(const s of STATES)if(s.ab!=='DC'&&govUp(s.ab,y))add('gov-'+s.ab,'governor',s.ab);
- for(const sp of SPECIALS)if(sp.year===y){const[k,st]=sp.office.split('-');add(sp.office,OFFICE_KIND[k],st,1,{special:true,reason:sp.reason})}
+ for(const sp of SPECIALS)if(sp.year===y&&!out.some(r=>r.office===sp.office)){const[k,st]=sp.office.split('-');add(sp.office,OFFICE_KIND[k],st,1,{special:true,reason:sp.reason})}
  return out}
 
 /* ===== Model ===== */
@@ -1254,7 +1422,7 @@ const systemFor=race=>RACE_SYSTEM_BY_STATE[race.st]||'plurality';
 /* Modifiers applied to a race's shares, in order. Each returns new shares (or nothing to keep them). */
 const RACE_MODS=makeRegistry('race modifier');
 RACE_MODS.add({id:'incumbency',pts:.03,apply(sh,race,{w}){const o=w&&w.offices[race.office],h=o&&o.holder;if(!h)return;
- const k={P:'t',D:'d',R:'r'}[h.party];if(!k)return;const out={...sh};out[k]+=this.pts;
+ const k={P:'t',D:'d',R:'r'}[h.party==='I'?h.caucus:h.party];if(!k)return;const out={...sh};out[k]+=this.pts;
  for(const j of['t','d','r'])if(j!==k)out[j]-=this.pts*sh[j]/(1-sh[k]);return out}});
 function raceShares(race,g=G,mode='proj'){
  const e=ENT.find(x=>x.id===race.st&&!x.dist);const v=shares(e,g,mode);let sh={t:v.t,d:v.d,r:v.r};

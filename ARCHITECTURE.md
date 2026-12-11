@@ -29,6 +29,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
 |---|---|---|
 | core | util.js | `$`, `clamp`, `pick`, `gauss`, formatting helpers, `MAP` |
 | core | kernel.js | `Hooks` (events) and `makeRegistry` (keyed definition lists), `inScope` |
+| data | officeholders.js | Every senator and governor as of January 2027, with a confirmed/unconfirmed status per row |
 | data | states.js | Real-world data: 2024 results, 2028 forecast, ballot rules, districts (`DISTS`), entities (`ENT`), House delegations (`HOUSE`) |
 | data | platform.js | Policy levers and issues |
 | data | rules.js | Difficulty levels (`DIFF`), staff, pollsters |

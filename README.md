@@ -9,4 +9,5 @@ third-party run for president in 2028. The code is organised so later updates ca
 - **Test:** `node tests/run.js` (about 5 minutes; `--quick` skips the balance simulation).
 - **How the code fits together:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **How to add the planned features:** [ROADMAP.md](ROADMAP.md)
+- **Research behind the data:** `docs/research/`
 - **The single-election version, frozen:** `archive/v1-2028-campaign/` (also published as its own artifact).
