@@ -19,7 +19,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | Release | What the player gets |
 |---|---|
 | R0 Housekeeping ✅ | Nothing visible: code kept safe on GitHub, office data filled in |
-| R1 Party headquarters | After 2028, keep going: run the party month by month from January 2029 |
+| R1 Party headquarters ✅ | After 2028, keep going: run the party month by month from January 2029 |
 | R2 Elections from strategy | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
 | R3 Presidential years from the world | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
 | R4 Start options | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
@@ -48,7 +48,13 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
   44 R; governors 30 D vs 20 R. Rows from a single source are marked `unconfirmed`. The Minnesota and
   Tennessee Senate appointees are `pending` until named, and their special elections (2027, 2028) are in `SPECIALS`.
 
-### R1 — Party headquarters: the monthly loop
+### R1 — Party headquarters: the monthly loop — **done**
+> Shipped: results screen "What you built" + **Run the party**; monthly HQ screen (map of chapter strength,
+> last result and governors; tabs for this month, state, candidates, elections, platform); 7 actions incl.
+> the policy convention; 10 events; national-support chart; save schema 4; `tests/hq.test.js`.
+> Not yet: elections on the calendar pass uncontested, and offices are not updated by the 2028 down-ballot
+> or later races. Both come with R2.
+
 **Player gets:** after the 2028 results, a "What you built" summary (vote share, federal funding,
 ballot lines kept, seats), then **Continue**. Running the party then begins in January 2029, one month
 per turn, with a monthly report and news.

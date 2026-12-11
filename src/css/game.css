@@ -216,11 +216,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .fig{position:relative;min-height:240px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font:600 12px Barlow,sans-serif;fill:var(--mute)}
-#news{list-style:none;margin:6px 0 0;padding:0;max-height:260px;overflow:auto}
-#news li{padding:6px 0 6px 12px;border-left:3px solid var(--line);margin-bottom:6px;font-size:14px}
-#news li.good{border-color:var(--good)}
-#news li.bad{border-color:var(--bad)}
-#news li small{display:block}
+#news,#hqnews{list-style:none;margin:6px 0 0;padding:0;max-height:260px;overflow:auto}
+#news li,#hqnews li{padding:6px 0 6px 12px;border-left:3px solid var(--line);margin-bottom:6px;font-size:14px}
+#news li.good,#hqnews li.good{border-color:var(--good)}
+#news li.bad,#hqnews li.bad{border-color:var(--bad)}
+#news li small,#hqnews li small{display:block}
 .endbar{display:none}
 
 /* modal */
@@ -418,3 +418,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .goalr{max-width:760px;margin:10px 0 14px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:15px;animation:tabIn .5s ease both}
 .goalr span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .goalr.ok{border-color:var(--good)}.goalr.ok span{color:var(--good)}.goalr.no span{color:var(--bad)}
+
+/* ===== Party headquarters ===== */
+#hq .htop{grid-template-columns:auto auto auto minmax(0,1fr) auto auto}
+.nextel{line-height:1.15;text-align:right;max-width:220px}
+.nextel b{font:700 20px/1 var(--disp);display:block;color:var(--me)}
+.nextel small{font-size:12px;display:block}
+.chbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.chbar i{height:10px;border-radius:5px;background:var(--panel);overflow:hidden}
+.chbar s{display:block;height:100%;background:var(--me);transition:width .5s ease}
+.bench{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bench b{display:block;font:700 17px/1.1 var(--disp)}
+.bench small{display:block;font-size:12px;color:var(--mute)}
+.qp{display:inline-flex;gap:2px;margin-top:4px}
+.qp i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+.qp i.on{background:var(--me)}
+.rbuilt{border:2px solid var(--me);border-radius:18px;padding:14px 18px;margin:16px 0;max-width:760px}
+.rbuilt h3{margin:0 0 6px}
+@media (max-width:900px){#hq .htop{grid-template-columns:1fr 1fr}.nextel{text-align:left}}

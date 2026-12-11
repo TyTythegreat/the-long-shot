@@ -19,7 +19,9 @@
   "engine/actions.js",
   "world/world.js",
   "engine/turn.js",
+  "engine/org.js",
   "content/events.js",
+  "content/hq-events.js",
   "ui/modals.js",
   "ui/map.js",
   "ui/title.js",
@@ -28,6 +30,7 @@
   "ui/game.js",
   "ui/night.js",
   "ui/results.js",
+  "ui/hq.js",
   "app/persistence.js",
   "app/boot.js"
  ]

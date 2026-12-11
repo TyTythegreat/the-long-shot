@@ -1,0 +1,123 @@
+/* ===== Party headquarters screen ===== */
+let hqMapBuilt=false;
+const HQ_MODES=[['ch','Chapter strength'],['res','Last result'],['gov','Governors']];
+const hqParty=()=>W.parties.P;
+function showHQ(){if(!W||!W.hq)return;setColor(hqParty().color);hqMapBuilt=false;show('hq');renderHQ();scrollTo(0,0)}
+function renderHQ(){if(!W||!W.hq||SCR!=='hq')return;
+ if(!hqMapBuilt){$('#hqmap').innerHTML=mapSVG('hqm');bindMap($('#hqm'),ab=>{W.hq.sel=ab;W.hq.tab='state';renderHQ()});hqMapBuilt=true}
+ renderHQHud();renderHQMap();renderHQDesk();drawHQChart();
+ $('#hqnews').innerHTML=W.hq.news.slice(0,40).map(n=>`<li class="${n.k}"><small>${MON[n.i%12]} ${Math.floor(n.i/12)}</small>${esc(n.x)}</li>`).join('');
+ animNums($('#hq'))}
+const hqPips=()=>{const u=apUsed();return`<span class="pips" aria-label="${u} of ${HQ_AP} used">${Array.from({length:HQ_AP},(_,i)=>`<i class="${i<u?'on':''}"></i>`).join('')}</span>`};
+function nextElection(w=W){const h=w.hq;for(let y=h.y;y<h.y+4;y++){if(y===h.y&&h.m>10)continue;const rs=racesFor(y);if(rs.length)return{y,rs}}return null}
+function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),ne=nextElection(w);
+ $('#hqhud').innerHTML=`<div class="htop"><div class="pchip"><span class="badge">${icon(P.icon)}</span><div><b>${esc(P.name)}</b><small>Party headquarters</small></div></div>
+  <div class="date"><b>${hqMonthName(h)}</b><small>Month ${h.hist.length} at headquarters</small></div>
+  <div class="count"><b data-cu="hqs" data-v="${s}" data-f="p0">${pct(s,0)}</b><small>national support</small></div>
+  <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div></div>
+  <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTally(ne.rs))}</small>`:''}</div>
+  <button class="btn me big" id="hqEnd">End month</button></div>`;
+ $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me" id="hqEnd2">End month</button>`;
+ for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
+function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
+function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
+ $('#hqmtabs').innerHTML=HQ_MODES.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
+ paint($('#hqm'),ab=>{if(ab==='DC'&&h.mode!=='res')return['var(--land)',0];
+  if(h.mode==='ch'){const k=o.chapters[ab];return[mixc('var(--me)',k),k>60&&darkMe()]}
+  if(h.mode==='res'){const k=lr?clamp(lr.share[ab]/.45,0,1)*100:0;return[mixc('var(--me)',k),k>60&&darkMe()]}
+  const g=w.offices['gov-'+ab],p=g&&g.holder&&g.holder.party;return[p==='D'?mixc('var(--dem)',85):p==='R'?mixc('var(--rep)',85):p==='P'?mixc('var(--me)',100):'var(--land)',!!p]});
+ const sel=$('#hqm .selo'),cur=$(`#hqm path[data-s="${h.sel}"]`);if(sel&&cur)sel.setAttribute('d',cur.getAttribute('d'));
+ $('#hqlegend').innerHTML=h.mode==='ch'?'<span><i style="background:'+mixc('var(--me)',15)+'"></i>Weak chapter</span><span><i style="background:'+mixc('var(--me)',90)+'"></i>Strong chapter</span><span>Click a state to build there or recruit candidates</span>'
+  :h.mode==='res'?`<span>Your share of the vote in ${lr?lr.year:'the last election'}</span>`
+  :'<span><i style="background:var(--dem)"></i>Democratic governor</span><span><i style="background:var(--rep)"></i>Republican governor</span>'}
+function hqTip(ab){const s=SM[ab],o=orgOf(),lr=lastResult(),sen=Object.values(W.offices).filter(x=>x.kind==='senate'&&x.st===ab&&x.holder);
+ return`<b>${s.name}</b><br>Chapter strength ${Math.round(o.chapters[ab])}/100${lr?`<br>You won ${pct(lr.share[ab])} in ${lr.year}`:''}${sen.length?`<br>Senators: ${sen.map(x=>x.holder.party).join(', ')}`:''}`}
+
+function hqTile(a,extra={},sub){const A=ORG_ACTIONS.get(a),w=W,full=apUsed()+(A.ap||1)>HQ_AP;
+ const n=w.hq.queue.filter(q=>q.a===a&&(!extra.s||q.s===extra.s)).length,dis=full||(a==='convention'&&!convReady(w));
+ return`<button class="tile" data-hqa="${a}" ${extra.s?`data-s2="${extra.s}"`:''} ${dis?'disabled':''}>${ico(A.ico)}<b>${A.label}</b><small>${sub||A.sub(w,extra.s)}</small>${n?`<i class="cnt">${n}</i>`:''}</button>`}
+function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month (${h.queue.length})`],['state','State'],['bench','Candidates'],['cal','Elections'],['plat','Platform']];
+ $('#hqtabs').innerHTML=tabs.map(([k,n])=>`<button data-hqtab="${k}" class="${h.tab===k?'on':''}">${n}</button>`).join('');
+ const slots=`<div class="slots"><span>HQ actions ${hqPips()}</span><span>Treasury <b>${money(orgOf(w).treasury)}</b></span><span>Party strength <b>${partyStrength(w)}/100</b></span></div>`;
+ $('#hqbody').innerHTML=slots+({act:hqDeskAct,state:hqDeskState,bench:hqDeskBench,cal:hqDeskCal,plat:hqDeskPlat}[h.tab])()}
+function hqDeskAct(){const h=W.hq;
+ return`<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
+  <p class="mute" style="font-size:13px">Build chapters and recruit candidates from the State tab: click a state on the map.</p>
+  <h3 style="margin-top:14px">Scheduled this month</h3>${h.queue.length?`<ul class="qlist">${h.queue.map((q,i)=>`<li><span>${esc(ORG_ACTIONS.get(q.a).qlabel(q))}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><b class="nw">${q.cost?money(q.cost):''}</b><button class="btn sm" data-hqdeq="${i}">Remove</button></span></li>`).join('')}</ul>`:'<p>Nothing scheduled yet.</p>'}
+  <button class="btn me big" id="hqEnd3" style="width:100%;margin-top:10px">End month</button>`}
+function hqDeskState(){const w=W,h=w.hq,o=orgOf(w),ab=h.sel,s=SM[ab],lr=lastResult(w),ch=o.chapters[ab];
+ const offs=Object.values(w.offices).filter(x=>x.st===ab&&(x.kind==='senate'||x.kind==='governor')&&x.holder);
+ const up=[];for(let y=h.y;y<h.y+4;y++)for(const r of racesFor(y))if(r.st===ab)up.push(`${y}: ${r.kind==='house'?`${r.seats} House seat${r.seats>1?'s':''}`:AIMS[r.kind]+(r.special?' (special)':'')}`);
+ const bench=w.parties.P.bench.filter(c=>c.st===ab);
+ return`<h3>${s.name}</h3><div class="chbar"><span>Chapter strength</span><i><s style="width:${ch}%"></s></i><b>${Math.round(ch)}/100</b></div>
+  ${lr?`<p class="mute" style="margin:6px 0">You won ${pct(lr.share[ab])} here in ${lr.year}.</p>`:''}
+  <div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${ab==='DC'?'':hqTile('chapter',{s:ab})}${ab==='DC'?'':hqTile('recruit',{s:ab})}</div>
+  ${ab==='DC'?'':`<label class="f" style="margin-top:8px"><span style="font-weight:500;font-size:14px">Recruit for</span><select id="hqAim">${['house','senate','governor'].map(k=>`<option value="${k}" ${h.aim===k?'selected':''}>${AIMS[k]}</option>`).join('')}</select></label>`}
+  <h4 style="margin-top:14px">Officeholders</h4>${offs.length?`<ul class="qlist">${offs.map(x=>`<li><span>${x.kind==='senate'?'Senator':'Governor'} ${esc(x.holder.name)} (${x.holder.party})</span><small class="mute">${x.holder.next>=h.y?'up '+x.holder.next:''}${x.holder.status==='confirmed'?'':' · '+x.holder.status}</small></li>`).join('')}</ul>`:'<p class="mute">None on record.</p>'}
+  <h4 style="margin-top:14px">Coming elections</h4><p class="mute" style="font-size:13px">${up.length?up.map(esc).join('<br>'):'None in the next four years.'}</p>
+  <h4 style="margin-top:14px">Your candidates here</h4>${bench.length?bench.map(benchRow).join(''):'<p class="mute">None yet.</p>'}`}
+const qPips=q=>`<span class="qp" aria-label="Quality ${q} of 10">${Array.from({length:10},(_,i)=>`<i class="${i<q?'on':''}"></i>`).join('')}</span>`;
+const benchRow=c=>`<div class="bench"><div><b>${esc(c.name)}</b><small>${SM[c.st].name} · ${AIMS[c.aim]}</small>${qPips(c.q)}</div><button class="btn sm" data-train="${c.id}" ${c.q>=10||apUsed()+1>HQ_AP?'disabled':''}>Train</button></div>`;
+function hqDeskBench(){const b=[...W.parties.P.bench].sort((a,c)=>c.q-a.q);
+ return`<h3>Your bench</h3><p class="mute" style="font-size:13px">People ready to run under your banner. Recruit more from the State tab; training raises quality by one point.</p>${b.length?b.map(benchRow).join(''):'<p>No candidates yet.</p>'}`}
+function hqDeskCal(){const w=W,h=w.hq,rows=[];
+ for(let y=h.y;y<h.y+4;y++){const rs=racesFor(y);if(!rs.length||(y===h.y&&h.m>10))continue;
+  const sp=rs.filter(r=>r.special),gov=rs.filter(r=>r.kind==='governor').map(r=>r.st);
+  rows.push(`<li><span><b>November ${y}</b> · ${esc(electionKind(y)==='presidential'?'Presidential election':electionKind(y)==='midterm'?'Midterm elections':'Off-year elections')}<br><small>${esc(raceTally(rs))}${gov.length&&gov.length<12?` · Governor: ${gov.join(', ')}`:''}${sp.length?` · Specials: ${sp.map(r=>r.st+' Senate').join(', ')}`:''}</small></span></li>`)}
+ const off=Object.values(w.offices),cnt=(k,f)=>off.filter(x=>x.kind===k&&x.holder&&f(x.holder)).length;
+ return`<h3>Election calendar</h3><ul class="qlist">${rows.join('')}</ul>
+  <p class="mute" style="font-size:13px;margin-top:8px">Choosing which of these races to contest, and with whom, comes in a later update. For now, build chapters and a bench so you're ready.</p>
+  <h3 style="margin-top:14px">Who holds power</h3><ul class="qlist">
+  <li><span>Senate</span><b>${cnt('senate',x=>x.caucus==='D'||x.party==='D')} D · ${cnt('senate',x=>x.party==='R')} R${cnt('senate',x=>x.party==='P')?` · ${cnt('senate',x=>x.party==='P')} yours`:''}</b></li>
+  <li><span>Governors</span><b>${cnt('governor',x=>x.party==='D')} D · ${cnt('governor',x=>x.party==='R')} R</b></li>
+  <li><span>President</span><b>${esc(w.offices.pres.holder?w.offices.pres.holder.name+' ('+w.offices.pres.holder.party+')':'—')}</b></li></ul>`}
+function hqDeskPlat(){const w=W,pf=w.parties.P.platform,ax=axesOf(pf);
+ return`<h3>${esc(ideoName(ax))}</h3><p class="mute" style="font-size:13px">Your platform carries into the next campaign. A policy convention lets you change up to three positions at once, without the flip-flop penalty a mid-campaign change brings.</p>
+  <div class="acts" style="grid-template-columns:1fr;margin:8px 0">${hqTile('convention')}</div>
+  <ul class="qlist">${ISSUES.map(is=>{const d=pf.dodge&&pf.dodge[is.id],v=d?null:Math.round(natSup(optOf(pf,is.id)));return`<li><span>${is.n}<br><small class="mute">${d?'No position':esc(optOf(pf,is.id)[0])}</small></span><b class="${v==null?'':supCls(v)}">${v==null?'—':v+'%'}</b></li>`}).join('')}</ul>`}
+
+function hqClick(e){const b=e.target.closest('button');if(!b||b.disabled||!W||!W.hq)return;const h=W.hq,ds=b.dataset;
+ if(ds.hqtab){h.tab=ds.hqtab;renderHQ();return}
+ if(ds.hqmode){h.mode=ds.hqmode;renderHQ();return}
+ if(ds.hqdeq!=null){hqDequeue(+ds.hqdeq);return}
+ if(ds.train){hqEnqueue({a:'train',cid:ds.train});return}
+ if(b.id==='hqEnd3'){hqEndMonth();return}
+ if(ds.hqa==='convention'){openConvention();return}
+ if(ds.hqa){const q={a:ds.hqa};if(ds.s2)q.s=ds.s2;if(ds.hqa==='recruit')q.aim=h.aim||'house';hqEnqueue(q)}}
+
+/* Small line chart of national support by month. */
+function drawHQChart(){const box=$('#hqchart');if(!box)return;const Wd=box.clientWidth,H=box.clientHeight;if(!Wd||!H)return;
+ const hist=W.hq.hist,m={l:36,r:16,t:12,b:24},iw=Wd-m.l-m.r,ih=H-m.t-m.b,ymax=Math.max(.3,Math.ceil(Math.max(...hist.map(x=>x.s))*10)/10);
+ const n=Math.max(12,hist.length-1),xs=i=>m.l+iw*i/n,ys=v=>m.t+ih*(1-v/ymax);
+ let g='';for(let v=0;v<=ymax+1e-9;v+=.1)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${ys(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+ for(let i=0;i<hist.length;i+=Math.max(1,Math.ceil(hist.length/8))){const k=hist[i].i;g+=`<text x="${xs(i)}" y="${H-6}" text-anchor="middle">${MON[k%12]} ${String(Math.floor(k/12)).slice(2)}</text>`}
+ const pts=hist.map((x,i)=>`${xs(i)},${ys(x.s)}`).join(' ');
+ box.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="National support by month">${g}<polyline points="${pts}" fill="none" stroke="var(--me)" stroke-width="3"/>${hist.length?`<circle cx="${xs(hist.length-1)}" cy="${ys(hist[hist.length-1].s)}" r="5" fill="var(--me)"/>`:''}</svg>`}
+
+/* ===== Policy convention ===== */
+function openConvention(){const w=W,pf=w.parties.P.platform;
+ if(!convReady(w)){toast('The party held a convention in the last 12 months');return}
+ if(apUsed()+2>HQ_AP){toast('A convention needs 2 HQ actions this month');return}
+ if(orgOf(w).treasury<1){toast('The party can\'t afford a convention');return}
+ const changes=[];let cur=null,T={},duck=false;
+ const opts=()=>ISSUES.filter(is=>!changes.some(c=>c.id===is.id)).map(is=>`<option value="${is.id}">${is.n}</option>`).join('');
+ const draw=()=>{$('#cvBody').innerHTML=cur?`<div id="cvL">${IM[cur].lv.map(l=>lvCtl(l,T[l.id],'c')).join('')}</div>
+   <label class="row" style="gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="cvD" ${duck?'checked':''}> Take no position on this issue</label>
+   <p id="cvS" style="margin:10px 0"></p><div class="row" style="justify-content:flex-end"><button class="btn me" id="cvAdopt">Adopt this plank</button></div>`:'';
+  $('#cvDone').textContent=changes.length?`Close the convention (${changes.length} change${changes.length>1?'s':''})`:'Close the convention';sumUp()};
+ const sumUp=()=>{const s=$('#cvS');if(!s||!cur)return;const o=duck?NOPOS:optRawCalc({plat:{...pf.plat,...T}},cur);s.innerHTML=`New stance: <b>${Math.round(natSup(o))}%</b> national support (now ${pf.dodge&&pf.dodge[cur]?'no position':Math.round(natSup(optOf(pf,cur)))+'%'})`};
+ const pickIss=id=>{cur=id||null;T={};if(cur)for(const l of IM[cur].lv)T[l.id]=lvVal(pf,l);duck=!!(pf.dodge&&pf.dodge[cur]);draw()};
+ openModal(`<p class="kick">Policy convention · ${hqMonthName()}</p><h2 id="mtitle">Rewrite the platform</h2>
+  <p class="mute">Delegates will adopt up to three new planks. Members expect some debate, but rewriting too much at once strains party unity.</p>
+  <label class="f"><span style="font-weight:500;font-size:14px">Issue</span><select id="cvI"><option value="">Choose an issue…</option>${opts()}</select></label>
+  <div id="cvBody"></div><p id="cvList" class="mute" style="font-size:13px"></p>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn me" id="cvDone">Close the convention</button></div>`);
+ const mb=$('#mbody');
+ $('#cvI').onchange=e=>pickIss(e.target.value);
+ mb.onclick=e=>{const b=e.target.closest('[data-clv]');if(b){T[b.dataset.clv]=+b.dataset.o;$$(`[data-clv="${b.dataset.clv}"]`).forEach(x=>x.classList.toggle('on',x===b));sumUp();return}
+  if(e.target.id==='cvAdopt'){changes.push({id:cur,plat:{...T},duck});$('#cvList').textContent='Adopted: '+changes.map(c=>IM[c.id].n).join(', ');
+   $('#cvI').innerHTML=`<option value="">Choose an issue…</option>${opts()}`;$('#cvI').disabled=changes.length>=3;pickIss(null)}
+  if(e.target.id==='cvDone'){mb.onclick=mb.oninput=null;closeModal();hqConvention(changes);renderHQ();toast(changes.length?'New platform adopted':'Convention held')}};
+ mb.oninput=e=>{const t=e.target;if(t.dataset.clvs){const l=LV[t.dataset.clvs],v=+t.value;T[l.id]=v;const s=stopAt(l,v);$(`[data-clvo="${l.id}"]`).textContent=fmtV(l,v);$(`[data-clvq="${l.id}"]`).textContent=Math.round(natSup(['',...s]))+'% support';t.style.setProperty('--dot',leanCol(s[0]));sumUp()}else if(t.id==='cvD'){duck=t.checked;sumUp()}};
+ draw()}
+

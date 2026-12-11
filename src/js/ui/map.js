@@ -24,6 +24,7 @@ function bindMap(svg,onSel){
   const x=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14),y=Math.min(innerHeight-tip.offsetHeight-8,e.clientY+14);tip.style.left=x+'px';tip.style.top=y+'px'});
  svg.addEventListener('pointerleave',()=>tip.hidden=true)}
 function tipHTML(ab){const s=SM[ab];
+ if(SCR==='hq'&&W&&W.hq)return hqTip(ab);
  if(G&&G.phase==='campaign'){const x=G.st[ab],p=x.poll;return`<b>${s.name}</b> · ${fullEV(ab)} EV<br>You ${pct(p.t)} · D ${pct(p.d)} · R ${pct(p.r)}<br>${statusText(s,x)}`}
  if(G&&G.res&&NIGHT&&NIGHT.called[ab]){const r=G.res.ent[ab];return`<b>${s.name}</b> · ${fullEV(ab)} EV<br>You ${pct(r.t)} · D ${pct(r.d)} · R ${pct(r.r)}`}
  if(G&&G.res&&G.phase==='done'){const r=G.res.ent[ab];return`<b>${s.name}</b> · ${fullEV(ab)} EV<br>You ${pct(r.t)} · D ${pct(r.d)} · R ${pct(r.r)}`}

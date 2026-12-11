@@ -25,7 +25,7 @@ function showResults(){
  $('#rbody').innerHTML=`<div class="res-top"><p class="kick">${longDate(SEASON.eday)}, ${CY()} · Final results</p><h1>${head}</h1><p class="lede">${sub}</p>
   ${(()=>{const go=goalOf(G),[ok,tx]=go.chk(G,r,winner);return`<div class="goalr ${ok?'ok':'no'}"><span>${ok?'Goal achieved':'Goal missed'}</span><b>${go.n}</b> ${tx}</div>`})()}
   <div class="big3" style="max-width:760px"><div><span>${esc(nm.d)} (D)</span><b style="color:var(--dem)">${ev.d}</b><span>${pct(pv.d)} of the vote</span></div><div style="border:3px solid var(--me)"><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b>${ev.t}</b><span>${pct(pv.t)} of the vote</span></div><div><span>${esc(nm.r)} (R)</span><b style="color:var(--rep)">${ev.r}</b><span>${pct(pv.r)} of the vote</span></div></div>
-  <p class="mute">${comma(r.V*1e6*pv.t)} votes for the ${esc(G.party.name)} · ${stW.length} state${stW.length===1?'':'s'} won${distW.length?` plus ${distW.map(d=>EM[d[0]].short).join(', ')}`:''}${stW.length?`: ${stW.map(s=>s.name).join(', ')}`:''}.</p></div>
+  <p class="mute">${comma(r.V*1e6*pv.t)} votes for the ${esc(G.party.name)} · ${stW.length} state${stW.length===1?'':'s'} won${distW.length?` plus ${distW.map(d=>EM[d[0]].short).join(', ')}`:''}${stW.length?`: ${stW.map(s=>s.name).join(', ')}`:''}.</p>${builtHTML()}</div>
   <div class="rgrid"><div><div id="rmap"></div><div class="dchips" id="rdchips"></div>
    <h3 style="margin-top:16px">State by state</h3><small>Sorted by your share of the vote</small><div class="scroll" style="max-height:560px;overflow-y:auto;border-top:1px solid var(--line);margin-top:6px"><table class="stack"><thead><tr><th>State</th><th class="n">EV</th><th class="n">You</th><th class="n">Dem</th><th class="n">Rep</th><th>Winner</th></tr></thead><tbody>${rows.map(e=>{const x=r.ent[e.id];return`<tr><td>${esc(e.name)}</td><td class="n">${e.ev}</td><td class="n" style="font-weight:${x.win==='t'?700:400}">${pct(x.t)}</td><td class="n">${pct(x.d)}</td><td class="n">${pct(x.r)}</td><td>${x.win==='t'?esc(G.party.abbr):x.win==='d'?'Dem':'Rep'}</td></tr>`}).join('')}</tbody></table></div></div>
   <div><h3>Achievements</h3><div class="ach" style="margin-top:8px">${ACH.map(a=>`<div class="${a[3]?'got':''}"><b>${a[3]?'Earned: ':''}${a[1]}</b>${a[2]}</div>`).join('')}</div>
@@ -37,5 +37,14 @@ function showResults(){
  paint($('#rm'),ab=>{const w=r.ent[ab].win;return[mixc(col[w],100),w!=='t'||darkMe()]});bindMap($('#rm'),()=>{});
  $('#rdchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const w=r.ent[id].win;return`<span class="dchip" style="background:${mixc(col[w],100)};color:${w!=='t'||darkMe()?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
  $('#rNew').onclick=()=>{clearSave();G=null;W=null;D=newDraft();show('setup');renderSetup()};
- $('#rNight').onclick=()=>{G.phase='night';startNight()}}
+ $('#rNight').onclick=()=>{G.phase='night';startNight()};
+ $('#rHQ').onclick=()=>{hqStart(G);save();showHQ()}}
+/* What the campaign leaves the party with, and the way into party headquarters. */
+function builtHTML(){const w=W,rec=w&&w.history[w.history.length-1];if(!rec)return'';const P=w.parties.P,lines=Object.keys(P.ballot).length;
+ return`<div class="rbuilt"><h3>What you built</h3><ul class="rep" style="margin:0">
+  <li>${pct(rec.pv.t)} of the national vote${rec.won.length?` and ${rec.won.length} electoral prize${rec.won.length>1?'s':''} won`:''}.</li>
+  <li>${P.org.fedFunding?`Over 5%: your next presidential nominee qualifies for federal funding.`:`Under 5%: no federal funding next time.`}</li>
+  <li>${lines?`A ballot line kept in ${lines} state${lines>1?'s':''} (at least 5% there), so no petitions needed next time.`:'No ballot lines kept: you will petition again everywhere.'}</li></ul>
+  <p style="margin:10px 0">The campaign is over, but the party isn't. Run it month by month: build state chapters, recruit candidates and get ready for the next elections.</p>
+  <button class="btn me big" id="rHQ">${w.hq?'Back to party headquarters':`Run the party into ${rec.year+1}`}</button></div>`}
 

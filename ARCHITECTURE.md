@@ -43,8 +43,10 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | setup.js | `newDraft()` (setup screen state) and `newGame()` (creates campaign `G`) |
 | engine | actions.js | `ACTIONS` registry: every schedulable campaign action and its effect |
 | engine | turn.js | Queue, end-of-turn pipeline (`TURN_PHASES`, `BEAT_TYPES`), passive effects, opponents, money, decay |
+| engine | org.js | Party headquarters, the monthly loop between elections: `hqStart`, `ORG_ACTIONS` entries, `ORG_PHASES`, `hqEndMonth`, national support (`hqStanding`), party strength, the bench |
+| content | hq-events.js | `HQ_EVENTS`: events drawn between elections |
 | content | events.js | Random events, endorsements, conventions, debates |
-| ui | modals, map, title, setup, desk, game, night, results | Screens and widgets |
+| ui | modals, map, title, setup, desk, game, night, results, hq | Screens and widgets (`hq.js`: the headquarters screen and the policy convention) |
 | app | persistence.js | Save slot, schema and migrations |
 | app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
 
@@ -56,9 +58,12 @@ page loads.** Add a new module by creating the file and listing it in the manife
   Holds parties (`W.parties.P` is yours, `D` and `R` the majors, each with an `org` block for party
   management), every office and its holder (`W.offices`), the calendar position (`W.cycle`, `W.stage`)
   and past results (`W.history`). The results screen writes the outcome into `W` (hook
-  `election:decided` → `recordElection`). Nothing in the current game reads `W` back yet.
+  `election:decided` → `recordElection`). After the results the player can move into party
+  headquarters: `W.stage` becomes `hq`, `W.hq` holds the calendar (`y`, `m`), the month's queue, news and
+  history, and `W.parties.P.org` and `.bench` hold the party itself. `resume()` sends a save in that stage
+  straight to the headquarters screen.
 
-Saves hold both: `{schema: 3, W, G}` under `longshot.save.v3`.
+Saves hold both: `{schema: 4, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -78,9 +83,9 @@ voting, debates) placed by days before Election Day, so they land on the right t
 | `CYCLES` | `{id, label, playable, turns, turnDays, leadDays, beats}` | `makeSeason` |
 | `RACE_SYSTEMS` | `{id, decide(shares, opts)}`: plurality, rcv, runoff | `resolveRace` |
 | `RACE_MODS` | `{id, apply(shares, race, {g, w})}`: incumbency | `raceShares` |
-| `ORG_ACTIONS` | party-management actions (empty) | future "between elections" screen |
+| `ORG_ACTIONS` | `{id, ico, label, ap, cost(q), sub(w,ab), qlabel(q), run(w,q,rep)}`; `state:true` = needs a state; `immediate:true` = not queued | the headquarters screen (`engine/org.js`) |
 
-**Ordered lists:** `TURN_PHASES` (`addTurnPhase(phase, {before|after})`) and `BEAT_TYPES` (how a
+**Ordered lists:** `ORG_PHASES` (the monthly pipeline, `addOrgPhase`), `TURN_PHASES` (`addTurnPhase(phase, {before|after})`) and `BEAT_TYPES` (how a
 calendar beat plays: `now` runs at once, `seq` runs as a modal step before the turn report).
 
 **`scope`:** actions, events and turn phases may list the cycle kinds they apply to
@@ -101,6 +106,9 @@ events are already filtered this way.
 | `election:decided` | G, {winner, winnerName, goalMet} | results screen, once per campaign |
 | `world:recorded` | W, record | `recordElection()` finished |
 | `world:advanced` | W, next | `advanceWorld()` |
+| `hq:start` | W | the party enters headquarters after an election |
+| `hq:month:start` / `hq:month:end` | W, rep | around each month's phases (end: after the calendar advances, before saving) |
+| `hq:convention` | W, changes | a policy convention changed the platform |
 | `race:shares` | shares, race, G | inside `raceShares()`, may adjust shares |
 | `save:before` | data | before writing the save |
 
@@ -121,6 +129,8 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
   archived v1 build and on the current build, and compares the whole campaign state after every turn.
   **Run it after any refactor that should not change play.** Once a deliberate gameplay change ships,
   update `ARCHIVE` in the file to point at a new frozen build.
+- `hq.test.js` plays a campaign into headquarters, uses the UI (actions, a convention, reload) and then
+  runs 36 months in bulk, checking that the party's numbers stay in range.
 - `world.test.js` checks the calendar, Senate classes, governor cycles, House seats, race
   resolution, the world record and save migration.
 - `flow`, `ui`, `ui2`, `save`, `migrate-v1`, `dna` drive the real UI.

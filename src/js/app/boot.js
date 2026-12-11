@@ -2,6 +2,7 @@
 function show(id){for(const s of $$('.screen'))s.classList.toggle('on',s.id===id);$('#tip').hidden=true;SCR=id}
 let SCR='title';
 function resume(g,w){G=g;W=w||null;if(G.pv!==2){G.plat={...DEFPLAT};G.dodge={};G.pv=2;G.party.ideo=G.party.ideo||ideoName(axesOf(G));setTimeout(()=>toast('This save predates the policy builder, so its platform was reset to the center'),400)}ensureWorld(G);bump();setColor(G.party.color);gmapBuilt=false;Hooks.emit('game:resumed',G,W);
+ if(W.stage==='hq'&&W.hq){showHQ();return}
  if(G.phase==='campaign'){show('game');renderGame()}else if(G.phase==='eday'||G.phase==='night')startNight();else if(G.phase==='done')showResults()}
 function howTo(){openModal(`<p class="kick">How it works</p><h2 id="mtitle">Running as a third party</h2>
  <ul class="rep"><li><b>Get on the ballot.</b> Every state has its own petition rules and deadline, from 275 signatures in Tennessee to about 219,000 in California. Texas closes in mid-May. Miss a deadline and you are write-in only, or off the ballot entirely.</li>
@@ -19,6 +20,9 @@ $('#sform').addEventListener('click',setupClick);$('#steps').addEventListener('c
 $('#sform').addEventListener('input',setupInput);$('#sform').addEventListener('change',e=>{if(e.target.id==='fHome'){D.cand.home=e.target.value;renderSide()}});
 $('#sBack').onclick=()=>{if(D.step>0){D.step--;renderSetup();scrollTo(0,0)}};
 $('#sNext').onclick=()=>{if(D.step<5){D.step++;renderSetup();scrollTo(0,0)}else launch()};
+$('#hqbody').addEventListener('click',hqClick);$('#hqtabs').addEventListener('click',hqClick);$('#hqmtabs').addEventListener('click',hqClick);
+$('#hqbody').addEventListener('change',e=>{if(e.target.id==='hqAim'&&W&&W.hq)W.hq.aim=e.target.value});
+addEventListener('resize',()=>{if(SCR==='hq')drawHQChart()});
 $('#dbody').addEventListener('click',deskClick);$('#dbody').addEventListener('change',e=>{if(e.target.id==='jump'){G.sel=e.target.value;renderGame()}});$('#dtabs').addEventListener('click',deskClick);
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){G.mode=b.dataset.mode;renderMap()}});
 $('#dchips').addEventListener('click',e=>{const b=e.target.closest('[data-s2]');if(b){G.sel=b.dataset.s2;G.tab='state';renderGame()}});
@@ -32,4 +36,4 @@ const start=data=>{
  if(data&&data.G){resume(data.G,data.W);return}
  if(data&&data.D&&data.SCR==='setup'){D=data.D;show('setup');renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__LS={get G(){return G},set G(v){G=v},get W(){return W},get SEASON(){return SEASON},Hooks,ACTIONS,CYCLES,TURN_PHASES,RACE_SYSTEMS,RACE_MODS,ORG_ACTIONS,makeSeason,setSeason,electionDay,racesFor,resolveRace,simulateDownballot,nextCycle,advanceWorld,recordElection,seedOffices,SENATE_CLASS,GOV_CYCLE,loadSave,migrateSave,hasSave,get D(){return D},set AUTO(v){AUTO=v},newDraft:()=>{D=newDraft();return D},newGame:()=>{newGame();return G},endTurn,enqueue,computeFinal,showResults,startNight,consid,shares,platStats,STATES,ENT,ISSUES,SM,cps,adCost,foCost,qualified,dlTurn,slotMax,slotUsed,ballotEV,COMM,BLOCS,ARCH,STYLE,GOALS,commFit,natPool};
+window.__LS={get G(){return G},set G(v){G=v},get W(){return W},get SEASON(){return SEASON},Hooks,ACTIONS,CYCLES,TURN_PHASES,RACE_SYSTEMS,RACE_MODS,ORG_ACTIONS,makeSeason,setSeason,electionDay,racesFor,resolveRace,simulateDownballot,nextCycle,advanceWorld,recordElection,seedOffices,hqStart,hqEndMonth,hqEnqueue,hqStanding,partyStrength,orgOf,showHQ,ORG_PHASES,HQ_EVENTS,openConvention,hqConvention,SENATE_CLASS,GOV_CYCLE,loadSave,migrateSave,hasSave,get D(){return D},set AUTO(v){AUTO=v},newDraft:()=>{D=newDraft();return D},newGame:()=>{newGame();return G},endTurn,enqueue,computeFinal,showResults,startNight,consid,shares,platStats,STATES,ENT,ISSUES,SM,cps,adCost,foCost,qualified,dlTurn,slotMax,slotUsed,ballotEV,COMM,BLOCS,ARCH,STYLE,GOALS,commFit,natPool};
