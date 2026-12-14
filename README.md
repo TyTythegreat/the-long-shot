@@ -1,8 +1,8 @@
 # The Long Shot
 
-A strategy game about building a third party in the United States. Today it plays one campaign: a
-third-party run for president in 2028. The code is organised so later updates can add more elections
-(2030 midterms, 2032 and beyond), down-ballot races and party management between elections.
+A strategy game about building a third party in the United States. Start by founding a party in 2027
+or by jumping into the 2028 presidential campaign, then run the party month by month from headquarters:
+off-year races, midterms and every presidential election after, as far as you want to go.
 
 - **Play:** open `index.html` in a browser (it is the published artifact).
 - **Build:** `node build.js` stitches `src/` into `index.html`.

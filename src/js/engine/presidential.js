@@ -16,6 +16,7 @@ const DEBM=Object.fromEntries(DEB_APPROACH.map(d=>[d.id,d]));
 
 /* ===== The major parties' nominees for any year ===== */
 function majorNominees(y,w=W){const h=w.offices.pres.holder,out={},prev=G&&G.opp;
+ if(G&&G.phase==='founding'&&G.cycle&&G.cycle.year===y&&prev)return JSON.parse(JSON.stringify(prev));   // a founded party's first race: the field drawn at setup
  if(prev&&prev.D&&prev.D.lane==='generic')return{D:{name:'Democratic nominee',home:'',lane:'generic',str:gauss()},R:{name:'Republican nominee',home:'',lane:'generic',str:gauss()}};
  for(const p of['D','R']){
   if(h&&h.party===p&&!h.termLimited&&h.since===y-3){out[p]={name:h.name,home:h.home||'',lane:h.lane||'establishment',str:gauss()+.4,inc:true};continue}
@@ -33,17 +34,17 @@ function presOptions(w=W){const P=w.parties.P,out=[],ph=w.offices.pres.holder;
  for(const x of Object.values(w.offices))if((x.kind==='governor'||x.kind==='senate')&&x.holder&&x.holder.party==='P')
   out.push({id:'o:'+x.id,name:x.holder.name,home:x.st,q:x.holder.q||6,role:x.kind==='governor'?`Governor of ${SM[x.st].name}`:`Senator from ${SM[x.st].name}`,bg:x.kind==='governor'?'gov':'sen',office:1});
  for(const c of P.bench){if(ph&&ph.party==='P'&&c.name===ph.name)continue;
-  out.push({id:'b:'+c.id,name:c.name,home:c.st,q:c.q,role:c.prev?`Your ${c.prevYear||''} nominee`.replace('  ',' '):`${AIMS[c.aim]} candidate, ${SM[c.st].name}`,bg:c.bg||'mayor',prev:!!c.prev,stats:c.stats})}
- return out.sort((a,b)=>(!!b.inc-!!a.inc)||(!!b.prev-!!a.prev)||(b.q+(b.office?1:0))-(a.q+(a.office?1:0)))}
+  out.push({id:'b:'+c.id,name:c.name,home:c.st,q:c.q,role:c.prev?`Your ${c.prevYear||''} nominee`.replace('  ',' '):c.lead?'Party founder and leader':`${AIMS[c.aim]} candidate, ${SM[c.st].name}`,bg:c.bg||'mayor',prev:!!c.prev,lead:!!c.lead,stats:c.stats})}
+ return out.sort((a,b)=>(!!b.inc-!!a.inc)||(!!(b.prev||b.lead)-!!(a.prev||a.lead))||(b.q+(b.office?1:0))-(a.q+(a.office?1:0)))}
 /* The nominee's campaign stats: a past nominee keeps theirs (and gains experience); others follow quality. */
 function nomineeOf(pp,w=W){const o=presOptions(w).find(x=>x.id===pp.nom)||presOptions(w)[0];if(!o)return null;
  const bg=BG[o.bg]||BG.mayor,f=k=>clamp(Math.round(bg[k]+(o.q-6)*.6),1,10),org=orgOf(w);
  const s=o.stats?{cha:o.stats.cha,exp:Math.min(10,o.stats.exp+1),med:o.stats.med,fund:o.stats.fund}:{cha:f('cha'),exp:f('exp'),med:f('med'),fund:f('fund')};
- const N=o.prev||o.inc?Math.max(org.N,(o.stats&&o.stats.N||0)*.75):org.N*.8+(o.q-5)*.01+(o.office?.04:0);
+ const N=o.prev||o.inc||o.lead?Math.max(org.N,(o.stats&&o.stats.N||0)*.75):org.N*.8+(o.q-5)*.01+(o.office?.04:0);
  return{...o,...s,bg:bg.id,N:clamp(N,.05,.9)}}
 function presPlanFor(w=W){const h=w.hq;if(!h||electionKind(h.y)!=='presidential'||h.m>ELECTION_MONTH)return h&&h.pres&&h.pres.y===h.y?h.pres:null;
  if(h.pres&&h.pres.y===h.y)return h.pres;const o=presOptions(w)[0];
- return h.pres={y:h.y,nom:o?o.id:null,vpOpts:genVPs(o?o.home:'OH'),vp:0,mode:'party',targets:[],issue:'hot',deb:'plan',budget:0,launched:false,running:false,sit:false}}
+ return h.pres={y:h.y,nom:o?o.id:null,vpOpts:genVPs(o?o.home:'OH'),vp:0,mode:'party',targets:[],issue:'hot',deb:'plan',budget:+Math.max(0,orgOf(w).treasury*.5).toFixed(1),launched:false,running:false,sit:false}}
 function setNominee(id,w=W){const pp=presPlanFor(w);if(!pp||pp.launched)return;pp.nom=id;const n=nomineeOf(pp,w);pp.vpOpts=genVPs(n?n.home:'OH');pp.vp=0}
 /* Suggested strategy: target the states where the party ran best, put half the treasury behind the ticket. */
 function presAuto(w=W){const pp=presPlanFor(w);if(!pp)return null;const lp=lastPres(w),o=orgOf(w);
@@ -55,16 +56,16 @@ function fedFunds(w=W){const lp=lastPres(w);return w.parties.P.org.fedFunding&&l
 const houseControl=w=>Object.fromEntries(STATES.filter(s=>s.ab!=='DC').map(s=>{const o=w.offices['house-'+s.ab];return[s.ab,(o&&o.control)||HOUSE[s.ab]]}));
 
 /* ===== Building a campaign from the world ===== */
-function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,prev=G,n=nomineeOf(pp,w),vp=pp.vpOpts[pp.vp]||pp.vpOpts[0];
+function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,prev=G,n=nomineeOf(pp,w),vp=pp.vpOpts[pp.vp]||pp.vpOpts[0],first=!lastPres(w),diff=(prev&&prev.diff)||w.diff||'normal';
  setSeason(makeSeason(y,'presidential'));
  const bg=BG[n.bg],A=archOf({dna:P.dna}),Y=styleOf({dna:P.dna}),st={};
- for(const s of STATES){const ch=o.chapters[s.ab]||0;st[s.ab]={lc:ch/100*.12,pers:0,att:0,fo:ch>=60,sig:0,status:hasLine(s.ab,y,w)?'on':'pending',poll:null,visits:0,feePaid:false}}
+ for(const s of STATES){const ch=o.chapters[s.ab]||0;st[s.ab]={lc:ch/100*.12,pers:0,att:0,fo:ch>=60,sig:0,status:hasLine(s.ab,y,w)?'on':'pending',poll:null,visits:0,feePaid:false};if(st[s.ab].status==='pending')st[s.ab].sig=petHave(w,s.ab,y)}
  st[n.home].lc+=.12*(1-st[n.home].lc);st[vp.home].lc+=.06*(1-st[vp.home].lc);
  const opp=majorNominees(y,w),fed=fedFunds(w);
  const g={v:1,phase:'campaign',dna:JSON.parse(JSON.stringify(P.dna||DEFDNA)),pk:{},party:{name:P.name,abbr:P.abbr,color:P.color,icon:P.icon,slogan:P.slogan,ideo:P.ideo},
   cand:{name:n.name,bg:bg.id,home:n.home,cha:n.cha,exp:Math.min(10,n.exp+(vp.b.exp||0)),med:n.med,fund:n.fund+(vp.b.fund||0)},
   vp:{name:vp.name,title:vp.title,home:vp.home,b:vp.b,k:vp.k},plat:{...pf.plat},dodge:{...(pf.dodge||{})},pv:2,sigs:JSON.parse(JSON.stringify(pf.sigs||[])),core:[...(pf.core||[])],
-  diff:(prev&&prev.diff)||'normal',opp,turn:0,money:+(pp.budget+fed+bg.money*.25+(vp.b.money||0)).toFixed(2),self:n.prev&&prev&&prev.cand.name===n.name?prev.self||0:0,
+  diff,opp,turn:0,money:+(pp.budget+fed+bg.money*(first?.5*(DIFF[diff]||DIFF.normal).money:.25)+(vp.b.money||0)).toFixed(2),self:(n.prev||n.lead)&&prev&&prev.cand.name===n.name?prev.self||0:0,
   vol:Math.round(o.volunteers*.6+400+(vp.b.vol||0)),eth:0,N:n.N,st,dp:{},env:(opp.R.str-opp.D.str)*.8+gauss()*.8,bounce:{D:0,R:0},coopt:{},staff:{},queue:[],hist:[],news:[],
   mods:{cons:(A.cons||0)+(Y.cons||0),viab:0},prep:0,endorse:[],flags:{},evUsed:{},bank:{},bankN:0,tab:'state',mode:'proj',sel:n.home,debated:[],
   wid:w.id,cycle:{year:y,kind:'presidential'},lean:forecastFor(y,w).lean,house:houseControl(w),fed,nom:pp.nom};

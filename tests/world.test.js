@@ -34,7 +34,7 @@ const {open}=require('./lib');
     L.computeFinal();L.showResults();
     ok(L.W.history.length===1&&L.W.history[0].year===2028&&L.W.stage==='between','result recorded');
     ok(L.W.offices.pres.holder.since===2029,'presidency updated');
-    const d=L.loadSave();ok(d&&d.schema===6&&d.W&&d.W.history.length===1,'current save holds the world');
+    const d=L.loadSave();ok(d&&d.schema===7&&d.W&&d.W.history.length===1,'current save holds the world');
     return{fails,hist:L.W.history[0].pv,won:L.W.history[0].won.length,ballot:Object.keys(L.W.parties.P.ballot).length};
   });
   // Reload: the world comes back with the campaign

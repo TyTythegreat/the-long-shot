@@ -23,10 +23,10 @@ function presHTML(pp,w){const h=w.hq,o=orgOf(w),g=prCampaign(pp);
   ${presStrategyHTML(pp,w)}
   <h4 style="margin-top:12px">Campaign budget <b id="prBv">${money(pp.budget)}</b></h4>
   <input type="range" id="prB" min="0" max="${Math.max(0,Math.floor(o.treasury*10)/10)}" step="0.1" value="${Math.min(pp.budget,Math.max(0,o.treasury))}" aria-label="Campaign budget">
-  <p class="mute" style="font-size:13px;margin:2px 0 0">Moves from the party treasury to the campaign. ${fed?`Plus <b>${money(fed)}</b> in federal funding.`:'No federal funding: the party won under 5% last time.'} The party already holds ballot lines in ${lines} state${lines===1?'':'s'}.</p>
+  <p class="mute" style="font-size:13px;margin:2px 0 0">Moves from the party treasury to the campaign. ${fed?`Plus <b>${money(fed)}</b> in federal funding.`:'No federal funding: the party won under 5% last time.'} The party already holds ballot lines in ${lines} state${lines===1?'':'s'}.${(()=>{const q=petQualified(w,pp.y);return q.length?` Banked petitions already qualify it in ${q.length} more (${sum(q.map(s=>fullEV(s.ab)))} electoral votes).`:''})()}</p>
   <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn me" id="prParty">Let the party run it</button><button class="btn" id="prDirect">Run the campaign yourself</button><button class="btn" id="prSit">Sit it out</button></div></div>`}
 
-function presStrategyHTML(pp,w){const lp=lastPres(w),sh=ab=>lp?lp.share[ab]||0:0;
+function presStrategyHTML(pp,w){const lp=lastPres(w),o=orgOf(w),sh=ab=>lp?lp.share[ab]||0:(o.chapters[ab]||0)/400;
  const pool=[...new Set([...pp.targets,...STATES.filter(s=>s.ab!=='DC').sort((a,b)=>sh(b.ab)*(1+b.ev/25)-sh(a.ab)*(1+a.ev/25)).slice(0,16).map(s=>s.ab)])];
  const pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id])).sort((a,b)=>natSup(optOf(pf,b.id))-natSup(optOf(pf,a.id))).slice(0,8);
  const pk=planksOf({dna:w.parties.P.dna});

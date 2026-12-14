@@ -1,3 +1,5 @@
+/* Last name for short labels, skipping suffixes: "Donald Trump Jr." is "Trump". */
+const surname=n=>{const p=String(n).split(/\s+/).filter(Boolean);while(p.length>1&&/^(jr|sr|ii|iii|iv)\.?$/i.test(p[p.length-1]))p.pop();return p[p.length-1]||n};
 /* ===== Animated numbers and bars ===== */
 const PREV={};
 function animNums(root){for(const el of root.querySelectorAll('[data-cu]')){const k=el.dataset.cu,to=+el.dataset.v,f=el.dataset.f,fmt=v=>f==='money'?money(v):f==='comma'?comma(Math.round(v)):f==='p0'?pct(v,0):f==='p'?pct(v):Math.round(v);
@@ -68,7 +70,7 @@ function deskState(){
  else ballot=`<p>${statusText(s,x)}.${x.status==='writein'?' Write-in votes count, but only a sliver of supporters will bother.':''}</p>`;
  return`<label class="f" style="margin-bottom:8px"><span style="font-weight:500;font-size:13px;color:var(--mute)">Jump to a state</span><select id="jump">${STATES.map(o=>`<option value="${o.ab}" ${o.ab===s.ab?'selected':''}>${o.name}</option>`).join('')}</select></label><div class="sh"><div><h3>${s.name}</h3><small>${fcTxt(s)}</small></div><span class="evb"><b>${fullEV(s.ab)}</b>electoral votes</span></div>
   <div class="tags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
-  ${pbar(esc(G.party.abbr),p.t,'var(--me)')}${pbar(esc(G.opp.D.name.split(' ').slice(-1)[0])+' (D)',p.d,'var(--dem)')}${pbar(esc(G.opp.R.name.split(' ').slice(-1)[0])+' (R)',p.r,'var(--rep)')}
+  ${pbar(esc(G.party.abbr),p.t,'var(--me)')}${pbar(esc(surname(G.opp.D.name))+' (D)',p.d,'var(--dem)')}${pbar(esc(surname(G.opp.R.name))+' (R)',p.r,'var(--rep)')}
   <small>Latest poll with you in the race, ±${moe} pts. Perot won ${s.perot}% here in 1992.</small>
   <dl class="kv"><div><dt>Know you</dt><dd>${pct(aw,0)}</dd></div><div><dt>Persuaded</dt><dd>+${(x.pers*100).toFixed(1)}</dd></div><div><dt>Attack ads</dt><dd class="${x.att>.003?'bad':''}">${x.att>.003?'−'+(x.att*100).toFixed(1):'None'}</dd></div><div><dt>Visits</dt><dd>${x.visits}</dd></div></dl>
   <h4>${esc(G.cand.name)}${pips('c')}</h4><div class="acts">${abtn('rally','c','Rally','Name recognition, volunteers')}${abtn('town','c','Town hall','Persuade voters here')}${abtn('fund','c','Fundraiser','About '+money(fEst))}</div>

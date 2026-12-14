@@ -61,6 +61,8 @@ label.f span{display:block;margin-bottom:4px}
 .steps button{border:0;background:var(--panel);border-radius:999px;min-height:40px;padding:4px 14px;font-weight:600;cursor:pointer;font-size:14px}
 .steps button.on{background:var(--ink);color:var(--bg)}
 .steps button.done{background:color-mix(in srgb,var(--me) 25%,var(--panel))}
+.steps button.skip{opacity:.45;text-decoration:line-through;cursor:default}
+.picks.starts{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .sgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;max-width:1300px;margin:0 auto;padding:24px max(4vw,16px) 110px}
 .sside{position:sticky;top:12px;align-self:start;display:grid;gap:14px}
 .snav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:10px max(4vw,16px);background:var(--bg);border-top:1px solid var(--line);z-index:5}

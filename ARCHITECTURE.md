@@ -47,6 +47,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | org.js | Party headquarters, the monthly loop between elections: `hqStart`, `ORG_ACTIONS` entries, `ORG_PHASES`, `hqEndMonth`, national support (`hqStanding`), party strength, the bench |
 | content | hq-events.js | `HQ_EVENTS`: events drawn between elections |
 | engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step), coattails from your presidential ticket (`presRecord`, `coatOf`) |
+| engine | founding.js | Start options: founding a party in 2027 (`foundParty`, `foundOpening`; the 2028 campaign is kept as a template with `G.phase` `'founding'`), and ballot petitions banked before a presidential year (`petYear`, `petN`, `petCost`, the `petition` entry in `ORG_ACTIONS`, `P.pet`) |
 | engine | presidential.js | Presidential years from the world (2032 on): the major-party nominees (`majorNominees`), your nominee (`presOptions`, `nomineeOf`), the plan (`presPlanFor`, `setNominee`, `presAuto`), federal funds (`fedFunds`), a campaign built from the world (`campaignFromWorld`), the two ways to run it (`launchPres`: party-run through `botTurn` inside the `campaign` `ORG_PHASES` step, or direct control through `goDirect`), and the way back (`hqReturn`, `orgFromCampaign`) |
 | content | events.js | Random events, endorsements, conventions, debates |
 | ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen and the policy convention; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
@@ -80,7 +81,14 @@ page loads.** Add a new module by creating the file and listing it in the manife
   campaign turns; direct control sets `W.stage` to `campaign` and shows the campaign screen, and
   `hqReturn()` brings the result back to headquarters in December.
 
-Saves hold both: `{schema: 6, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
+- A founded party (`W.found`) starts at headquarters in January 2027 with no campaign behind it. `G` is
+  still created by `newGame()` from the setup draft, but only as a template (`G.phase === 'founding'`):
+  `majorNominees()` takes the 2028 opponents from it and `campaignFromWorld()` the difficulty and the leader's
+  self-funding. The leader is on the bench with `lead: true`. `orgOf(W).seed` is the leader's donor network,
+  added to fundraisers until the party's first presidential result. Signatures banked for the next
+  presidential ballot are in `W.parties.P.pet = {y, sig: {state: n}}`.
+
+Saves hold both: `{schema: 7, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -151,6 +159,9 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
   runs 36 months in bulk, checking that the party's numbers stay in range.
 - `elections.test.js` uses the Elections tab (suggested plan, a race, priority, message, budget), runs to
   filing and election night, reloads, then plays to November 2033 checking every seat count adds up.
+- `found.test.js` founds a party through the setup screens, contests a 2027 race and banks petitions through
+  the UI, reloads, nominates the founder in 2028 under direct control, returns for election night and plays
+  into 2029.
 - `presidential.test.js` reaches January 2032, chooses a nominee and strategy in the UI, lets the party
   run the campaign for five months, reloads, takes direct control, finishes, returns to headquarters for
   election night, and plays on to the 2034 midterm.

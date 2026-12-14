@@ -53,7 +53,7 @@ async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);i
   ok(night.y===2032&&night.m===11&&!!night.t,'back at HQ in December 2032 with election night '+JSON.stringify(night));
   await p.screenshot({path:shot('pres-night.png')});await clearModals(p);
   const after=await p.evaluate(()=>{const W=__LS.W;return{camp:W.history.some(h=>h.year===2032&&h.kind==='presidential'&&h.pv&&!h.down),down:W.history.some(h=>h.year===2032&&h.down&&h.hq),pres:W.offices.pres.holder,stage:W.stage}});
-  ok(after.camp&&after.down&&after.pres.since===2033&&after.stage==='hq','2032 recorded: campaign and down-ballot '+JSON.stringify(after));
+  ok(after.camp&&after.down&&(after.pres.since===2033||after.pres.termLimited&&after.pres.since===2029)&&after.stage==='hq','2032 recorded: campaign and down-ballot '+JSON.stringify(after));
   await p.click('[data-hqtab="cal"]');await p.waitForTimeout(150);ok(await p.$('#prRes'),'full results offered');
   // And on into the 2034 midterm
   const fin=await p.evaluate(()=>{const L=__LS;L.AUTO=true;const W=L.W;for(let i=0;i<24;i++)L.hqEndMonth();const c=L.powerCount();

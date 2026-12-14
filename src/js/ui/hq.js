@@ -22,7 +22,8 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
- const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,modes=pg?[...HQ_MODES,['pres','Presidential polls']]:HQ_MODES;if(h.mode==='pres'&&!pg)h.mode='ch';
+ const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,base=HQ_MODES.filter(m=>m[0]!=='res'||lr).map(m=>m[0]==='res'?['res',lr.year+' result']:m),modes=pg?[...base,['pres','Presidential polls']]:base;
+ if(h.mode==='pres'&&!pg||h.mode==='res'&&!lr)h.mode='ch';
  $('#hqmtabs').innerHTML=modes.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
  paint($('#hqm'),ab=>{if(ab==='DC'&&h.mode!=='res')return['var(--land)',0];
   if(h.mode==='pres')return leadFill(pg.st[ab].poll);
@@ -42,7 +43,7 @@ function hqTip(ab){const s=SM[ab],o=orgOf(),lr=lastResult(),sen=Object.values(W.
  return`<b>${s.name}</b><br>Chapter strength ${Math.round(o.chapters[ab])}/100${lr?`<br>You won ${pct(lr.share[ab])} in ${lr.year}`:''}${xs.map(x=>`<br>${ld.year} ${RK[x.k]}: ${x.k==='house'?`${x.seats} of ${x.of} seats`:`${pct(x.t)}, ${x.win==='P'?'won':'lost'}`}`).join('')}${sen.length?`<br>Senators: ${sen.map(x=>x.holder.party).join(', ')}`:''}`}
 
 function hqTile(a,extra={},sub){const A=ORG_ACTIONS.get(a),w=W,full=apUsed()+(A.ap||1)>HQ_AP;
- const n=w.hq.queue.filter(q=>q.a===a&&(!extra.s||q.s===extra.s)).length,dis=full||(a==='convention'&&!convReady(w));
+ const n=w.hq.queue.filter(q=>q.a===a&&(!extra.s||q.s===extra.s)).length,dis=full||(a==='convention'&&!convReady(w))||(!n&&A.avail&&!A.avail(w,extra.s));
  return`<button class="tile" data-hqa="${a}" ${extra.s?`data-s2="${extra.s}"`:''} ${dis?'disabled':''}>${ico(A.ico)}<b>${A.label}</b><small>${sub||A.sub(w,extra.s)}</small>${n?`<i class="cnt">${n}</i>`:''}</button>`}
 function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month (${h.queue.length})`],['state','State'],['bench','Candidates'],['cal','Elections'],['plat','Platform']];
  $('#hqtabs').innerHTML=tabs.map(([k,n])=>`<button data-hqtab="${k}" class="${h.tab===k?'on':''}">${n}</button>`).join('');
@@ -59,7 +60,7 @@ function hqDeskState(){const w=W,h=w.hq,o=orgOf(w),ab=h.sel,s=SM[ab],lr=lastResu
  const bench=w.parties.P.bench.filter(c=>c.st===ab);
  return`<h3>${s.name}</h3><div class="chbar"><span>Chapter strength</span><i><s style="width:${ch}%"></s></i><b>${Math.round(ch)}/100</b></div>
   ${lr?`<p class="mute" style="margin:6px 0">You won ${pct(lr.share[ab])} here in ${lr.year}.</p>`:''}
-  <div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${ab==='DC'?'':hqTile('chapter',{s:ab})}${ab==='DC'?'':hqTile('recruit',{s:ab})}</div>
+  <div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${ab==='DC'?'':hqTile('chapter',{s:ab})}${ab==='DC'?'':hqTile('recruit',{s:ab})}${ab==='DC'||nextPresYear(h.y)-h.y>1||(nextPresYear(h.y)===h.y&&!petYear(w))?'':hqTile('petition',{s:ab})}</div>
   ${ab==='DC'?'':`<label class="f" style="margin-top:8px"><span style="font-weight:500;font-size:14px">Recruit for</span><select id="hqAim">${['house','senate','governor'].map(k=>`<option value="${k}" ${h.aim===k?'selected':''}>${AIMS[k]}</option>`).join('')}</select></label>`}
   <h4 style="margin-top:14px">Officeholders</h4>${offs.length?`<ul class="qlist">${offs.map(x=>`<li><span>${x.kind==='senate'?'Senator':'Governor'} ${esc(x.holder.name)} (${x.holder.party})</span><small class="mute">${x.holder.next>=h.y?'up '+x.holder.next:''}${x.holder.status==='confirmed'?'':' · '+x.holder.status}</small></li>`).join('')}</ul>`:'<p class="mute">None on record.</p>'}
   <h4 style="margin-top:14px">Coming elections</h4><p class="mute" style="font-size:13px">${up.length?up.map(esc).join('<br>'):'None in the next four years.'}</p>

@@ -25,21 +25,26 @@ function dnaHTML(){const d=D.dna,rg=dnaRegion(D),cz=dnaCause(D);
 
 function renderSetup(){
  setColor(D.party.color);
- $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-step="${i}" class="${i===D.step?'on':i<D.step?'done':''}">${i+1}. ${s}</button>`).join('');
+ const fd0=D.start==='found';
+ $('#steps').innerHTML=STEPS.map((s,i)=>fd0&&i===2?`<button data-step="2" class="skip" disabled title="Chosen when you nominate in 2028">${i+1}. ${s}</button>`:`<button data-step="${i}" class="${i===D.step?'on':i<D.step?'done':''}">${i+1}. ${fd0&&i===1?'Party leader':s}</button>`).join('');
  const f=$('#sform');
- if(D.step===0)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:14px">Name your party</h3>
+ if(D.step===0)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:10px">How do you start?</h3>
+  <div class="picks starts"><button class="card-pick ${fd0?'':'on'}" data-start="run"><b>Run for president in 2028</b><p>Jump straight into the campaign: ${TURNS} two-week turns from February to Election Day. Ballot access, money, the debates and the map.</p></button>
+   <button class="card-pick ${fd0?'on':''}" data-start="found"><b>Found a party in 2027</b><p>Start at party headquarters in January 2027. Build chapters, recruit candidates, contest the 2027 races and bank ballot signatures, then run for president in 2028.</p></button></div>
+  <h3 style="font-size:30px;margin:18px 0 14px">Name your party</h3>
   <label class="f"><span>Party name</span><input type="text" id="fName" maxlength="34" value="${esc(D.party.name)}"></label>
   <div class="row" style="gap:14px;align-items:start"><label class="f" style="flex:1 1 140px"><span>Short name</span><input type="text" id="fAbbr" maxlength="5" placeholder="${esc(abbrOf({name:D.party.name}))}" value="${esc(D.party.abbr)}"></label><label class="f" style="flex:3 1 260px"><span>Slogan</span><input type="text" id="fSlogan" maxlength="60" value="${esc(D.party.slogan)}"></label></div>
   <fieldset><legend>Party colour</legend><div class="swatches">${COLORS.map((c,i)=>`<button class="sw ${i===D.party.color?'on':''}" data-col="${i}" style="background:${c[1]}" aria-label="${c[0]}" title="${c[0]}"></button>`).join('')}</div><small>Red and blue are taken.</small></fieldset>
   <fieldset><legend>Emblem</legend><div class="icons">${Object.keys(ICONS).map(k=>`<button class="ic ${k===D.party.icon?'on':''}" data-icon="${k}" aria-label="${k}">${icon(k)}</button>`).join('')}</div></fieldset>
   <div class="panel"><b>The reality check</b><p class="mute" style="margin:4px 0 0">No third party has won the presidency. Ross Perot reached 39% in a June 1992 poll and finished with 18.9% and zero electoral votes. You'll need ballot access, money, the debate stage and luck.</p></div>`;
- if(D.step===1)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:14px">Choose your nominee</h3>
-  <div class="row" style="gap:14px;align-items:start"><label class="f" style="flex:2 1 220px"><span>Candidate name</span><input type="text" id="fCand" maxlength="34" value="${esc(D.cand.name)}"></label>
+ if(D.step===1)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:14px">${fd0?'Choose your party\'s leader':'Choose your nominee'}</h3>
+  ${fd0?'<p class="mute" style="margin-top:-6px">Your leader founds the party and is its first choice for president in 2028. You can still nominate someone else when the time comes.</p>':''}
+  <div class="row" style="gap:14px;align-items:start"><label class="f" style="flex:2 1 220px"><span>${fd0?'Leader\'s name':'Candidate name'}</span><input type="text" id="fCand" maxlength="34" value="${esc(D.cand.name)}"></label>
   <label class="f" style="flex:1 1 180px"><span>Home state</span><select id="fHome">${STATES.filter(s=>s.ab!=='DC').map(s=>`<option value="${s.ab}" ${s.ab===D.cand.home?'selected':''}>${s.name}</option>`).join('')}</select></label></div>
   <p class="mute">Home-state voters give you a big boost. A swing state, or one with a history of backing independents (Maine, Alaska, Utah, Idaho, Kansas), is a smart pick.</p>
   <div class="picks">${BGS.map(b=>`<button class="card-pick ${b.id===D.cand.bg?'on':''}" data-bg="${b.id}"><b>${b.n}</b><p>${b.d}</p>
    ${[['Charisma',b.cha],['Experience',b.exp],['Media',b.med],['Fundraising',b.fund]].map(([n,v])=>`<div class="stat"><span>${n}</span><i style="--v:${v*10}%"></i></div>`).join('')}
-   <small style="display:block;margin-top:6px">Starts with ${money(b.money)} · ${pct(b.N,0)} know your name${b.self?` · can self-fund ${money(b.self)}`:''}</small></button>`).join('')}</div>`;
+   <small style="display:block;margin-top:6px">${fd0?`The party starts with ${money(foundFunds(b,D.diff))}`:`Starts with ${money(b.money)}`} · ${pct(b.N,0)} know your name${b.self?` · can self-fund ${money(b.self)}`:''}</small></button>`).join('')}</div>`;
  if(D.step===2)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:6px">Pick a running mate</h3><p class="mute">Running mates campaign on their own each turn and help in their home state.</p>
   <div class="picks">${D.vpOpts.map((v,i)=>`<button class="card-pick ${i===D.vpSel?'on':''}" data-vp="${i}"><b>${esc(i===D.vpSel&&D.vpName.trim()?D.vpName:v.name)}</b><p>${esc(v.title)}</p><small>+${Math.round(v.b.homeB*100)} pts in ${SM[v.home].name} · ${esc(v.d)}</small></button>`).join('')}</div>
   <div class="row" style="margin-top:12px;align-items:end"><label class="f" style="flex:1 1 240px;margin:0"><span>Rename your pick (optional)</span><input type="text" id="fVP" maxlength="34" value="${esc(D.vpName)}" placeholder="${esc(D.vpOpts[D.vpSel].name)}"></label><button class="btn" id="fReroll">New shortlist</button></div>`;
@@ -48,9 +53,10 @@ function renderSetup(){
  if(D.step===5)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:14px">Set the odds</h3>
   <div class="picks">${Object.entries(DIFF).map(([k,v])=>`<button class="card-pick ${k===D.diff?'on':''}" data-diff="${k}"><b>${v.n}</b><p>${v.d}</p></button>`).join('')}</div>
   <h4>Your opponents</h4><div class="picks"><button class="card-pick ${D.opp==='real'?'on':''}" data-opp="real"><b>Likely 2028 field</b><p>Nominees drawn at random from leading contenders in each party, such as JD Vance or Marco Rubio and Gavin Newsom or Josh Shapiro.</p></button><button class="card-pick ${D.opp==='generic'?'on':''}" data-opp="generic"><b>Generic nominees</b><p>"The Democratic nominee" versus "the Republican nominee."</p></button></div>
-  <div class="panel" style="margin-top:14px"><b>Ground rules</b><p class="mute" style="margin:4px 0 0">The campaign runs in ${TURNS} two-week turns from ${longDate(tStart(0))} to Election Day, ${longDate(SEASON.eday)}, ${CY()}. The map starts from a December 2026 forecast (2024 results shifted about 4.5 points toward Democrats after their 2026 midterm wave, with extra movement where 2026 swung hardest), state ballot-access rules and deadlines are approximated from 2024 law, and Maine and Nebraska split their electoral votes by district.</p></div>
-  <div class="row" style="margin-top:16px"><button class="btn me big" id="fLaunch">Launch the campaign</button></div>`;
- $('#sBack').disabled=D.step===0;$('#sNext').textContent=D.step===5?'Launch':'Next';
+  ${fd0?`<div class="panel" style="margin-top:14px"><b>Ground rules</b><p class="mute" style="margin:4px 0 0">Headquarters runs month by month from January 2027, three actions a month. Filing for the November 2027 races (Kentucky, Louisiana and Mississippi governors and a Minnesota Senate special) closes at the end of June. Petitions for the 2028 ballot open in July 2027, and the party picks its presidential ticket by the end of February 2028. The 2028 campaign then runs from March, from a December 2026 forecast that moves with the national mood.</p></div>
+  <div class="row" style="margin-top:16px"><button class="btn me big" id="fLaunch">Found the party</button></div>`:`<div class="panel" style="margin-top:14px"><b>Ground rules</b><p class="mute" style="margin:4px 0 0">The campaign runs in ${TURNS} two-week turns from ${longDate(tStart(0))} to Election Day, ${longDate(SEASON.eday)}, ${CY()}. The map starts from a December 2026 forecast (2024 results shifted about 4.5 points toward Democrats after their 2026 midterm wave, with extra movement where 2026 swung hardest), state ballot-access rules and deadlines are approximated from 2024 law, and Maine and Nebraska split their electoral votes by district.</p></div>
+  <div class="row" style="margin-top:16px"><button class="btn me big" id="fLaunch">Launch the campaign</button></div>`}`;
+ $('#sBack').disabled=D.step===0;$('#sNext').textContent=D.step===5?(fd0?'Found the party':'Launch'):'Next';
  renderSide();if(D.step===3)requestAnimationFrame(()=>requestAnimationFrame(moveYou));else LASTAX=null}
 function supTxt(v){return`<span class="${v>=55?'good':v<45?'bad':''}">${Math.round(v)}%</span>`}
 const leanCol=L=>Math.abs(L)<.15?'var(--mute)':L<0?mixc('var(--dem)',Math.min(100,Math.abs(L)*50)):mixc('var(--rep)',Math.min(100,L*50));
@@ -113,7 +119,7 @@ function renderSide(){
  const cs=ENT.filter(e=>!e.dist).map(e=>({e,c:consid(e,g,true)}));const V=sum(cs.map(o=>o.e.votes));const ceil=sum(cs.map(o=>o.c*o.e.votes))/V;
  const best=[...cs].sort((a,b)=>b.c-a.c).slice(0,5),worst=[...cs].sort((a,b)=>a.c-b.c).slice(0,3);
  let fw=0,fs=0;for(const o of cs){const pl=poolOf(o.e,g);fw+=pl.p*o.e.votes;fs+=pl.fr*pl.p*o.e.votes}const fR=fw?fs/fw:.5,base=coalBase(g);
- $('#sside').innerHTML=`<div class="poster">${icon(D.party.icon)}<div class="pn">${esc(D.party.name||'Your party')}</div><div class="tk">${esc(D.cand.name)} for President · ${esc(D.vpName.trim()||vp.name)} for Vice President</div><div class="sl">${esc(D.party.slogan)}</div><div class="pdna">${archOf(D).n}${D.dna.arch==='cause'?`: ${IM[dnaCause(D)].n}`:D.dna.arch==='region'?`: ${REG[dnaRegion(D)]}`:''} · ${styleOf(D).n} · Goal: ${goalOf(D).n}${D.dna.comm.length?`<br>For ${D.dna.comm.map(c=>CM[c].n.toLowerCase()).join(', ')}`:''}</div>${planksOf(D).length?`<ul class="psigs">${planksOf(D).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}${D.sigs.filter(x=>x.t.trim()).length?`<ul class="psigs">${D.sigs.filter(x=>x.t.trim()).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}</div>
+ $('#sside').innerHTML=`<div class="poster">${icon(D.party.icon)}<div class="pn">${esc(D.party.name||'Your party')}</div><div class="tk">${D.start==='found'?`Founded by ${esc(D.cand.name)} · ${esc(SM[D.cand.home].name)}, 2027`:`${esc(D.cand.name)} for President · ${esc(D.vpName.trim()||vp.name)} for Vice President`}</div><div class="sl">${esc(D.party.slogan)}</div><div class="pdna">${archOf(D).n}${D.dna.arch==='cause'?`: ${IM[dnaCause(D)].n}`:D.dna.arch==='region'?`: ${REG[dnaRegion(D)]}`:''} · ${styleOf(D).n} · Goal: ${goalOf(D).n}${D.dna.comm.length?`<br>For ${D.dna.comm.map(c=>CM[c].n.toLowerCase()).join(', ')}`:''}</div>${planksOf(D).length?`<ul class="psigs">${planksOf(D).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}${D.sigs.filter(x=>x.t.trim()).length?`<ul class="psigs">${D.sigs.filter(x=>x.t.trim()).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}</div>
   <div class="panel">${sideIdeo()}</div>
   <div class="panel"><b>Your coalition</b><small style="display:block;margin-bottom:4px">Share of each voter group you could win once they know you. Hover a group for details.</small>${coalHTML(g,6)}<p style="margin:8px 0 0;font-size:14px">${base.length?`Your natural base: <b>${base.join('</b> and <b>')}</b>.`:'No voter group is close to you yet.'} You don't need every issue to poll well. You need enough voters who share your views, and you can win more over during the campaign.</p><p style="margin:8px 0 0;font-size:14px">${pathText(g)}</p></div>
   <div class="panel"><b>Where your platform plays</b><small style="display:block">Share of voters who could back you once they know you, before any campaigning.</small><div id="pmap"></div>
@@ -127,7 +133,8 @@ function setupClick(e){
  if(e.target.dataset&&e.target.dataset.compass){const r=e.target.getBoundingClientRect();const x=clamp((e.clientX-r.left)/r.width*2-1,-1,1),y=clamp(1-(e.clientY-r.top)/r.height*2,-1,1);
   D.tgt={e:+x.toFixed(2),s:+y.toFixed(2),n:D.tgt.n};fillFrom(D,D.tgt);renderSetup();toast('Platform rebuilt: '+ideoName(axesOf(D)));return}
  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
- if(ds.step!=null){D.step=+ds.step;renderSetup();scrollTo(0,0)}
+ if(ds.step!=null){if(D.start==='found'&&+ds.step===2)return;D.step=+ds.step;renderSetup();scrollTo(0,0)}
+ else if(ds.start){D.start=ds.start;renderSetup()}
  else if(ds.col!=null){D.party.color=+ds.col;renderSetup()}
  else if(ds.icon){D.party.icon=ds.icon;renderSetup()}
  else if(ds.bg){D.cand.bg=ds.bg;renderSetup()}
@@ -177,7 +184,8 @@ function setupInput(e){const t=e.target;
  else if(t.id==='fPreset'){if(t.value==='')return;const k=+t.value;D.tgt={...PRESETS[k].t};fillFrom(D,D.tgt);renderSetup();toast('Platform built: '+PRESETS[k].n);return}
  else if(t.id==='fNat'){D.tgt.n=+t.value;clearTimeout(natT);natT=setTimeout(()=>{fillFrom(D,D.tgt);renderSetup();toast('Platform rebuilt: '+ideoName(axesOf(D)))},350);return}
  renderSide()}
-function launch(){newGame();show('game');renderGame();
+function launch(){if(D.start==='found'){foundParty();showHQ();foundOpening(()=>renderHQ());return}
+ newGame();show('game');renderGame();
  ask({k:`${fd(tStart(0))}, ${CY()}`,title:'Launch day',body:`${esc(G.cand.name)} is about to announce. How do you introduce the ${esc(G.party.name)} to America?`,choices:[
   {t:`Hometown rally in ${SM[G.cand.home].name}`,h:'Lock down your base at home',fx:g=>{const x=g.st[g.cand.home];x.lc+=.15*(1-x.lc);x.pers+=.03;g.eth+=.05;return`Twelve thousand people pack the rally. ${SM[g.cand.home].name} is buzzing.`}},
   {t:'Prime-time national TV address ($3M)',h:'Reach the whole country',fx:g=>{g.money-=3;g.N+=.06*(1-g.N);return'Eighteen million viewers tune in. Your name recognition jumps.'}},

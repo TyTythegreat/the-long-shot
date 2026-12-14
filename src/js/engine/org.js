@@ -47,7 +47,8 @@ const hqSnap=w=>{const o=orgOf(w);return{i:hqIndex(w.hq),s:+hqStanding(w).toFixe
 /* ===== Monthly actions ===== */
 const apUsed=(h=W.hq)=>h.apSpent+sum(h.queue.map(q=>(ORG_ACTIONS.get(q.a)||{}).ap||1));
 const chapterCost=ab=>+(.25+SM[ab].ev*.025).toFixed(2);
-const fundEst=w=>{const o=orgOf(w);return(.25+o.donors/300000)*(.5+o.N)*(o.reputation/60)};
+/* o.seed: a founded party's first donors are its leader's network, until its first presidential run. */
+const fundEst=w=>{const o=orgOf(w);return(.25+o.donors/300000+(o.seed&&!lastPres(w)?o.seed:0))*(.5+o.N)*(o.reputation/60)};
 ORG_ACTIONS.add({id:'chapter',ico:'fo',label:'Build the chapter',state:true,ap:1,cost:q=>chapterCost(q.s),
  sub:(w,ab)=>`Strength ${Math.round(orgOf(w).chapters[ab])}/100 · ${money(chapterCost(ab))}`,
  qlabel:q=>`Build the ${SM[q.s].name} chapter`,
@@ -81,6 +82,7 @@ ORG_ACTIONS.add({id:'convention',ico:'speech',label:'Policy convention',immediat
 const convReady=(w=W)=>hqIndex(w.hq)-w.hq.lastConv>=12;
 
 function hqEnqueue(q){const w=W,h=w.hq,o=orgOf(w),A=ORG_ACTIONS.get(q.a);if(!A)return false;
+ if(A.avail&&!A.avail(w,q.s)){toast('Not available right now');return false}
  q.cost=+A.cost(q).toFixed(3);
  if(apUsed(h)+(A.ap||1)>HQ_AP){toast('No HQ actions left this month');return false}
  if(q.cost>o.treasury+1e-9){toast('The party can\'t afford that');return false}
@@ -96,7 +98,7 @@ const ORG_PHASES=[
   o.members=Math.max(500,Math.round(o.members*(1+.006*(o.N-.3)+.004*(o.reputation-50)/50-.006)+chapterAvg(o)*60));
   o.donors=Math.max(100,Math.round(o.donors*(.995+.004*(o.reputation-50)/50)));
   o.volunteers=Math.round(o.volunteers*.95+o.members*.0015)}},
- {id:'money',run(w,rep){const o=orgOf(w),inc=o.members*.5e-6+o.donors*1.2e-6,cost=.12+sum(Object.values(o.chapters))/100*.005;
+ {id:'money',run(w,rep){const o=orgOf(w),inc=o.members*.5e-6+o.donors*1.2e-6,cost=.03+.09*Math.min(1,o.members/150000)+sum(Object.values(o.chapters))/100*.005;
   o.treasury+=inc-cost;rep.push(`Dues and small donors brought in ${money(inc)}; staff and chapters cost ${money(cost)}.`);
   if(o.treasury<0)rep.push('The party is in debt. Hold a fundraiser before spending more.')}},
  {id:'drift',run(w){const o=orgOf(w);o.N=clamp(o.N+(.12-o.N)*.015,0,.97);

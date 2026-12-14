@@ -22,7 +22,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | R1 Party headquarters ✅ | After 2028, keep going: run the party month by month from January 2029 |
 | R2 Elections from strategy ✅ | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
 | R3 Presidential years from the world ✅ | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
-| R4 Start options | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
+| R4 Start options ✅ | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
 | R5 Officeholders | Your elected officials face votes, budgets and scandals that move your reputation |
 | R6 Party politics | Factions, internal primaries, defections, alliances and fusion voting |
 | R7 Living rivals | The two major parties respond to you every month; optional other third parties |
@@ -174,8 +174,22 @@ Either way the result goes back through `recordElection()` and HQ resumes.
 
 After R3 the full loop works: one cycle after another, indefinitely.
 
-### R4 — Start options
-**Player gets:** two ways to start.
+### R4 — Start options — **done**
+> Shipped: the first setup step asks how to start. "Run for president in 2028" is the campaign as before.
+> "Found a party in 2027" skips the running mate, calls the candidate the party's leader, and opens
+> headquarters in January 2027 after a founding-day choice (home-state convention, big donors or an online
+> launch). The party starts small: a few thousand members, a home-state chapter, the leader and one local
+> candidate on the bench, and a treasury set by the leader's background. Until its first presidential run,
+> fundraisers draw on the leader's donor network, and staff costs scale with the party's size. The 2027
+> races are contested from the Elections tab. From July of the year before any presidential election until
+> the ticket is chosen, a "Ballot petition drive" in the State tab banks signatures that carry into the
+> campaign. In January 2028 the founder heads the list of nominees, and the 2028 field of opponents and the
+> difficulty are the ones chosen at setup. Save schema 7; `tests/found.test.js`.
+> Balance (simulated, the same bot strategy for the 2028 campaign): a founded party run sensibly in 2027 and
+> a 2028 jump-in both averaged about 32% of the vote in 2028. The founded campaign starts with less money
+> (about $6–8M against $12M) but with chapters and banked petitions.
+
+**Planned:** two ways to start.
 - **Found a party in 2027:** start at HQ, contest the 2027 governor races, then decide how to run 2028.
 - **Jump into the 2028 campaign:** today's game.
 

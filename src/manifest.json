@@ -25,6 +25,7 @@
   "content/hq-events.js",
   "engine/elections.js",
   "engine/presidential.js",
+  "engine/founding.js",
   "ui/modals.js",
   "ui/map.js",
   "ui/title.js",
