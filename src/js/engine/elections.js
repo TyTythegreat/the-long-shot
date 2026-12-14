@@ -44,7 +44,7 @@ function planFor(w=W){const h=w.hq;if(!h)return null;
  return h.plan={y:h.y,races:{},msg:'reform',budget:0,locked:false,open,touched:false}}
 const planRaces=(p,w=W)=>racesFor(p.y).filter(contestable);
 const benchById=(id,w=W)=>w.parties.P.bench.find(c=>c.id===id);
-function candOf(r,e,w=W){const c=e&&e.cid&&benchById(e.cid,w);
+function candOf(r,e,w=W){if(e&&e.fuse)return{q:5,name:null};const c=e&&e.cid&&benchById(e.cid,w);
  if(!c)return{q:r.kind==='house'?3:2,name:null};return{q:clamp(c.q-(c.aim===r.kind?0:1),1,10),name:c.name,id:c.id}}
 const raceNeed=r=>.3+SM[r.st].votes*.35;
 function raceSpend(p,w=W){const on=planRaces(p,w).filter(r=>p.races[r.id]);const wt=r=>PRI[p.races[r.id].pri||2].w*Math.sqrt(SM[r.st].votes+.2);
@@ -52,7 +52,7 @@ function raceSpend(p,w=W){const on=planRaces(p,w).filter(r=>p.races[r.id]);const
 const planPetitions=(p,w=W)=>{const st=new Set(planRaces(p,w).filter(r=>p.races[r.id]&&!hasLine(r.st,p.y,w)).map(r=>r.st));
  return{states:[...st],cost:sum([...st].map(petitionCost))}};
 function planCost(p,w=W){if(p.locked)return{budget:p.budget,pet:p.pet||0,total:p.budget+(p.pet||0)};const pt=planPetitions(p,w).cost;return{budget:p.budget,pet:pt,total:p.budget+pt}}
-function setContest(id,on,w=W){const p=planFor(w);if(!p||p.locked)return;p.touched=true;if(on)p.races[id]=p.races[id]||{pri:2,cid:null};else delete p.races[id]}
+function setContest(id,on,w=W){const p=planFor(w);if(!p||p.locked)return;if(on&&pactSide(p,id)==='theirs')return;if(!on&&pactSide(p,id)==='mine')return;p.touched=true;if(on)p.races[id]=p.races[id]||{pri:2,cid:null};else delete p.races[id]}
 function setCand(id,cid,w=W){const p=planFor(w);if(!p||p.locked||!p.races[id])return;p.touched=true;
  if(cid)for(const k in p.races)if(p.races[k].cid===cid)p.races[k].cid=null;p.races[id].cid=cid||null}
 
@@ -79,7 +79,7 @@ function worldRaceShares(r,w,p,o={}){const fc=o.fc||forecastFor(r.year,w),c=o.ct
  let sh={t:0,d:D0,r:R0};
  if(o.contest){let T=(o.T!=null?o.T:partyT(r,w,c))*(o.noise?Math.max(.4,1+gauss()*.12):1);
   const fR=partyFR(w),tR=softCap(T*fR,.62*R0),tD=softCap(T*(1-fR),.62*D0);sh={t:tR+tD,d:D0-tD,r:R0-tR}}
- for(const m of RACE_MODS.all())if(m.apply){const n=m.apply(sh,r,{w,world:true,ctx:c,contest:o.contest});if(n)sh=n}
+ for(const m of RACE_MODS.all())if(m.apply){const n=m.apply(sh,r,{w,world:true,ctx:c,contest:o.contest,p});if(n)sh=n}
  const tot=sh.t+sh.d+sh.r;for(const k in sh)sh[k]=Math.max(0,sh[k])/tot;return sh}
 
 /* House: every district in the state. Returns seats won by party and the party's best and average share. */
@@ -98,18 +98,21 @@ function houseRace(r,w,p,o={}){const fc=o.fc||forecastFor(r.year,w),c=o.ctx||rac
 function estRace(r,w=W,p=planFor(w)){const sp=p?raceSpend(p,w):{},hyp=p&&!p.races[r.id]?{...p,races:{...p.races,[r.id]:{pri:2,cid:null}}}:p;
  const c=raceCtx(r,w,hyp,sp);if(!(r.id in sp))c.spend=p&&p.budget?p.budget/(Object.keys(p.races).length+1):0;
  if(r.kind==='house'){const h=houseRace(r,w,hyp,{ctx:c,contest:true});return{t:h.best,avg:h.avg,seats:h.seats.P,close:h.close,house:true,ctx:c}}
- const sh=worldRaceShares(r,w,hyp,{ctx:c,contest:true});return{...sh,lead:sh.t-Math.max(sh.d,sh.r),ctx:c}}
+ const sh=worldRaceShares(r,w,hyp,{ctx:c,contest:true}),fz=p&&p.races[r.id]&&p.races[r.id].fuse;
+ if(fz){const f=fuseShares(sh,fz),k=fz==='D'?'d':'r',ally=f.sh[k]-f.sh[k==='d'?'r':'d'];return{...f.sh,t:f.line,fuse:fz,ally,lead:-1,ctx:c}}
+ return{...sh,lead:sh.t-Math.max(sh.d,sh.r),ctx:c}}
 
 /* A suggested plan: contest the races where the party is most competitive, as far as the treasury allows. */
 function autoPlan(w=W,{share=.6,minT=.17,max=30}={}){const p=planFor(w);if(!p||p.locked)return null;const o=orgOf(w);
  p.races={};p.touched=true;p.budget=Math.max(0,o.treasury*share*.85);
  const base={...p,races:{},budget:p.budget/6};
  /* Statewide races by how close you'd be; House delegations by the seats in reach. */
- const scored=planRaces(p,w).map(r=>({r,e:estRace(r,w,base)})).map(x=>({...x,s:x.e.house?(x.e.seats?.02+x.e.seats*.03:x.e.t-.42):x.e.lead+.06}))
+ const scored=planRaces(p,w).filter(r=>pactSide(p,r.id)!=='theirs').map(r=>({r,e:estRace(r,w,base)})).map(x=>({...x,s:x.e.house?(x.e.seats?.02+x.e.seats*.03:x.e.t-.42):x.e.lead+.06}))
   .filter(x=>x.e.t>=minT).sort((a,b)=>b.s-a.s).slice(0,max);
  let pet=0;const lines=new Set();
  for(const x of scored){const need=!hasLine(x.r.st,p.y,w)&&!lines.has(x.r.st)?petitionCost(x.r.st):0;
   if(pet+need>o.treasury*.5)continue;pet+=need;if(need)lines.add(x.r.st);p.races[x.r.id]={pri:2,cid:null}}
+ if(p.pact)for(const id of p.pact.mine)p.races[id]={pri:3,cid:null};
  const on=scored.filter(x=>p.races[x.r.id]);on.slice(0,5).forEach(x=>p.races[x.r.id].pri=3);
  /* Candidates: the best person on the bench in each state, preferring the office they were recruited for. */
  const used=new Set();
@@ -169,12 +172,14 @@ function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=c
    o.split=h.seats;o.control=controlOf(h.seats);
    if(run)ours.push({id:r.id,k:'house',st:r.st,t:+h.avg.toFixed(4),best:+h.best.toFixed(4),seats:h.seats.P,of:r.seats,c:c.cand.name,close:h.close});
    continue}
-  const sh=worldRaceShares(r,w,p,{fc,ctx:c,noise:true,contest:run}),dec=RACE_SYSTEMS.get(systemFor(r)).decide(sh);
-  const party=PKEY[dec.win],hd=seatWon(r,party,c.cand,y,w,c.open);
+  let sh=worldRaceShares(r,w,p,{fc,ctx:c,noise:true,contest:run});const fz=run&&on[r.id].fuse,fu=fz?fuseShares(sh,fz):null;if(fu)sh=fu.sh;
+  const dec=RACE_SYSTEMS.get(systemFor(r)).decide(sh);
+  const party=PKEY[dec.win],hd=seatWon(r,party,c.cand,y,w,c.open);if(fu&&party===fz)hd.ally='P';
   if(hd.flip)flips.push({id:r.id,k:r.kind,st:r.st,from:hd.flip,to:party,name:hd.name});
-  if(run)ours.push({id:r.id,k:r.kind,st:r.st,t:+sh.t.toFixed(4),d:+sh.d.toFixed(4),r:+sh.r.toFixed(4),win:party,c:c.cand.name||hd.name,cid:c.cand.id,special:!!r.special,runoff:!!dec.runoff})}
+  if(run)ours.push({id:r.id,k:r.kind,st:r.st,t:+(fu?fu.line:sh.t).toFixed(4),d:+sh.d.toFixed(4),r:+sh.r.toFixed(4),win:party,c:fu?hd.name:c.cand.name||hd.name,cid:fu?undefined:c.cand.id,special:!!r.special,runoff:!!dec.runoff,
+   ...(fu?{fuse:fz,decisive:party===fz&&fu.line>Math.abs(sh.d-sh.r)}:{})})}
  const after=powerCount(w);
- const won={senate:ours.filter(x=>x.k==='senate'&&x.win==='P').length,governor:ours.filter(x=>x.k==='governor'&&x.win==='P').length,house:sum(ours.filter(x=>x.k==='house').map(x=>x.seats))};
+ const won={senate:ours.filter(x=>x.k==='senate'&&x.win==='P').length,governor:ours.filter(x=>x.k==='governor'&&x.win==='P').length,house:sum(ours.filter(x=>x.k==='house').map(x=>x.seats)),ally:ours.filter(x=>x.fuse&&x.win===x.fuse).length};
  const rec={year:y,kind:electionKind(y),down:true,hq:contest,ours,flips,won,before,after,pres,msg:p&&p.msg};
  if(contest){applyResults(rec,w);if(p)p.done=true}
  w.history.push(rec);if(contest)P.history.push(y);Hooks.emit('election:world',w,rec);return rec}
@@ -183,7 +188,7 @@ function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=c
 function applyResults(rec,w){const P=w.parties.P,o=orgOf(w),y=rec.year;
  for(const x of rec.ours){
   if(x.k!=='house'&&x.win==='P'&&x.cid){P.bench=P.bench.filter(c=>c.id!==x.cid)}
-  if(x.t>=PARTY_RULES.ballotRetainShare)P.ballot[x.st]={line:true,until:y+PARTY_RULES.ballotRetainYears,approx:true}}
+  if(x.t>=(x.fuse?FUSE_RETAIN:PARTY_RULES.ballotRetainShare))P.ballot[x.st]={line:true,until:y+PARTY_RULES.ballotRetainYears,approx:true}}
  P.officeholders=Object.values(w.offices).filter(x=>(x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P').map(x=>({office:x.id,kind:x.kind,st:x.st,name:x.holder.name,since:x.holder.since}));
  const big=rec.won.senate+rec.won.governor,hs=rec.won.house,ran=rec.ours.length;
  o.reputation+=Math.min(10,big*2.5+hs*.3)-(ran>=5&&!big&&!hs?4:0);

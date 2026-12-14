@@ -2,7 +2,8 @@
 
 A strategy game about building a third party in the United States. Start by founding a party in 2027
 or by jumping into the 2028 presidential campaign, then run the party month by month from headquarters:
-off-year races, midterms and every presidential election after, as far as you want to go.
+keep its factions together, strike alliances, and contest off-year races, midterms and every presidential
+election after, as far as you want to go.
 
 - **Play:** open `index.html` in a browser (it is the published artifact).
 - **Build:** `node build.js` stitches `src/` into `index.html`.

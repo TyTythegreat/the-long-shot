@@ -55,8 +55,8 @@ async function choose(p,label){const bs=await p.$$('#mbody .choice');for(const b
   const sc=await p.evaluate(()=>{const L=__LS,W=L.W;for(const x of Object.values(W.offices))if(x.kind==='house'&&x.split)x.split.P=0;L.officeEvent(()=>{},'scandal');return document.querySelector('#mtitle').textContent});
   ok(sc.includes('Ray Okafor')||sc.includes('Dana Whitlock'),'scandal names an officeholder: '+sc);
   const res=await choose(p,'Demand their resignation');
-  const ss=await p.evaluate(sid=>{const W=__LS.W,s=W.offices[sid].holder,g=W.offices['gov-OH'].holder;return{sen:s.name,party:s.party,status:s.status,gov:g.name,special:(W.specials||[]).some(x=>x.office===sid)}},set.sid);
-  ok(res&&(ss.sen!=='Ray Okafor'&&ss.status==='appointed'&&ss.special||ss.gov!=='Dana Whitlock'),'resignation replaces the officeholder '+JSON.stringify(ss));
+  const ss=await p.evaluate(sid=>{const W=__LS.W,s=W.offices[sid].holder,g=W.offices['gov-OH'].holder;return{sen:s.name,party:s.party,status:s.status,gov:g.name,special:(W.specials||[]).some(x=>x.office===sid),next:s.next}},set.sid);
+  ok(res&&(ss.sen!=='Ray Okafor'&&ss.status==='appointed'&&(ss.special||ss.next===2030)||ss.gov!=='Dana Whitlock'),'resignation replaces the officeholder '+JSON.stringify(ss));
   // Approval matters at the ballot box: the 2030 Ohio governor's race
   const est=await p.evaluate(()=>{const L=__LS,W=L.W,g=W.offices['gov-OH'].holder;if(g.party!=='P')return null;const r=L.racesFor(2030).find(x=>x.st==='OH'&&x.kind==='governor');
     W.hq.y=2030;W.hq.m=2;g.ap=80;const hi=L.estRace(r).t;g.ap=20;const lo=L.estRace(r).t;g.ap=50;W.hq.y=2029;W.hq.m=1;return{hi,lo}});

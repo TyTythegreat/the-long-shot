@@ -36,7 +36,7 @@ function hqStart(g=G){const w=ensureWorld(g);if(w.hq){w.stage='hq';return w}
 /* National support the party would get in a poll today: name recognition, reputation, platform appeal, organisation. */
 function hqStanding(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
  const app=iss.length?sum(iss.map(is=>natSup(optOf(pf,is.id))))/iss.length/50:1;
- return clamp(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w),.01,.45)}
+ return clamp((.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w))*(1-splinterHit(w)),.01,.45)}
 /* Holding office makes a party look real: a little national support for each seat. */
 function officeBonus(w){let b=0;for(const x of Object.values(w.offices)){if(x.kind==='house'){b+=((x.split&&x.split.P)||0)*.0007;continue}
  if((x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P')b+=.003}
@@ -130,6 +130,7 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
  for(const ph of ORG_PHASES)ph.run(w,rep);
  const seq=[];if(h.nightPending){const y=h.nightPending;h.nightPending=0;const rec=w.history.find(x=>x.down&&x.hq&&x.year===y);if(rec)seq.push(n=>openNight(rec,n))}
  if(hasOffice(w)&&(officePri(w)||Math.random()<OFFICE_P))seq.push(n=>officeEvent(n));
+ if(partyPri(w)||Math.random()<PARTY_P)seq.push(n=>partyEvent(n));
  if(Math.random()<.45)seq.push(n=>hqEvent(n));
  seq.push(n=>hqFinish(rep,before,label,n));hqRun(seq)}
 function hqRun(list){const f=list.shift();if(!f){hqBusy=false;return}f(()=>hqRun(list))}

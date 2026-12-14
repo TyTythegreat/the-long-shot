@@ -49,6 +49,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step), coattails from your presidential ticket (`presRecord`, `coatOf`) |
 | engine | founding.js | Start options: founding a party in 2027 (`foundParty`, `foundOpening`; the 2028 campaign is kept as a template with `G.phase` `'founding'`), and ballot petitions banked before a presidential year (`petYear`, `petN`, `petCost`, the `petition` entry in `ORG_ACTIONS`, `P.pet`) |
 | engine | office.js | Officeholders: approval (`apOf`, the `office` step in `ORG_PHASES`, the `approval` race modifier), who controls each chamber (`chamber`), bills (`billFor`, from the major parties' governing positions), the `OFFICE_EVENTS` list and `officeEvent()` (drawn in `hqEndMonth` when the party holds office), resignations (`vacateSenate`, `loseHouseSeat`) and the party's record (`P.record`, `P.wins`) |
+| engine | party.js | Party politics: factions (`ensureFactions`, `FTYPES`, `facDemand`, `grantDemand`, `concede`, the `factions` step in `ORG_PHASES`, the `unity` race modifier), splinter parties (`splitFaction`, `splinterHit`, applied in `hqStanding`), the `PARTY_EVENTS` list and `partyEvent()` (demands, walkouts, statewide and presidential primaries, defections, pact offers; drawn in `hqEndMonth`), fusion voting (`canFuse`, `fuseShares`, `plan.races[id].fuse`) and stand-down pacts (`pactSides`, `proposePact`, `applyPact`, the `pact` race modifier, `plan.pact`) |
 | engine | presidential.js | Presidential years from the world (2032 on): the major-party nominees (`majorNominees`), your nominee (`presOptions`, `nomineeOf`), the plan (`presPlanFor`, `setNominee`, `presAuto`), federal funds (`fedFunds`), a campaign built from the world (`campaignFromWorld`), the two ways to run it (`launchPres`: party-run through `botTurn` inside the `campaign` `ORG_PHASES` step, or direct control through `goDirect`), and the way back (`hqReturn`, `orgFromCampaign`) |
 | content | events.js | Random events, endorsements, conventions, debates |
 | ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen, the policy convention and the People tab with officeholders; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
@@ -93,7 +94,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
   `W.parties.P.caucus.ap`. `P.record` lists their recent decisions, `P.wins` the policy wins, and
   `P.partner` the major party the party elected a Speaker with (until `P.partnerUntil`).
 
-Saves hold both: `{schema: 8, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
+Saves hold both: `{schema: 9, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -170,6 +171,10 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
 - `office.test.js` gives a party a governor, a senator and a House bloc that decides the majority, then uses
   the People tab, the Speaker election, a key vote with a deal, a budget and a scandal, checks that approval
   moves a race, reloads, and runs two more years.
+- `party.test.js` shows the factions, takes a demand (promise, then adopt from the Platform tab), lets a wing
+  walk out, welcomes a defector, cross-endorses in New York and makes a pact for 2030, runs a statewide
+  primary, checks the 2030 results and election night, offers the vice-presidential slot in a 2032 primary,
+  reloads, and runs to 2035.
 - `presidential.test.js` reaches January 2032, chooses a nominee and strategy in the UI, lets the party
   run the campaign for five months, reloads, takes direct control, finishes, returns to headquarters for
   election night, and plays on to the 2034 midterm.

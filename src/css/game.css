@@ -474,3 +474,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tchip small{font-weight:400;font-size:11px;color:var(--mute)}.tchip:hover{transform:translateY(-1px)}
 .tchip.on{border-color:var(--me);background:color-mix(in srgb,var(--me) 18%,var(--card))}
 .prpoll{display:grid;gap:4px;margin:6px 0 8px}
+/* R6: factions and alliances */
+.fac{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:6px 0;animation:pop .3s ease both}
+.fac .fh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:center}
+.fac .fh b{display:block;font:700 16px/1.1 var(--disp)}.fac small{display:block;font-size:12px;margin-top:2px}.fac .fh small{color:var(--mute)}
+.fac .fd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:13px}
+.fac .fd small{display:inline}
+.splinter{font-size:13px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--bad,#d0453a) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad,#d0453a) 35%,var(--line))}
+.ally{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--me) 8%,var(--card))}
+.ally b{display:block}.ally small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.fac .fd .btn{white-space:nowrap;flex:none}

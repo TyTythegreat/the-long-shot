@@ -27,6 +27,7 @@
   "engine/presidential.js",
   "engine/founding.js",
   "engine/office.js",
+  "engine/party.js",
   "ui/modals.js",
   "ui/map.js",
   "ui/title.js",

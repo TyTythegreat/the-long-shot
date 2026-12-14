@@ -46,7 +46,7 @@ const FIT_TXT={for:'It moves policy toward your platform.',against:'It moves pol
 const FIT_SHORT={for:'toward your platform',against:'against your platform',mixed:'a judgment call'};
 /* Effects of a vote: [reputation, unity, approval] by how the bill fits the platform. */
 const VOTE_FX={yes:{for:[2,2,2],mixed:[1,-2,0],against:[-3,-6,-2]},no:{for:[-2,-3,-1],mixed:[1,1,0],against:[2,3,1]}};
-const dealOdds=(w,sp)=>clamp(.5+orgOf(w).reputation/300+(w.parties.P.partner===sp?.15:0),.2,.9);
+const dealOdds=(w,sp)=>clamp(.5+orgOf(w).reputation/300+(w.parties.P.partner===sp?.15:0)+favorOf(w,sp)*.02,.2,.9);
 function voteEvent(w,ch){const b=billFor(w,ch),k=b.k,o=orgOf(w),sen=myHolders(w).filter(x=>x.kind==='senate');
  const who=ch==='senate'?(sen.length===1?`Senator ${sen[0].holder.name}`:`Your ${sen.length} senators`):`Your ${k.P} House member${k.P>1?'s':''}`;
  const room=ch==='senate'?'Senate':'House';

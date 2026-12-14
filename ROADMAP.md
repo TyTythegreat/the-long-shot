@@ -24,7 +24,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | R3 Presidential years from the world ✅ | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
 | R4 Start options ✅ | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
 | R5 Officeholders ✅ | Your elected officials face votes, budgets and scandals that move your reputation |
-| R6 Party politics | Factions, internal primaries, defections, alliances and fusion voting |
+| R6 Party politics ✅ | Factions, internal primaries, defections, alliances and fusion voting |
 | R7 Living rivals | The two major parties respond to you every month; optional other third parties |
 | R8 The long game | Census changes, shifting voter groups, endless mode, legacy score and achievements |
 
@@ -219,7 +219,32 @@ budgets and scandals. These move reputation, unity and donors.
 
 **Build:** events with `scope:['between']` that trigger on your seats in `W.offices`.
 
-### R6 — Party politics
+### R6 — Party politics — **done**
+> Shipped:
+> - **Factions:** three wings, drawn from where the platform sits. A centrist party has a progressive wing, a
+>   free-market wing and reformers; an ideological party has its purists, pragmatists and a second wing. Each
+>   has a share of the members, a leader, a mood and a next demand (shown in the Platform tab, where one HQ
+>   action adopts it). Moving the platform toward one wing moves it away from the others. Moods pull unity;
+>   unity under 45 costs members and reputation each month and a little in every race. Refused demands and
+>   broken promises leave grudges. A wing under 22 threatens to walk out: give in, broker a compromise, or let
+>   it go, which creates a splinter party that takes part of your support for four years. A new wing forms in
+>   time. A unity summit (one HQ action, $400K) lifts every wing.
+> - **Primaries:** in an election year, an unhappy wing may back a challenger against your pick for a
+>   statewide race (let the members decide, offer a House race instead, or nominate by committee). In a
+>   presidential year a wing leader may challenge your nominee (open primaries, the vice-presidential slot,
+>   or clear the field).
+> - **Defections:** once the party passes 18% and has a good reputation, Democratic and Republican
+>   senators, governors and House members in moderate states may switch: join the party, sit as an
+>   independent who caucuses with you, or be turned away.
+> - **Alliances:** fusion voting in New York and Connecticut (cross-endorse a major-party candidate on your own
+>   line; your line keeps the ballot spot at 2%, and a win on it earns that party's goodwill) and one-election
+>   stand-down pacts with a major party: it stands down in statewide races where it can't win and you can, and
+>   you stand down where it's in a close race. Propose one from the Elections tab, or a major party may offer.
+> Save schema 9; `tests/party.test.js`.
+> Balance: over eight simulated parties the results through 2036 match R5's, about one point of support
+> lower on average. The fast growth some strong parties show from 2034 is still there (see R8).
+
+**Planned:**
 - **Factions** inside your party with platform demands. Ignore them and unity falls; at worst they split off or run a primary challenge.
 - **Internal primaries** for major nominations.
 - **Defections:** officeholders from other parties may switch to yours.
