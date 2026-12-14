@@ -39,14 +39,16 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | world | calendar.js | Election dates for any year, cycle types (`CYCLES`), the active `SEASON` |
 | world | offices.js | Senate classes, governor cycles, House seats, `seedOffices()`, `racesFor(year)` |
 | world | races.js | Deciding any office: `resolveRace`, voting systems (`RACE_SYSTEMS`), modifiers (`RACE_MODS`) |
+| world | forecast.js | Any year's outlook: `moodFor` (national mood, drawn once into `W.mood`), `baseLean`, `forecastFor(year, W)`; House districts (`districts(ab)`, fixed lean offsets and third-party affinity) and `seedHouse` (the House elected in 2026) |
 | world | world.js | The persistent world `W`: parties, offices, history; `recordElection`, `nextCycle` |
 | engine | setup.js | `newDraft()` (setup screen state) and `newGame()` (creates campaign `G`) |
 | engine | actions.js | `ACTIONS` registry: every schedulable campaign action and its effect |
 | engine | turn.js | Queue, end-of-turn pipeline (`TURN_PHASES`, `BEAT_TYPES`), passive effects, opponents, money, decay |
 | engine | org.js | Party headquarters, the monthly loop between elections: `hqStart`, `ORG_ACTIONS` entries, `ORG_PHASES`, `hqEndMonth`, national support (`hqStanding`), party strength, the bench |
 | content | hq-events.js | `HQ_EVENTS`: events drawn between elections |
+| engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step) |
 | content | events.js | Random events, endorsements, conventions, debates |
-| ui | modals, map, title, setup, desk, game, night, results, hq | Screens and widgets (`hq.js`: the headquarters screen and the policy convention) |
+| ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen and the policy convention; `elections.js`: the Elections tab and the election-night summary) |
 | app | persistence.js | Save slot, schema and migrations |
 | app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
 
@@ -62,8 +64,14 @@ page loads.** Add a new module by creating the file and listing it in the manife
   headquarters: `W.stage` becomes `hq`, `W.hq` holds the calendar (`y`, `m`), the month's queue, news and
   history, and `W.parties.P.org` and `.bench` hold the party itself. `resume()` sends a save in that stage
   straight to the headquarters screen.
+- In an election year `W.hq.plan` holds the party's plan: `{y, races: {raceId: {pri, cid}}, msg, budget,
+  open, locked, spend, done}`. Filing (end of June) locks it; November decides every race on the ballot.
+  Results update `W.offices` (Senate and governor holders; each House office's `split` of seats by party)
+  and add a record to `W.history` with `down: true` (`hq: true` when the party could take part).
+  `W.mood` keeps each year's national mood; `W.specials` holds special elections created by vacancies,
+  which `racesFor()` includes. Presidential results gain `dr` (each state's two-party margin) for later forecasts.
 
-Saves hold both: `{schema: 4, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
+Saves hold both: `{schema: 5, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -82,7 +90,7 @@ voting, debates) placed by days before Election Day, so they land on the right t
 | `ACTIONS` | `{id, scope, label(q,{who,s}), resolve(g,q,{x,s,vp,bg,rep})}` | the end-of-turn queue |
 | `CYCLES` | `{id, label, playable, turns, turnDays, leadDays, beats}` | `makeSeason` |
 | `RACE_SYSTEMS` | `{id, decide(shares, opts)}`: plurality, rcv, runoff | `resolveRace` |
-| `RACE_MODS` | `{id, apply(shares, race, {g, w})}`: incumbency | `raceShares` |
+| `RACE_MODS` | `{id, apply(shares, race, ctx)}` changes shares (incumbency); `{id, t(race, c, w)}` multiplies the party's share in world races (chapter, candidate, spending, reputation, message, presParty) | `raceShares`, `worldRaceShares` |
 | `ORG_ACTIONS` | `{id, ico, label, ap, cost(q), sub(w,ab), qlabel(q), run(w,q,rep)}`; `state:true` = needs a state; `immediate:true` = not queued | the headquarters screen (`engine/org.js`) |
 
 **Ordered lists:** `ORG_PHASES` (the monthly pipeline, `addOrgPhase`), `TURN_PHASES` (`addTurnPhase(phase, {before|after})`) and `BEAT_TYPES` (how a
@@ -109,6 +117,7 @@ events are already filtered this way.
 | `hq:start` | W | the party enters headquarters after an election |
 | `hq:month:start` / `hq:month:end` | W, rep | around each month's phases (end: after the calendar advances, before saving) |
 | `hq:convention` | W, changes | a policy convention changed the platform |
+| `election:world` | W, record | every race in a year has been decided from the world (`resolveElections`) |
 | `race:shares` | shares, race, G | inside `raceShares()`, may adjust shares |
 | `save:before` | data | before writing the save |
 
@@ -131,6 +140,8 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
   update `ARCHIVE` in the file to point at a new frozen build.
 - `hq.test.js` plays a campaign into headquarters, uses the UI (actions, a convention, reload) and then
   runs 36 months in bulk, checking that the party's numbers stay in range.
+- `elections.test.js` uses the Elections tab (suggested plan, a race, priority, message, budget), runs to
+  filing and election night, reloads, then plays to November 2033 checking every seat count adds up.
 - `world.test.js` checks the calendar, Senate classes, governor cycles, House seats, race
   resolution, the world record and save migration.
 - `flow`, `ui`, `ui2`, `save`, `migrate-v1`, `dna` drive the real UI.

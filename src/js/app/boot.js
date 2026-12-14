@@ -21,7 +21,8 @@ $('#sform').addEventListener('input',setupInput);$('#sform').addEventListener('c
 $('#sBack').onclick=()=>{if(D.step>0){D.step--;renderSetup();scrollTo(0,0)}};
 $('#sNext').onclick=()=>{if(D.step<5){D.step++;renderSetup();scrollTo(0,0)}else launch()};
 $('#hqbody').addEventListener('click',hqClick);$('#hqtabs').addEventListener('click',hqClick);$('#hqmtabs').addEventListener('click',hqClick);
-$('#hqbody').addEventListener('change',e=>{if(e.target.id==='hqAim'&&W&&W.hq)W.hq.aim=e.target.value});
+$('#hqbody').addEventListener('change',e=>{if(!W||!W.hq)return;if(e.target.id==='hqAim'){W.hq.aim=e.target.value;return}planChange(e)});
+$('#hqbody').addEventListener('input',planInput);
 addEventListener('resize',()=>{if(SCR==='hq')drawHQChart()});
 $('#dbody').addEventListener('click',deskClick);$('#dbody').addEventListener('change',e=>{if(e.target.id==='jump'){G.sel=e.target.value;renderGame()}});$('#dtabs').addEventListener('click',deskClick);
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){G.mode=b.dataset.mode;renderMap()}});
@@ -36,4 +37,4 @@ const start=data=>{
  if(data&&data.G){resume(data.G,data.W);return}
  if(data&&data.D&&data.SCR==='setup'){D=data.D;show('setup');renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__LS={get G(){return G},set G(v){G=v},get W(){return W},get SEASON(){return SEASON},Hooks,ACTIONS,CYCLES,TURN_PHASES,RACE_SYSTEMS,RACE_MODS,ORG_ACTIONS,makeSeason,setSeason,electionDay,racesFor,resolveRace,simulateDownballot,nextCycle,advanceWorld,recordElection,seedOffices,hqStart,hqEndMonth,hqEnqueue,hqStanding,partyStrength,orgOf,showHQ,ORG_PHASES,HQ_EVENTS,openConvention,hqConvention,SENATE_CLASS,GOV_CYCLE,loadSave,migrateSave,hasSave,get D(){return D},set AUTO(v){AUTO=v},newDraft:()=>{D=newDraft();return D},newGame:()=>{newGame();return G},endTurn,enqueue,computeFinal,showResults,startNight,consid,shares,platStats,STATES,ENT,ISSUES,SM,cps,adCost,foCost,qualified,dlTurn,slotMax,slotUsed,ballotEV,COMM,BLOCS,ARCH,STYLE,GOALS,commFit,natPool};
+window.__LS={get G(){return G},set G(v){G=v},get W(){return W},get SEASON(){return SEASON},Hooks,ACTIONS,CYCLES,TURN_PHASES,RACE_SYSTEMS,RACE_MODS,ORG_ACTIONS,makeSeason,setSeason,electionDay,racesFor,resolveRace,simulateDownballot,nextCycle,advanceWorld,recordElection,seedOffices,hqStart,hqEndMonth,hqEnqueue,hqStanding,partyStrength,orgOf,showHQ,ORG_PHASES,HQ_EVENTS,openConvention,hqConvention,planFor,autoPlan,lockPlan,estRace,resolveElections,forecastFor,moodFor,powerCount,seedHouse,catchUp,districts,setContest,setCand,lastDown,openNight,MESSAGES,SENATE_CLASS,GOV_CYCLE,loadSave,migrateSave,hasSave,get D(){return D},set AUTO(v){AUTO=v},newDraft:()=>{D=newDraft();return D},newGame:()=>{newGame();return G},endTurn,enqueue,computeFinal,showResults,startNight,consid,shares,platStats,STATES,ENT,ISSUES,SM,cps,adCost,foCost,qualified,dlTurn,slotMax,slotUsed,ballotEV,COMM,BLOCS,ARCH,STYLE,GOALS,commFit,natPool};

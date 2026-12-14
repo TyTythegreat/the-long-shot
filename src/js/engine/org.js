@@ -35,7 +35,10 @@ function hqStart(g=G){const w=ensureWorld(g);if(w.hq){w.stage='hq';return w}
 /* National support the party would get in a poll today: name recognition, reputation, platform appeal, organisation. */
 function hqStanding(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
  const app=iss.length?sum(iss.map(is=>natSup(optOf(pf,is.id))))/iss.length/50:1;
- return clamp(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06,.01,.45)}
+ return clamp(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w),.01,.45)}
+/* Holding office makes a party look real: a little national support for each seat. */
+function officeBonus(w){let b=0;for(const x of Object.values(w.offices)){if(x.kind==='house'){b+=((x.split&&x.split.P)||0)*.0007;continue}
+ if((x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P')b+=.003}return Math.min(.025,b)}
 /* 0–100 summary of how strong the party is. */
 function partyStrength(w=W){const o=orgOf(w);return Math.round(clamp(hqStanding(w)/.45*40+chapterAvg(o)*.3+o.reputation*.15+o.unity*.15,0,100))}
 const hqSnap=w=>{const o=orgOf(w);return{i:hqIndex(w.hq),s:+hqStanding(w).toFixed(4),t:+o.treasury.toFixed(2),m:o.members}};
@@ -104,12 +107,14 @@ function addOrgPhase(ph,{before,after}={}){const i=ORG_PHASES.findIndex(p=>p.id=
 const KLAB={president:['presidential race','presidential race'],senate:['Senate race','Senate races'],governor:['governor\'s race','governor\'s races'],house:['House seat','House seats']};
 const raceTally=rs=>{const c={};for(const r of rs)c[r.kind]=(c[r.kind]||0)+(r.kind==='house'?r.seats:1);
  return Object.entries(c).map(([k,n])=>`${n} ${KLAB[k][n>1?1:0]}`).join(', ')};
-/* Elections pass on the calendar. Contesting them comes with the elections-from-strategy release (ROADMAP R2). */
-function hqCalendar(w,rep){const h=w.hq;
- if(h.m===0){const rs=racesFor(h.y);if(rs.length)hqNews(`${h.y} is an election year: ${raceTally(rs)} in November.`,'info',w)}
- if(h.m!==10)return;const rs=racesFor(h.y);if(!rs.length)return;
- rep.push(`Election Day: ${raceTally(rs)}. The ${w.parties.P.name} had no candidates on the ballot.`);
- hqNews(`Election Day: ${raceTally(rs)}. The ${w.parties.P.name} sat these races out.`,'info',w)}
+/* The election year: planning opens in January, filing closes at the end of June, votes are counted in November
+ (engine/elections.js). */
+function hqCalendar(w,rep){const h=w.hq,rs=racesFor(h.y);if(!rs.length)return;
+ if(h.m===0)hqNews(`${h.y} is an election year: ${raceTally(rs)} in November. Choose your races in the Elections tab before filing closes at the end of June.`,'info',w);
+ if(h.m===FILING_MONTH-2&&planFor(w)&&!Object.keys(planFor(w).races).length)hqNews('Two months until filing closes, and the party has no candidates yet.','bad',w);
+ if(h.m===FILING_MONTH){planFor(w);lockPlan(w,rep)}
+ if(h.m===ELECTION_MONTH){const rec=resolveElections(h.y,w);h.nightPending=rec.year;
+  rep.push(`Election Day: ${nightHeadline(rec)}.`);hqNews(`Election Day ${h.y}: ${nightHeadline(rec)}.`,rec.won.senate+rec.won.governor+rec.won.house?'good':'info',w)}}
 
 let hqBusy=false;
 function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
@@ -117,7 +122,8 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
  const before={t:o.treasury+sum(h.queue.map(q=>q.cost||0)),m:o.members,s:hqStanding(w)};
  Hooks.emit('hq:month:start',w,rep);
  for(const ph of ORG_PHASES)ph.run(w,rep);
- const seq=[];if(Math.random()<.45)seq.push(n=>hqEvent(n));
+ const seq=[];if(h.nightPending){const y=h.nightPending;h.nightPending=0;const rec=w.history.find(x=>x.down&&x.hq&&x.year===y);if(rec)seq.push(n=>openNight(rec,n))}
+ if(Math.random()<.45)seq.push(n=>hqEvent(n));
  seq.push(n=>hqFinish(rep,before,label,n));hqRun(seq)}
 function hqRun(list){const f=list.shift();if(!f){hqBusy=false;return}f(()=>hqRun(list))}
 function hqEvent(next){const w=W,h=w.hq;

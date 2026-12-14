@@ -20,7 +20,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 |---|---|
 | R0 Housekeeping ✅ | Nothing visible: code kept safe on GitHub, office data filled in |
 | R1 Party headquarters ✅ | After 2028, keep going: run the party month by month from January 2029 |
-| R2 Elections from strategy | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
+| R2 Elections from strategy ✅ | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
 | R3 Presidential years from the world | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
 | R4 Start options | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
 | R5 Officeholders | Your elected officials face votes, budgets and scandals that move your reputation |
@@ -53,7 +53,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 > last result and governors; tabs for this month, state, candidates, elections, platform); 7 actions incl.
 > the policy convention; 10 events; national-support chart; save schema 4; `tests/hq.test.js`.
 > Not yet: elections on the calendar pass uncontested, and offices are not updated by the 2028 down-ballot
-> or later races. Both come with R2.
+> or later races. Both came with R2.
 
 **Player gets:** after the 2028 results, a "What you built" summary (vote share, federal funding,
 ballot lines kept, seats), then **Continue**. Running the party then begins in January 2029, one month
@@ -91,7 +91,16 @@ per turn, with a monthly report and news.
 - Save and reload mid-year.
 - `determinism.js` still passes for 2028.
 
-### R2 — Elections decided from strategy (odd-year, midterm, special)
+### R2 — Elections decided from strategy (odd-year, midterm, special) — **done**
+> Shipped: an Elections tab with the plan for each election year: races to contest (sorted by your chances,
+> with a suggested plan), priority, candidate from the bench, a national message (4) and an election budget.
+> Filing closes at the end of June; election night in November shows seats won, a map, your races and the
+> balance of power. The 2027 and 2028 down-ballot races are decided when headquarters opens, the House is
+> modelled district by district, senators can leave office early (appointment, then a special election), and
+> presidential years are decided between the two major parties until R3. Save schema 5; `tests/elections.test.js`.
+> Balance (suggested plan, an active party at about 25–30% support): 0–5 governors and 0–35 House seats in
+> the 2030 midterm; a passive party wins nothing.
+
 **Player gets:** elections appear on the HQ calendar:
 - 2029: New Jersey and Virginia governors
 - 2030: the midterm (Senate, House and governors)

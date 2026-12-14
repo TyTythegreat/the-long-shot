@@ -18,12 +18,12 @@ const RACE_SYSTEM_BY_STATE={ME:'rcv',AK:'rcv',GA:'runoff',LA:'runoff'};
 const systemFor=race=>RACE_SYSTEM_BY_STATE[race.st]||'plurality';
 /* Modifiers applied to a race's shares, in order. Each returns new shares (or nothing to keep them). */
 const RACE_MODS=makeRegistry('race modifier');
-RACE_MODS.add({id:'incumbency',pts:.03,apply(sh,race,{w}){const o=w&&w.offices[race.office],h=o&&o.holder;if(!h)return;
- const k={P:'t',D:'d',R:'r'}[h.party==='I'?h.caucus:h.party];if(!k)return;const out={...sh};out[k]+=this.pts;
+RACE_MODS.add({id:'incumbency',pts:.03,apply(sh,race,{w,world,ctx,contest}){const o=w&&w.offices[race.office],h=o&&o.holder;if(!h||(ctx&&ctx.open))return;
+ const k={P:'t',D:'d',R:'r'}[h.party==='I'?h.caucus:h.party];if(!k||(world&&k==='t'&&!contest))return;const out={...sh};out[k]+=this.pts;
  for(const j of['t','d','r'])if(j!==k)out[j]-=this.pts*sh[j]/(1-sh[k]);return out}});
 function raceShares(race,g=G,mode='proj'){
  const e=ENT.find(x=>x.id===race.st&&!x.dist);const v=shares(e,g,mode);let sh={t:v.t,d:v.d,r:v.r};
- for(const m of RACE_MODS.all()){const o=m.apply(sh,race,{g,w:W});if(o)sh=o}
+ for(const m of RACE_MODS.all()){if(!m.apply)continue;const o=m.apply(sh,race,{g,w:W});if(o)sh=o}
  Hooks.emit('race:shares',sh,race,g);
  const tot=sh.t+sh.d+sh.r;for(const k in sh)sh[k]=Math.max(0,sh[k])/tot;return sh}
 function resolveRace(race,g=G,mode='proj'){const sh=raceShares(race,g,mode);

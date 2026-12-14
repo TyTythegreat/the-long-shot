@@ -15,6 +15,7 @@
   "model/vote.js",
   "model/dna.js",
   "world/races.js",
+  "world/forecast.js",
   "engine/setup.js",
   "engine/actions.js",
   "world/world.js",
@@ -22,6 +23,7 @@
   "engine/org.js",
   "content/events.js",
   "content/hq-events.js",
+  "engine/elections.js",
   "ui/modals.js",
   "ui/map.js",
   "ui/title.js",
@@ -31,6 +33,7 @@
   "ui/night.js",
   "ui/results.js",
   "ui/hq.js",
+  "ui/elections.js",
   "app/persistence.js",
   "app/boot.js"
  ]

@@ -2,10 +2,11 @@
  One save slot holding {schema, W, G}. Older saves are upgraded by MIGRATIONS, one schema step at a time.
  Schema 1 is the v1 game's save (just G, under 'longshot2028.save.v1'). It is read once, if there is no
  newer save, and never written or deleted, so the archived v1 game keeps its own save. */
-const SAVE_KEY='longshot.save.v3',SAVE_SCHEMA=4,LEGACY_KEY='longshot2028.save.v1',IMPORTED_KEY='longshot.save.v1-imported';
+const SAVE_KEY='longshot.save.v3',SAVE_SCHEMA=5,LEGACY_KEY='longshot2028.save.v1',IMPORTED_KEY='longshot.save.v1-imported';
 const MIGRATIONS=[
  {from:1,run:d=>({schema:3,W:null,G:d.G})},   // W is rebuilt from G by ensureWorld() on resume
- {from:3,run:d=>({...d,schema:4})}];          // schema 4 adds W.hq (party headquarters); older saves simply have none
+ {from:3,run:d=>({...d,schema:4})},             // schema 4 adds W.hq (party headquarters); older saves simply have none
+ {from:4,run:d=>({...d,schema:5})}];            // schema 5 adds plans, House splits and W.mood; catchUp() fills them in on load
 function migrateSave(d){let guard=0;while(d&&d.schema<SAVE_SCHEMA&&guard++<20){const m=MIGRATIONS.find(m=>m.from===d.schema);if(!m)return null;d=m.run(d)}return d}
 function save(){try{if(G){const d={schema:SAVE_SCHEMA,W,G};Hooks.emit('save:before',d);localStorage.setItem(SAVE_KEY,JSON.stringify(d));localStorage.setItem(IMPORTED_KEY,'1')}}catch(e){}}
 function loadSave(){try{

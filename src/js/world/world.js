@@ -39,6 +39,8 @@ function recordElection(g,o){const w=ensureWorld(g),r=g.res;
   pv:{...r.pv},ev:{...r.ev},winner:PKEY[o.winner],house:!!g.cg,goal:{id:goalOf(g).id,met:!!o.goalMet},
   won:ENT.filter(e=>r.ent[e.id].win==='t').map(e=>e.id),
   share:Object.fromEntries(STATES.map(s=>[s.ab,+r.ent[s.ab].t.toFixed(4)]))};
+ rec.dr={};for(const e of ENT){const x=r.ent[e.id];if(x&&x.d+x.r>0)rec.dr[e.id]=+((x.d-x.r)/(x.d+x.r)*100).toFixed(2)}
+ rec.natDR=+((r.pv.d-r.pv.r)/(r.pv.d+r.pv.r)*100).toFixed(2);
  w.history.push(rec);
  const P=w.parties.P;P.history.push(rec.year);
  P.org.fedFunding=r.pv.t>=PARTY_RULES.fedFundingShare;

@@ -436,3 +436,23 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .rbuilt{border:2px solid var(--me);border-radius:18px;padding:14px 18px;margin:16px 0;max-width:760px}
 .rbuilt h3{margin:0 0 6px}
 @media (max-width:900px){#hq .htop{grid-template-columns:1fr 1fr}.nextel{text-align:left}}
+
+/* ===== Elections (R2) ===== */
+.plsum{flex-wrap:wrap}
+.msgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.msg{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 11px;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,transform .15s}
+.msg b{display:block;font-size:14px}.msg small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.msg:hover{transform:translateY(-1px)}.msg.on{border-color:var(--me);box-shadow:0 0 0 2px color-mix(in srgb,var(--me) 25%,transparent)}
+#plB{width:100%;accent-color:var(--me)}
+.praces{display:flex;flex-direction:column;gap:6px}
+.prace{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);animation:pop .25s both}
+.prace.on{border-color:color-mix(in srgb,var(--me) 55%,var(--line));background:color-mix(in srgb,var(--me) 6%,var(--card))}
+.prace input[type=checkbox]{width:18px;height:18px;accent-color:var(--me)}
+.prace .rn b{display:block;font-size:14px}.prace .rn small,.prace .rs small{display:block;font-size:12px;color:var(--mute)}
+.prace .rs{text-align:right}.prace .rs b{font-size:16px}
+.prace .rctl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.prace .rctl select{flex:1;min-width:140px;font-size:13px}
+.lastel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--me) 8%,var(--card));border:1px solid var(--line)}
+.lastel small{display:block;color:var(--mute);font-size:12px}
+.elmap{margin:10px 0 4px}.elmap svg{width:100%;height:auto;max-height:260px}
+.me-t{color:var(--me);font-weight:700}
+@media (max-width:640px){.msgs{grid-template-columns:1fr}}

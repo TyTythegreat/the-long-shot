@@ -42,6 +42,7 @@ function racesFor(y){const out=[],add=(office,kind,st,seats=1,extra={})=>out.pus
  if(y%2===0){for(const [cls,list] of Object.entries(SENATE_CLASS))if(senateUp(+cls,y))for(const ab of list)add(`sen-${ab}-${cls}`,'senate',ab);
   for(const s of STATES)if(s.ab!=='DC')add('house-'+s.ab,'house',s.ab,houseSeats(s.ab))}
  for(const s of STATES)if(s.ab!=='DC'&&govUp(s.ab,y))add('gov-'+s.ab,'governor',s.ab);
- for(const sp of SPECIALS)if(sp.year===y&&!out.some(r=>r.office===sp.office)){const[k,st]=sp.office.split('-');add(sp.office,OFFICE_KIND[k],st,1,{special:true,reason:sp.reason})}
+ let ws=[];try{ws=(W&&W.specials)||[]}catch(e){}
+ for(const sp of[...SPECIALS,...ws])if(sp.year===y&&!out.some(r=>r.office===sp.office)){const[k,st]=sp.office.split('-');add(sp.office,OFFICE_KIND[k],st,1,{special:true,reason:sp.reason})}
  return out}
 
