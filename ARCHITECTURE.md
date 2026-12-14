@@ -46,9 +46,10 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | turn.js | Queue, end-of-turn pipeline (`TURN_PHASES`, `BEAT_TYPES`), passive effects, opponents, money, decay |
 | engine | org.js | Party headquarters, the monthly loop between elections: `hqStart`, `ORG_ACTIONS` entries, `ORG_PHASES`, `hqEndMonth`, national support (`hqStanding`), party strength, the bench |
 | content | hq-events.js | `HQ_EVENTS`: events drawn between elections |
-| engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step) |
+| engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step), coattails from your presidential ticket (`presRecord`, `coatOf`) |
+| engine | presidential.js | Presidential years from the world (2032 on): the major-party nominees (`majorNominees`), your nominee (`presOptions`, `nomineeOf`), the plan (`presPlanFor`, `setNominee`, `presAuto`), federal funds (`fedFunds`), a campaign built from the world (`campaignFromWorld`), the two ways to run it (`launchPres`: party-run through `botTurn` inside the `campaign` `ORG_PHASES` step, or direct control through `goDirect`), and the way back (`hqReturn`, `orgFromCampaign`) |
 | content | events.js | Random events, endorsements, conventions, debates |
-| ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen and the policy convention; `elections.js`: the Elections tab and the election-night summary) |
+| ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen and the policy convention; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
 | app | persistence.js | Save slot, schema and migrations |
 | app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
 
@@ -70,8 +71,16 @@ page loads.** Add a new module by creating the file and listing it in the manife
   and add a record to `W.history` with `down: true` (`hq: true` when the party could take part).
   `W.mood` keeps each year's national mood; `W.specials` holds special elections created by vacancies,
   which `racesFor()` includes. Presidential results gain `dr` (each state's two-party margin) for later forecasts.
+- In a presidential year (2032 on) `W.hq.pres` holds the presidential plan: `{y, nom, vpOpts, vp, mode,
+  targets, issue, deb, budget, launched, running, sit}`. The nominee must be chosen by the end of February
+  (`presDeadline`); otherwise the party runs the campaign itself. Either way `campaignFromWorld()` builds a
+  normal campaign `G` for that year: `G.cycle`, `G.wid`, `G.nom`, `G.lean` (that year's forecast, applied
+  to the electoral table by `useLeans(G)`; `ENT0` keeps the 2028 table) and `G.house` (the House as it
+  stands, for a contingent election). Party-run, `W.stage` stays `hq` and each month plays that month's
+  campaign turns; direct control sets `W.stage` to `campaign` and shows the campaign screen, and
+  `hqReturn()` brings the result back to headquarters in December.
 
-Saves hold both: `{schema: 5, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
+Saves hold both: `{schema: 6, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -142,6 +151,9 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
   runs 36 months in bulk, checking that the party's numbers stay in range.
 - `elections.test.js` uses the Elections tab (suggested plan, a race, priority, message, budget), runs to
   filing and election night, reloads, then plays to November 2033 checking every seat count adds up.
+- `presidential.test.js` reaches January 2032, chooses a nominee and strategy in the UI, lets the party
+  run the campaign for five months, reloads, takes direct control, finishes, returns to headquarters for
+  election night, and plays on to the 2034 midterm.
 - `world.test.js` checks the calendar, Senate classes, governor cycles, House seats, race
   resolution, the world record and save migration.
 - `flow`, `ui`, `ui2`, `save`, `migrate-v1`, `dna` drive the real UI.

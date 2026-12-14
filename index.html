@@ -467,6 +467,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .elmap{margin:10px 0 4px}.elmap svg{width:100%;height:auto;max-height:260px}
 .me-t{color:var(--me);font-weight:700}
 @media (max-width:640px){.msgs{grid-template-columns:1fr}}
+
+/* ===== Presidential race (R3) ===== */
+.pres{padding:12px 14px;margin:0 0 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--me) 45%,var(--line));background:color-mix(in srgb,var(--me) 5%,var(--card));animation:pop .3s both}
+.pres h3{margin-top:0}.pres select{width:100%}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;line-height:1.1;transition:transform .12s}
+.tchip small{font-weight:400;font-size:11px;color:var(--mute)}.tchip:hover{transform:translateY(-1px)}
+.tchip.on{border-color:var(--me);background:color-mix(in srgb,var(--me) 18%,var(--card))}
+.prpoll{display:grid;gap:4px;margin:6px 0 8px}
 </style>
 </head>
 <body>
@@ -649,7 +658,7 @@ const ST26={NC:-1.5,GA:-1.5,TX:-1.5,OH:-1,IA:-1,ME:-1,PA:-.75,AK:-.75,NH:-.5,MI:
 const proj=(r,d,m20,ab)=>{const m24=r-d,tot=r+d,m=m24-NATSHIFT+(ST26[ab]||0)+TREND*((m24-m20)-6);return{r:+((tot+m)/2).toFixed(1),d:+((tot-m)/2).toFixed(1)}};
 for(const s of STATES){s.r24=s.r;s.d24=s.d;Object.assign(s,proj(s.r,s.d,M20[s.ab],s.ab))}
 const lead=m=>Math.abs(m)<.5?'Even':m>0?`R+${m.toFixed(1)}`:`D+${(-m).toFixed(1)}`;
-const fcTxt=s=>`2028 forecast ${lead(s.r-s.d)} · 2024 result ${lead(s.r24-s.d24)}`;
+const fcTxt=s=>`${CY()} forecast ${lead(EM[s.ab].r-EM[s.ab].d)} · 2024 result ${lead(s.r24-s.d24)}`;
 const SM=Object.fromEntries(STATES.map(s=>[s.ab,s]));
 const FEE={CO:.001,LA:.0005};
 const RCV=new Set(['ME','AK']);
@@ -1493,16 +1502,23 @@ function simulateDownballot(y,g=G){return racesFor(y).filter(r=>r.kind!=='presid
  Margins here are Democratic minus Republican, in points of the two-party vote (positive = Democratic).
  A state's lean comes from the last presidential result on record (or the 2028 forecast before one exists);
  the national mood for a year is drawn once and stored in W.mood, so a forecast and the result agree. */
+/* The 2028 forecast leans as loaded. A campaign in a later year writes its own leans into ENT (useLeans), so
+ everything in the world layer reads these originals instead. */
+const ENT0=Object.fromEntries(ENT.map(e=>[e.id,{d:e.d,r:e.r}]));
+const lean0=id=>ENT0[id].d-ENT0[id].r;
+function useLeans(g){const L=g&&g.lean;for(const e of ENT){const o=ENT0[e.id];
+  if(L&&L[e.id]!=null){const tot=o.d+o.r,d=+(tot*clamp(.5+L[e.id]/200,.03,.97)).toFixed(1);e.d=d;e.r=+(tot-d).toFixed(1)}else{e.d=o.d;e.r=o.r}delete e._bw}
+ NBW=null}
 const MOOD_PENALTY={midterm:4,offyear:3,presidential:1.5};   // points the president's party usually loses
 const MOOD_SD={midterm:3,offyear:3.5,presidential:3.5};
 
 /* Base lean of each state, before the year's mood. */
 function baseLean(w=W){const rec=w&&w.history.filter(h=>h.dr).slice(-1)[0];
- if(!rec)return Object.fromEntries(ENT.map(e=>[e.id,e.d-e.r]));
+ if(!rec)return Object.fromEntries(ENT.map(e=>[e.id,lean0(e.id)]));
  /* The last result already contains that year's national swing: keep half of it. */
  /* A three-way race bends the two-party margin, so blend the result with the pre-race forecast. */
  const nat=rec.natDR||0,out={};
- for(const e of ENT)out[e.id]=rec.dr[e.id]!=null?.5*(rec.dr[e.id]-nat*.5)+.5*(e.d-e.r):e.d-e.r;return out}
+ for(const e of ENT)out[e.id]=rec.dr[e.id]!=null?.5*(rec.dr[e.id]-nat*.5)+.5*lean0(e.id):lean0(e.id);return out}
 
 /* National mood for a year, in points toward Democrats. Drawn once per year and kept in W.mood. */
 function moodFor(y,w=W){w.mood=w.mood||{};if(w.mood[y]!=null)return w.mood[y];
@@ -1551,6 +1567,7 @@ const abbrOf=p=>(p.abbr||p.name.split(/\s+/).filter(w=>w&&!/^(of|the|and|&)$/i.t
 function draftG(){const vp=D.vpOpts[D.vpSel];return{dna:D.dna,plat:D.plat,dodge:D.dodge,sigs:D.sigs,core:D.core,diff:D.diff,cand:{bg:D.cand.bg,home:D.cand.home,exp:BG[D.cand.bg].exp+(vp.b.exp||0)},vp,opp:null,sal:coreSal(D),coopt:{}}}
 function setColor(i){const c=COLORS[i]||COLORS[0];document.documentElement.style.setProperty('--me',c[1]);document.documentElement.style.setProperty('--meink',c[2])}
 function newGame(){
+ if(SEASON.year!==2028)setSeason(makeSeason(2028));useLeans(null);
  const bg=BG[D.cand.bg],df=DIFF[D.diff],vp=D.vpOpts[D.vpSel];
  const st={};for(const s of STATES)st[s.ab]={lc:0,pers:0,att:0,fo:false,sig:0,status:'pending',poll:null,visits:0,feePaid:false};
  st[D.cand.home].lc=.12;st[vp.home].lc=.06;
@@ -1663,12 +1680,12 @@ function newWorld(g){return{schema:WORLD_SCHEMA,id:'w'+Date.now().toString(36),y
  offices:seedOffices(),history:[]}}
 /* Saves made before the world layer have no W: build one from the campaign. */
 function ensureWorld(g){if(!W||W.id!==g.wid){W=newWorld(g);if(g.wid)W.id=g.wid;else g.wid=W.id;g.cycle=g.cycle||{...W.cycle}}return W}
-Hooks.on('game:new',g=>{W=newWorld(g);g.wid=W.id;g.cycle={...W.cycle}},{id:'world'});
+Hooks.on('game:new',g=>{if(g.wid&&W&&W.id===g.wid)return;W=newWorld(g);g.wid=W.id;g.cycle={...W.cycle}},{id:'world'});
 
 /* Called once per campaign from the results screen. */
 const PKEY={t:'P',d:'D',r:'R'};
 function recordElection(g,o){const w=ensureWorld(g),r=g.res;
- if(w.history.some(h=>h.year===g.cycle.year&&h.kind===g.cycle.kind))return null;
+ if(w.history.some(h=>!h.down&&!h.auto&&h.year===g.cycle.year&&h.kind===g.cycle.kind))return null;
  const rec={year:g.cycle.year,kind:g.cycle.kind,cand:g.cand.name,vp:g.vp.name,opp:{D:g.opp.D.name,R:g.opp.R.name},
   pv:{...r.pv},ev:{...r.ev},winner:PKEY[o.winner],house:!!g.cg,goal:{id:goalOf(g).id,met:!!o.goalMet},
   won:ENT.filter(e=>r.ent[e.id].win==='t').map(e=>e.id),
@@ -1679,7 +1696,8 @@ function recordElection(g,o){const w=ensureWorld(g),r=g.res;
  const P=w.parties.P;P.history.push(rec.year);
  P.org.fedFunding=r.pv.t>=PARTY_RULES.fedFundingShare;
  for(const s of STATES)if(rec.share[s.ab]>=PARTY_RULES.ballotRetainShare)P.ballot[s.ab]={line:true,until:rec.year+PARTY_RULES.ballotRetainYears,approx:true};
- if(rec.kind==='presidential')w.offices.pres.holder={party:rec.winner,name:o.winnerName,since:rec.year+1};
+ if(rec.kind==='presidential'){const prev=w.offices.pres.holder,re=!!(prev&&prev.name===o.winnerName&&prev.party===rec.winner),op=g.opp[rec.winner]||{};
+  w.offices.pres.holder={party:rec.winner,name:o.winnerName,since:re?prev.since:rec.year+1,termLimited:re,home:rec.winner==='P'?g.cand.home:op.home,lane:op.lane}}
  w.stage='between';
  Hooks.emit('world:recorded',w,rec);return rec}
 Hooks.on('election:decided',(g,o)=>recordElection(g,o),{id:'world'});
@@ -1811,7 +1829,8 @@ function hqNews(x,k='info',w=W){const h=w.hq;h.news.unshift({i:hqIndex(h),x,k});
 
 /* ===== Bench: people who could run for office under your banner ===== */
 function newCandidate(st,{aim='house',q=4,name}={}){return{id:uid(),name:name||randName(),st,aim,q:clamp(Math.round(q),1,10)}}
-function initialBench(g,o){const b=[newCandidate(g.cand.home,{aim:'president',q:(g.cand.cha+g.cand.exp)/2,name:g.cand.name}),
+function initialBench(g,o){const b=[Object.assign(newCandidate(g.cand.home,{aim:'president',q:(g.cand.cha+g.cand.exp)/2,name:g.cand.name}),
+   {prev:true,prevYear:g.cycle.year,bg:g.cand.bg,stats:{cha:g.cand.cha,exp:g.cand.exp,med:g.cand.med,fund:g.cand.fund,N:g.N}}),
   newCandidate(g.vp.home,{aim:'senate',q:6,name:g.vp.name})];
  const top=STATES.filter(s=>s.ab!=='DC').sort((a,b)=>o.chapters[b.ab]-o.chapters[a.ab]).slice(0,3);
  for(const s of top)b.push(newCandidate(s.ab,{aim:'house',q:3+o.chapters[s.ab]/25+rnd(-1,1)}));return b}
@@ -1907,6 +1926,8 @@ const raceTally=rs=>{const c={};for(const r of rs)c[r.kind]=(c[r.kind]||0)+(r.ki
 /* The election year: planning opens in January, filing closes at the end of June, votes are counted in November
  (engine/elections.js). */
 function hqCalendar(w,rep){const h=w.hq,rs=racesFor(h.y);if(!rs.length)return;
+ if(rs.some(r=>r.kind==='president')){if(h.m===0)hqNews(`${h.y} is a presidential year. Choose your nominee in the Elections tab before the end of February.`,'info',w);
+  if(h.m===PRES_DEADLINE)presDeadline(w,rep)}
  if(h.m===0)hqNews(`${h.y} is an election year: ${raceTally(rs)} in November. Choose your races in the Elections tab before filing closes at the end of June.`,'info',w);
  if(h.m===FILING_MONTH-2&&planFor(w)&&!Object.keys(planFor(w).races).length)hqNews('Two months until filing closes, and the party has no candidates yet.','bad',w);
  if(h.m===FILING_MONTH){planFor(w);lockPlan(w,rep)}
@@ -2072,7 +2093,7 @@ function debate(t,next){
  const PAY={plan:[2,-1],both:[2,-1],story:[1.2,-.3],zing:[3,-2]};
  const OUT={plan:['You lay out a crisp, specific plan. Fact-checkers have nothing.','You get lost in the weeds and run out of time.'],both:['"Both of these parties had their chance." The audience breaks into applause.','The attack lands flat, and both opponents gang up on you.'],story:['Your story about a family back home is the most human moment of the night.','A nice story, but it doesn\'t answer the question.'],zing:['Your one-liner is trending worldwide within minutes.','The zinger falls flat. Awkward silence, then memes.']};
  const step=()=>{if(i>=3)return finish();const is=qs[i];
-  if(AUTO){const k=pick(['plan','both','story','zing']);const ok=Math.random()<odds(k,is);score+=PAY[k][ok?0:1];if(ok&&k==='plan')persuade(g,is.id,1);i++;return step()}
+  if(AUTO){const k=g.debK?(Math.random()<.75?g.debK:pick(['plan','both','story','zing'])):pick(['plan','both','story','zing']);const ok=Math.random()<odds(k,is);score+=PAY[k][ok?0:1];if(ok&&k==='plan')persuade(g,is.id,1);i++;return step()}
   openModal(`<p class="kick">${dbt.n} · Question ${i+1} of 3</p><h2 id="mtitle">${esc(is.n)}</h2><p>"${esc(is.q)}"</p><p class="mute">Your position: ${esc(optOf(g,is.id)[0])} (about ${Math.round(natSup(optOf(g,is.id)))}% support)${sigOf(g,is.id)?`<br>Your signature proposal: <b>${esc(sigOf(g,is.id).t)}</b>`:''}${optOf(g,is.id)[6]?'<br><span class="warn">You have no position here. Moderators will press you.</span>':''}</p>
    <div class="choices">${[['plan','Lay out your detailed plan','Experience and a popular stance help; if it lands, it wins people over'],['both','Call out both parties','Charisma; outsiders do best'],['story','Tell a personal story','Safe, modest payoff'],['zing','Go for the viral zinger','High risk, high reward; media skill']].map(([k,t,h])=>`<button class="choice" data-k="${k}"><b>${t}</b><small>${h} · ${Math.round(odds(k,is)*100)}% chance it lands</small></button>`).join('')}</div>`);
   $$('#mbody .choice').forEach(b=>b.onclick=()=>{const k=b.dataset.k,ok=Math.random()<odds(k,is);score+=PAY[k][ok?0:1];const pr=ok&&k==='plan'?persuade(g,is.id,1):null;
@@ -2209,9 +2230,13 @@ function raceCtx(r,w,p,spendMap){const o=orgOf(w),lp=lastPres(w),e=p&&p.races[r.
  const held=r.kind==='house'?off&&off.control:hd&&(hd.party==='I'?hd.caucus:hd.party);
  return{ch:o.chapters[r.st]||0,q:c.q,cand:c,spend:spendMap?spendMap[r.id]||0:0,need:raceNeed(r),rep:o.reputation,msg:p?p.msg:'reform',
   rel:lp&&lp.pv.t>0?clamp(lp.share[r.st]/lp.pv.t,.35,2.2):.6+o.chapters[r.st]/100,
-  presHeld:!!pp&&held===pp,presP:pp==='P',open:!!(p&&p.open&&p.open[r.office])}}
+  presHeld:!!pp&&held===pp,presP:pp==='P',open:!!(p&&p.open&&p.open[r.office]),coat:coatOf(w,r)}}
+/* In a presidential year with your nominee on the ballot, the ticket carries (or drags) the party's candidates. */
+const presRecord=(w,y)=>w.history.find(h=>h.year===y&&h.kind==='presidential'&&!h.down&&!h.auto&&h.pv);
+function coatOf(w,r){const pc=presRecord(w,r.year);return pc&&pc.share?pc.share[r.st]||0:null}
 /* The party's raw share before the floors: national support × how this state took to you × race modifiers. */
-function partyT(r,w,c){let T=hqStanding(w)*c.rel*(KINDF[r.kind]||1);for(const m of RACE_MODS.all())if(m.t)T*=m.t(r,c,w);return T}
+function partyT(r,w,c){let T=hqStanding(w)*c.rel*(KINDF[r.kind]||1);for(const m of RACE_MODS.all())if(m.t)T*=m.t(r,c,w);
+ if(c.coat!=null)T=.55*T+.35*c.coat*(KINDF[r.kind]||1);return T}
 /* Shares in a race. o.fc: forecast to use; o.noise: add the race's uncertainty; o.contest: the party runs; o.L: lean override. */
 function worldRaceShares(r,w,p,o={}){const fc=o.fc||forecastFor(r.year,w),c=o.ctx||raceCtx(r,w,p,o.spend);
  const L=(o.L!=null?o.L:fc.lean[r.st]||0)+(o.noise?gauss()*4:0),O=.02,D0=(1-O)*clamp(.5+L/200,.04,.96),R0=1-O-D0;
@@ -2284,7 +2309,8 @@ function seatWon(r,party,cand,y,w,open){const o=w.offices[r.office],h=o.holder,i
  const next=r.kind==='senate'?nextSenateYear(o.cls,y):y+(GOV_TWO_YEAR.includes(r.st)?2:4);
  const name=keep?h.name:party==='P'?(cand&&cand.name)||randName():randName();
  o.holder={name,party,caucus:party==='I'?h.caucus:party,next,since:y+1,
-  termLimited:r.kind==='governor'?(keep&&!GOV_TWO_YEAR.includes(r.st)):undefined,status:'confirmed',flip:!keep&&h&&h.party!==party?h.party:null};
+  termLimited:r.kind==='governor'?(keep&&!GOV_TWO_YEAR.includes(r.st)):undefined,status:'confirmed',flip:!keep&&h&&h.party!==party?h.party:null,
+  q:party==='P'?(keep?h.q:cand&&cand.q)||5:undefined};
  return o.holder}
 function powerCount(w=W){const off=Object.values(w.offices),c={senate:{D:0,R:0,P:0},governor:{D:0,R:0,P:0},house:{D:0,R:0,P:0}};
  for(const o of off){if(o.kind==='house'){if(o.split)for(const k in o.split)c.house[k]+=o.split[k];continue}
@@ -2293,7 +2319,12 @@ function powerCount(w=W){const off=Object.values(w.offices),c={senate:{D:0,R:0,P
 
 /* Decide every race in year y. contest=false decides them without the party (used to catch up 2027 and 2028). */
 function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=contest&&w.hq.plan&&w.hq.plan.y===y?w.hq.plan:null,on=p&&p.locked?p.races:{};
- fc=fc||forecastFor(y,w);const before=powerCount(w),ours=[],flips=[],P=w.parties.P;let pres=null;
+ const before=powerCount(w),ours=[],flips=[],P=w.parties.P;let pres=null;
+ /* Your nominee already ran: no automatic race, and the down-ballot follows the presidential result. */
+ const pc=presRecord(w,y);
+ if(pc){doPres=false;pres={campaign:true,win:pc.winner,ev:{P:pc.ev.t,D:pc.ev.d,R:pc.ev.r},name:pc.winner==='P'?pc.cand:pc.opp[pc.winner],pv:pc.pv.t,cand:pc.cand};
+  if(!fc){const m=moodFor(y,w);fc={year:y,mood:m,lean:Object.fromEntries(ENT.map(e=>[e.id,pc.dr&&pc.dr[e.id]!=null?.5*pc.dr[e.id]+.5*(lean0(e.id)+m):lean0(e.id)+m]))}}}
+ fc=fc||forecastFor(y,w);
  const spend=p&&p.spend||{};
  for(const r of racesFor(y)){
   if(r.kind==='president'){if(doPres)pres=autoPresident(y,w,fc);continue}
@@ -2328,12 +2359,12 @@ function applyResults(rec,w){const P=w.parties.P,o=orgOf(w),y=rec.year;
 /* Presidential years in the world, until running a nominee arrives (R3): Democrats and Republicans only. */
 function autoPresident(y,w,fc){const h=w.offices.pres.holder,nat=gauss()*2,ev={D:0,R:0,P:0},dr={};
  if(h&&h.party==='P'){const lp=lastPres(w),T=hqStanding(w)*1.25;
-  for(const e of ENT){const rel=lp&&lp.pv.t>0?clamp((lp.share[e.st.ab]||0)/lp.pv.t,.35,2.2):1,t=Math.min(.6,T*rel*(1+gauss()*.08)),m=(fc.lean[e.id]!=null?fc.lean[e.id]:e.d-e.r)+nat+gauss()*2;
+  for(const e of ENT){const rel=lp&&lp.pv.t>0?clamp((lp.share[e.st.ab]||0)/lp.pv.t,.35,2.2):1,t=Math.min(.6,T*rel*(1+gauss()*.08)),m=(fc.lean[e.id]!=null?fc.lean[e.id]:lean0(e.id))+nat+gauss()*2;
    const d=(1-t)*(.5+m/200),r=1-t-d;dr[e.id]=+m.toFixed(2);ev[t>d&&t>r?'P':d>=r?'D':'R']+=e.ev}
   const win=ev.P>=270?'P':ev.D>=ev.R?'D':'R';if(win==='P')h.termLimited=true;else w.offices.pres.holder={party:win,name:wpick(NOM[win])[0],since:y+1};
   w.history.push({year:y,kind:'presidential',auto:true,ev,winner:win,name:w.offices.pres.holder.name,dr,natDR:+nat.toFixed(2)});return{win,ev,name:w.offices.pres.holder.name}}
  const incRuns=h&&(h.party==='D'||h.party==='R')&&!h.termLimited&&h.since<=y-3&&h.since>y-5;
- for(const e of ENT){const m=(fc.lean[e.id]!=null?fc.lean[e.id]:e.d-e.r)+nat+gauss()*2+(incRuns?(h.party==='D'?2:-2):0);dr[e.id]=+m.toFixed(2);ev[m>=0?'D':'R']+=e.ev}
+ for(const e of ENT){const m=(fc.lean[e.id]!=null?fc.lean[e.id]:lean0(e.id))+nat+gauss()*2+(incRuns?(h.party==='D'?2:-2):0);dr[e.id]=+m.toFixed(2);ev[m>=0?'D':'R']+=e.ev}
  const win=ev.D>=ev.R?'D':'R',name=incRuns&&h.party===win?h.name:wpick(NOM[win])[0];
  w.offices.pres.holder={party:win,name:name===(h&&h.name)&&!incRuns?randName():name,since:y+1,termLimited:incRuns&&h.party===win};
  const natDR=sum(STATES.map(s=>dr[s.ab]*s.votes))/sum(STATES.map(s=>s.votes));
@@ -2343,11 +2374,11 @@ function autoPresident(y,w,fc){const h=w.offices.pres.holder,nat=gauss()*2,ev={D
 /* ===== Catching the world up after 2028, and loading older headquarters saves ===== */
 function catchUp(w=W){if(w.r2)return;w.r2=1;seedHouse(w);
  /* 2027: Kentucky, Louisiana and Mississippi governors and the Minnesota Senate special, in a mood like the 2026 one. */
- const f27={year:2027,mood:4,lean:Object.fromEntries(ENT.map(e=>[e.id,e.d-e.r+4]))};
+ const f27={year:2027,mood:4,lean:Object.fromEntries(ENT.map(e=>[e.id,lean0(e.id)+4]))};
  resolveElections(2027,w,{contest:false,fc:f27});
  /* 2028: the down-ballot races, from the presidential result (two-party margin in each state). */
  /* Down the ballot, voters split tickets: half the presidential margin, half the usual lean. */
- const rec=lastPres(w),f28={year:2028,mood:0,lean:Object.fromEntries(ENT.map(e=>[e.id,rec&&rec.dr&&rec.dr[e.id]!=null?.5*rec.dr[e.id]+.5*(e.d-e.r):e.d-e.r]))};
+ const rec=lastPres(w),f28={year:2028,mood:0,lean:Object.fromEntries(ENT.map(e=>[e.id,rec&&rec.dr&&rec.dr[e.id]!=null?.5*rec.dr[e.id]+.5*lean0(e.id):lean0(e.id)]))};
  const r28=resolveElections(2028,w,{contest:false,fc:f28,pres:false});
  const pc=r28.after;
  hqNews(`Down the ballot in 2028: the Senate is ${pc.senate.D} D, ${pc.senate.R} R; the House ${pc.house.D} D, ${pc.house.R} R; governors ${pc.governor.D} D, ${pc.governor.R} R.`,'info',w)}
@@ -2364,6 +2395,162 @@ addOrgPhase({id:'vacancy',run(w,rep){if(Math.random()>.012)return;const h=w.hq;w
  if(y)w.specials.push({office:o.id,year:y,reason:`${old.name} ${why}`});
  const msg=`Senator ${old.name} (${old.party}-${o.st}) ${why}. Governor ${gov?gov.name:''} appoints ${o.holder.name} (${gp})${y?`; a special election is set for November ${y}`:''}.`;
  rep.push(msg);hqNews(msg,'info',w)}},{before:'calendar'});
+/* ===== Presidential years from the world (roadmap R3) =====
+ In a presidential year the party nominates someone (W.hq.pres) and the campaign is built from the world by
+ campaignFromWorld(): the same 18-turn campaign as 2028, starting with the party's ballot lines, name
+ recognition, chapters, volunteers and any federal funding. It is then either
+ - party-run: the campaign manager (botTurn) plays the turns month by month while headquarters carries on,
+   following the plan's target states, message and debate approach; or
+ - under direct control: the player plays it on the campaign screen, and hqReturn() brings the party back.
+ Either way the result is recorded by recordElection() and the year's down-ballot races follow. */
+const PRES_DEADLINE=1;                                    // nominate by the end of February
+const DEB_APPROACH=[
+ {id:'plan',n:'Detailed plans',d:'Prepare hard and answer with specifics. Wins people over when it lands.',k:'plan'},
+ {id:'outsider',n:'Call out both parties',d:'The outsider\'s case. Charisma matters most.',k:'both'},
+ {id:'safe',n:'Stay safe',d:'Personal stories and no risks. A modest payoff.',k:'story'},
+ {id:'viral',n:'Go for viral moments',d:'Zingers over prep. High risk, high reward.',k:'zing'}];
+const DEBM=Object.fromEntries(DEB_APPROACH.map(d=>[d.id,d]));
+
+/* ===== The major parties' nominees for any year ===== */
+function majorNominees(y,w=W){const h=w.offices.pres.holder,out={},prev=G&&G.opp;
+ if(prev&&prev.D&&prev.D.lane==='generic')return{D:{name:'Democratic nominee',home:'',lane:'generic',str:gauss()},R:{name:'Republican nominee',home:'',lane:'generic',str:gauss()}};
+ for(const p of['D','R']){
+  if(h&&h.party===p&&!h.termLimited&&h.since===y-3){out[p]={name:h.name,home:h.home||'',lane:h.lane||'establishment',str:gauss()+.4,inc:true};continue}
+  const ran=new Set(w.history.filter(x=>x.opp).map(x=>x.opp[p]));if(h&&h.party===p)ran.add(h.name);
+  const pool=NOM[p].filter(n=>!(h&&h.name===n[0])).map(n=>[n[0],n[1],n[2],n[3]*(ran.has(n[0])?.2:.5)]);
+  const offs=Object.values(w.offices).filter(o=>(o.kind==='governor'||o.kind==='senate')&&o.holder&&o.holder.party===p&&o.holder.status!=='pending appointment');
+  for(const o of offs.sort(()=>Math.random()-.5).slice(0,8))pool.push([o.holder.name,o.st,pick(['progressive','populist','conservative','establishment','moderate'].filter(l=>p==='D'?l!=='conservative':l!=='progressive')),o.kind==='governor'?6:3]);
+  const n=wpick(pool);out[p]={name:n[0],home:n[1],lane:n[2],str:gauss()}}
+ return out}
+
+/* ===== Your nominee ===== */
+function presOptions(w=W){const P=w.parties.P,out=[],ph=w.offices.pres.holder;
+ if(ph&&ph.party==='P'&&!ph.termLimited)out.push({id:'pres',name:ph.name,home:ph.home||'OH',q:8,role:'The president, running for a second term',bg:'gov',inc:true,
+  stats:(P.bench.find(c=>c.name===ph.name)||{}).stats});
+ for(const x of Object.values(w.offices))if((x.kind==='governor'||x.kind==='senate')&&x.holder&&x.holder.party==='P')
+  out.push({id:'o:'+x.id,name:x.holder.name,home:x.st,q:x.holder.q||6,role:x.kind==='governor'?`Governor of ${SM[x.st].name}`:`Senator from ${SM[x.st].name}`,bg:x.kind==='governor'?'gov':'sen',office:1});
+ for(const c of P.bench){if(ph&&ph.party==='P'&&c.name===ph.name)continue;
+  out.push({id:'b:'+c.id,name:c.name,home:c.st,q:c.q,role:c.prev?`Your ${c.prevYear||''} nominee`.replace('  ',' '):`${AIMS[c.aim]} candidate, ${SM[c.st].name}`,bg:c.bg||'mayor',prev:!!c.prev,stats:c.stats})}
+ return out.sort((a,b)=>(!!b.inc-!!a.inc)||(!!b.prev-!!a.prev)||(b.q+(b.office?1:0))-(a.q+(a.office?1:0)))}
+/* The nominee's campaign stats: a past nominee keeps theirs (and gains experience); others follow quality. */
+function nomineeOf(pp,w=W){const o=presOptions(w).find(x=>x.id===pp.nom)||presOptions(w)[0];if(!o)return null;
+ const bg=BG[o.bg]||BG.mayor,f=k=>clamp(Math.round(bg[k]+(o.q-6)*.6),1,10),org=orgOf(w);
+ const s=o.stats?{cha:o.stats.cha,exp:Math.min(10,o.stats.exp+1),med:o.stats.med,fund:o.stats.fund}:{cha:f('cha'),exp:f('exp'),med:f('med'),fund:f('fund')};
+ const N=o.prev||o.inc?Math.max(org.N,(o.stats&&o.stats.N||0)*.75):org.N*.8+(o.q-5)*.01+(o.office?.04:0);
+ return{...o,...s,bg:bg.id,N:clamp(N,.05,.9)}}
+function presPlanFor(w=W){const h=w.hq;if(!h||electionKind(h.y)!=='presidential'||h.m>ELECTION_MONTH)return h&&h.pres&&h.pres.y===h.y?h.pres:null;
+ if(h.pres&&h.pres.y===h.y)return h.pres;const o=presOptions(w)[0];
+ return h.pres={y:h.y,nom:o?o.id:null,vpOpts:genVPs(o?o.home:'OH'),vp:0,mode:'party',targets:[],issue:'hot',deb:'plan',budget:0,launched:false,running:false,sit:false}}
+function setNominee(id,w=W){const pp=presPlanFor(w);if(!pp||pp.launched)return;pp.nom=id;const n=nomineeOf(pp,w);pp.vpOpts=genVPs(n?n.home:'OH');pp.vp=0}
+/* Suggested strategy: target the states where the party ran best, put half the treasury behind the ticket. */
+function presAuto(w=W){const pp=presPlanFor(w);if(!pp)return null;const lp=lastPres(w),o=orgOf(w);
+ const sc=s=>(lp?lp.share[s.ab]||0:0)*(1+s.ev/25)+(o.chapters[s.ab]||0)/400;
+ if(!pp.launched||pp.running)pp.targets=STATES.filter(s=>s.ab!=='DC').sort((a,b)=>sc(b)-sc(a)).slice(0,6).map(s=>s.ab);
+ if(!pp.launched)pp.budget=+Math.max(0,o.treasury*.5).toFixed(1);return pp}
+/* Federal funding: a party that won 5% last time gets public money in proportion to its vote (scaled to the game). */
+function fedFunds(w=W){const lp=lastPres(w);return w.parties.P.org.fedFunding&&lp?+(30*clamp(lp.pv.t/.34,0,1)).toFixed(1):0}
+const houseControl=w=>Object.fromEntries(STATES.filter(s=>s.ab!=='DC').map(s=>{const o=w.offices['house-'+s.ab];return[s.ab,(o&&o.control)||HOUSE[s.ab]]}));
+
+/* ===== Building a campaign from the world ===== */
+function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,prev=G,n=nomineeOf(pp,w),vp=pp.vpOpts[pp.vp]||pp.vpOpts[0];
+ setSeason(makeSeason(y,'presidential'));
+ const bg=BG[n.bg],A=archOf({dna:P.dna}),Y=styleOf({dna:P.dna}),st={};
+ for(const s of STATES){const ch=o.chapters[s.ab]||0;st[s.ab]={lc:ch/100*.12,pers:0,att:0,fo:ch>=60,sig:0,status:hasLine(s.ab,y,w)?'on':'pending',poll:null,visits:0,feePaid:false}}
+ st[n.home].lc+=.12*(1-st[n.home].lc);st[vp.home].lc+=.06*(1-st[vp.home].lc);
+ const opp=majorNominees(y,w),fed=fedFunds(w);
+ const g={v:1,phase:'campaign',dna:JSON.parse(JSON.stringify(P.dna||DEFDNA)),pk:{},party:{name:P.name,abbr:P.abbr,color:P.color,icon:P.icon,slogan:P.slogan,ideo:P.ideo},
+  cand:{name:n.name,bg:bg.id,home:n.home,cha:n.cha,exp:Math.min(10,n.exp+(vp.b.exp||0)),med:n.med,fund:n.fund+(vp.b.fund||0)},
+  vp:{name:vp.name,title:vp.title,home:vp.home,b:vp.b,k:vp.k},plat:{...pf.plat},dodge:{...(pf.dodge||{})},pv:2,sigs:JSON.parse(JSON.stringify(pf.sigs||[])),core:[...(pf.core||[])],
+  diff:(prev&&prev.diff)||'normal',opp,turn:0,money:+(pp.budget+fed+bg.money*.25+(vp.b.money||0)).toFixed(2),self:n.prev&&prev&&prev.cand.name===n.name?prev.self||0:0,
+  vol:Math.round(o.volunteers*.6+400+(vp.b.vol||0)),eth:0,N:n.N,st,dp:{},env:(opp.R.str-opp.D.str)*.8+gauss()*.8,bounce:{D:0,R:0},coopt:{},staff:{},queue:[],hist:[],news:[],
+  mods:{cons:(A.cons||0)+(Y.cons||0),viab:0},prep:0,endorse:[],flags:{},evUsed:{},bank:{},bankN:0,tab:'state',mode:'proj',sel:n.home,debated:[],
+  wid:w.id,cycle:{year:y,kind:'presidential'},lean:forecastFor(y,w).lean,house:houseControl(w),fed,nom:pp.nom};
+ G=g;useLeans(g);g.sal=coreSal(g);g.eth=ethBase(g);g.hot=pickHot(g);g.shift={};g.bm={};g.lyd=A.lyd||0;
+ if(g.dna.arch==='region')for(const s of STATES)if(s.region===g.dna.region)st[s.ab].lc+=.08*(1-st[s.ab].lc);
+ bump();computePolls(g);computePolls(g);g.hist.push({t:g.poll,d:g.pollD,r:g.pollR});
+ const lines=STATES.filter(s=>st[s.ab].status==='on').length;
+ news(`${opp.D.name}${opp.D.inc?' (the incumbent)':''} and ${opp.R.name}${opp.R.inc?' (the incumbent)':''} lead the major-party fields.`);
+ news(`The ${P.name} nominates ${n.name} for president, with ${vp.name} as running mate.${lines?` The party starts on the ballot in ${lines} state${lines>1?'s':''}.`:''}${fed?` Federal funding: ${money(fed)}.`:''}`,'good');
+ Hooks.emit('game:new',g);return g}
+
+/* ===== Launching, running and taking over ===== */
+function launchPres(mode,w=W,rep=[]){const pp=presPlanFor(w);if(!pp||pp.launched||pp.sit)return null;const o=orgOf(w);
+ if(!presOptions(w).length){pp.sit=true;hqNews('The party has no one to nominate for president: recruit candidates first.','bad',w);return null}
+ pp.budget=+clamp(pp.budget,0,Math.max(0,o.treasury)).toFixed(2);o.treasury-=pp.budget;
+ if(!pp.targets.length){const b=pp.budget;presAuto(w);pp.budget=b}
+ const g=campaignFromWorld(w,pp.y,pp);pp.launched=true;pp.mode=mode;pp.running=mode==='party';
+ const msg=`${g.cand.name} accepts the ${w.parties.P.name}'s nomination for president${mode==='party'?'. The party will run the campaign.':'.'}`;
+ rep.push(msg);hqNews(msg,'good',w);
+ if(mode==='direct')goDirect(w);else save();return g}
+/* Leave headquarters for the campaign screen. The down-ballot plan is filed now, since headquarters pauses. */
+function goDirect(w=W){const pp=w.hq.pres;pp.running=false;pp.mode='direct';
+ const p=planFor(w);if(p&&!p.locked&&w.hq.m<=FILING_MONTH)lockPlan(w,[]);
+ w.stage='campaign';save();if(!AUTO){closeModal();gmapBuilt=false;show('game');renderGame();scrollTo(0,0)}}
+
+/* The campaign manager: one turn of the party-run campaign (adapted from the strong bot in tests/sim-strong.js). */
+function botTurn(g,pp){const S=STATES,t=g.turn,tset=new Set(pp.targets||[]);
+ const tg=S.filter(s=>g.st[s.ab].status!=='off').map(s=>({s,v:((g.st[s.ab].poll&&g.st[s.ab].poll.t)||.01)*(1+s.ev/20)*(tset.has(s.ab)?3:1)})).sort((a,b)=>b.v-a.v).map(o=>o.s);
+ if(!tg.length)tg.push(SM[g.cand.home]);
+ if(t===0&&g.money>6)g.staff.mgr=true;if(t===1&&g.money>6)g.staff.dig=true;if(t===3&&g.money>10)g.staff.field=true;
+ const due=S.filter(s=>g.st[s.ab].status==='pending'&&dlTurn(s)<=t+2&&!qualified(g.st[s.ab],s)).sort((a,b)=>(tset.has(b.ab)-tset.has(a.ab))||(b.ev/(b.sig+1)-a.ev/(a.sig+1)));
+ for(const s of due){if(FEE[s.ab]){if(!g.st[s.ab].feePaid)enqueue({a:'fee',s:s.ab,cost:FEE[s.ab]});continue}
+  const n=Math.ceil(s.sig*1.25-g.st[s.ab].sig);if(n<=0)continue;const c=n*cps(s);if(c<g.money-.5)enqueue({a:'pet',s:s.ab,n,cost:c})}
+ if(g.self>=25&&g.money<20){g.self-=25;g.money+=25}
+ const sp=pp.issue==='hot'?g.hot:pp.issue,spOk=!!sp&&(String(sp).startsWith('pk:')?!!planksOf(g)[+String(sp).slice(3)]:!(g.dodge&&g.dodge[sp])),viral=pp.deb==='viral';
+ for(let i=0;i<slotMax('c');i++){let q;
+  if(g.money<4)q={a:'fund',s:i%2?'NY':'CA',slot:'c'};
+  else if(t>=11&&t<=15&&g.prep<3&&i===0&&!viral)q={a:'prep',slot:'c'};
+  else if(i===1&&t%2===0)q={a:'media',slot:'c'};
+  else if(i===2&&t%3===1)q={a:'endorse',slot:'c'};
+  else if(i===3&&t>=1&&spOk)q={a:'speech',slot:'c',i:sp};
+  else q={a:i%2?'town':'rally',s:tg[i%Math.min(6,tg.length)].ab,slot:'c'};
+  enqueue(q)}
+ enqueue(g.money<6?{a:'fund',s:'TX',slot:'v'}:{a:'rally',s:tg[Math.min(1,tg.length-1)].ab,slot:'v'});
+ if(g.money>12)for(const s of tg.slice(0,6)){const c=adCost(s);if(c*2<g.money*.15)enqueue({a:'ads',s:s.ab,l:2,cost:c*2})}
+ if(g.money>8&&t<12)for(const s of tg.slice(0,10))if(!g.st[s.ab].fo){const c=foCost(s);if(c<g.money*.1)enqueue({a:'fo',s:s.ab,cost:c})}
+ if(g.money>50)enqueue({a:'natads',cost:12});
+ g.debK=(DEBM[pp.deb]||DEBM.plan).k}
+
+/* Run the party's campaign up to the end of this month; in November, count the votes. */
+function runPartyCampaign(w,rep){const h=w.hq,pp=h.pres;if(!pp||!pp.running||!G||G.cycle.year!==h.y)return;
+ const until=new Date(h.y,h.m+1,1),a=AUTO,s=SILENT,d0=G.debated.length,p0=G.poll,t0=G.turn;AUTO=true;SILENT=true;
+ try{let guard=0;while(G.phase==='campaign'&&tStart(G.turn)<until&&guard++<20){botTurn(G,pp);endTurn()}}finally{AUTO=a;SILENT=s}
+ if(G.turn>t0){const nd=G.debated.length-d0,dl=nd?` ${G.cand.name} was on the debate stage${nd>1?` ${nd} times`:''} this month.`:'';
+  const line=`Campaign: ${G.cand.name} polls ${pct(G.poll)} (${pct(G.pollD)} D, ${pct(G.pollR)} R)${p0!=null?`, ${G.poll>=p0?'up':'down'} ${Math.abs((G.poll-p0)*100).toFixed(1)} pts`:''}.${dl}`;
+  rep.push(line);hqNews(line,G.poll>=(p0||0)?'good':'info',w)}
+ if(G.phase==='eday'&&h.m===ELECTION_MONTH){computeFinal();const out=finalOutcome(G);G.phase='done';w.stage='hq';
+  pp.running=false;pp.done=true;pp.back=1;orgFromCampaign(w,G);
+  const t=`${out.nm[out.winner]} wins the presidency. ${G.cand.name}: ${pct(G.res.pv.t)} and ${G.res.ev.t} electoral vote${G.res.ev.t===1?'':'s'}.`;
+  rep.push(t);hqNews(t,out.winner==='t'?'good':'info',w)}}
+addOrgPhase({id:'campaign',run:(w,rep)=>runPartyCampaign(w,rep)},{before:'vacancy'});
+/* End of February: a party that hasn't launched its campaign nominates its best candidate and runs it. */
+function presDeadline(w,rep){const pp=presPlanFor(w);if(!pp||pp.launched||pp.sit)return;
+ if(!pp.touched||!pp.targets.length)presAuto(w);launchPres('party',w,rep)}
+
+/* What a presidential campaign leaves the party with. */
+function orgFromCampaign(w,g){const o=orgOf(w),r=g.res,pv=r?r.pv.t:g.poll||0,ps=w.history.filter(h=>h.pv&&!h.down&&!h.auto),prev=ps.length>1?ps[ps.length-2].pv.t:pv;
+ o.treasury+=Math.max(0,g.money)*.5;
+ o.members=Math.max(o.members,Math.round(15000+pv*1.6e6*(.6+g.N*.6)));o.donors=Math.max(o.donors,Math.round(4000+pv*4e5*(.5+g.N)));
+ o.volunteers=Math.max(o.volunteers,Math.round(g.vol*.35));o.N=Math.max(o.N,clamp(g.N*.85,.05,.9));
+ o.reputation=clamp(o.reputation+(pv-prev)*40,5,95);
+ if(r)for(const s of STATES){const x=r.ent[s.ab].t;o.chapters[s.ab]=Math.max(o.chapters[s.ab]||0,Math.round(clamp(x*160+(g.st[s.ab].fo?12:0),2,85)))}
+ /* The nominee: remembered as a past nominee, or off the bench if now in the White House. */
+ const P=w.parties.P,c=g.nom&&g.nom.startsWith('b:')?P.bench.find(b=>b.id===g.nom.slice(2)):null;
+ const stats={cha:g.cand.cha,exp:g.cand.exp,med:g.cand.med,fund:g.cand.fund,N:g.N};
+ if(c){Object.assign(c,{prev:true,prevYear:g.cycle.year,bg:g.cand.bg,stats,aim:'president'});if(w.offices.pres.holder.party==='P'&&w.offices.pres.holder.name===c.name){P.bench=P.bench.filter(b=>b!==c);P.president={...c}}}}
+
+/* Back from a campaign played under direct control (or the 2028 campaign): resume headquarters. */
+function hqReturn(g=G){const w=W;if(!w)return;const h=w.hq;if(!h){hqStart(g);save();showHQ();return}
+ const pp=h.pres;
+ if(pp&&!pp.back&&g.cycle&&g.cycle.year===pp.y&&g.res){pp.back=1;pp.running=false;pp.done=true;orgFromCampaign(w,g);
+  h.y=pp.y;h.m=ELECTION_MONTH;h.queue=[];h.apSpent=0;const p=planFor(w);if(p&&!p.locked)lockPlan(w,[]);
+  const rec=resolveElections(h.y,w);h.nightPending=h.y;hqNews(`Election Day ${h.y}: ${nightHeadline(rec)}.`,'info',w);
+  h.m=11;h.hist.push(hqSnap(w))}
+ w.stage='hq';save();showHQ()}
+/* Saves from before R3: remember the 2028 nominee as a past nominee. */
+function ensureR3(w=W){if(w.r3)return;w.r3=1;const lp=lastPres(w);
+ for(const c of w.parties.P.bench)if(c.aim==='president'&&!c.bg&&G&&G.cand&&c.name===G.cand.name)
+  Object.assign(c,{prev:true,prevYear:lp?lp.year:2028,bg:G.cand.bg,stats:{cha:G.cand.cha,exp:G.cand.exp,med:G.cand.med,fund:G.cand.fund,N:G.N}})}
 /* ===== Modals ===== */
 function openModal(html){$('#mbody').innerHTML=html;$('#modal').hidden=false;const f=$('#mbody button');if(f)f.focus({preventScroll:true})}
 function closeModal(){$('#modal').hidden=true;$('#mbody').innerHTML=''}
@@ -2373,8 +2560,8 @@ function ask(spec,next){
  $$('#mbody .choice').forEach(b=>b.onclick=()=>{const c=spec.choices[+b.dataset.i];const out=c.fx?c.fx(G):'';
   $('#mbody .choices').outerHTML=`<p class="res">${esc(out||'')}</p><div class="row" style="justify-content:flex-end"><button class="btn me" id="mNext">Continue</button></div>`;
   $('#mNext').onclick=()=>{closeModal();next()};$('#mNext').focus()})}
-let toastT=0;
-function toast(msg){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+let toastT=0,SILENT=false;
+function toast(msg){if(SILENT)return;let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 
 /* ===== Map ===== */
 const LOFF={FL:[16,4],MI:[10,22],LA:[-10,0],CA:[-10,10],ID:[0,16],KY:[6,2],VA:[8,4],WV:[-4,6],NC:[10,0],MN:[-6,8],OK:[10,-2],TX:[6,8],NY:[8,6],TN:[2,2],HI:[-14,-10],AK:[0,0],SC:[4,0],MS:[0,4],AL:[0,4]};
@@ -2688,11 +2875,11 @@ function renderHUD(){
  $('#bEnd').onclick=endTurn;$('#bEnd2').onclick=endTurn;animNums($('#hud'))}
 const MODES=[['proj','Polls'],['fc',CY()+' forecast'],['you','Your support'],['ballot','Ballot access'],['aware','Name recognition']];
 function renderMap(){
- $('#mtabs').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}" class="${G.mode===k?'on':''}">${n}</button>`).join('');
+ $('#mtabs').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}" class="${G.mode===k?'on':''}">${k==='fc'?CY()+' forecast':n}</button>`).join('');
  const svg=$('#gm'),m=G.mode;
  paint(svg,ab=>{const x=G.st[ab],s=SM[ab];
   if(m==='proj')return leadFill(x.poll);
-  if(m==='fc'){const mg=s.r-s.d,k=Math.abs(mg)<3?40:Math.abs(mg)<8?65:Math.abs(mg)<15?82:100;return[mixc(mg>0?'var(--rep)':'var(--dem)',k),k>=65]}
+  if(m==='fc'){const mg=EM[ab].r-EM[ab].d,k=Math.abs(mg)<3?40:Math.abs(mg)<8?65:Math.abs(mg)<15?82:100;return[mixc(mg>0?'var(--rep)':'var(--dem)',k),k>=65]}
   if(m==='you'){const k=clamp(x.poll.t/.45,0,1)*100;return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(m==='ballot'){if(x.status==='on')return[mixc('var(--me)',100),darkMe()];if(x.status==='off')return['var(--panel)',0];if(x.status==='writein')return[mixc('var(--ink)',30),0];
    const pr=FEE[s.ab]?(x.feePaid?1:0):Math.min(1,x.sig/s.sig);return[mixc('var(--me)',pr>=1?65:10+pr*35),0]}
@@ -2718,7 +2905,7 @@ function deskState(){
  const s=SM[G.sel],x=G.st[s.ab],p=x.poll,aw=1-(1-G.N)*(1-x.lc),moe=G.staff.poll?1.5:3;
  const adQ=G.queue.find(q=>q.a==='ads'&&q.s===s.ab),adL=adQ?adQ.l:0,ac=adCost(s);
  const top=[...ISSUES].sort((a,b)=>salw(b,s,G)-salw(a,s,G)).slice(0,3),fEst=(.5+.3*s.w)*(G.cand.fund/6)*donorMult(G)*(.5+G.N);
- const tags=[s.region&&REGION[s.region],RCV.has(s.ab)&&'Ranked-choice voting',!s.wi&&'No write-ins',s.ab===G.cand.home&&'Your home state',s.ab===G.vp.home&&'Running mate\'s home',(s.ab==='ME'||s.ab==='NE')&&'Splits electoral votes',Math.abs(s.r-s.d)<5&&'2028 battleground',s.perot>=25&&'Backed Perot strongly'].filter(Boolean);
+ const tags=[s.region&&REGION[s.region],RCV.has(s.ab)&&'Ranked-choice voting',!s.wi&&'No write-ins',s.ab===G.cand.home&&'Your home state',s.ab===G.vp.home&&'Running mate\'s home',(s.ab==='ME'||s.ab==='NE')&&'Splits electoral votes',Math.abs(EM[s.ab].r-EM[s.ab].d)<5&&`${CY()} battleground`,s.perot>=25&&'Backed Perot strongly'].filter(Boolean);
  let ballot='';
  if(x.status==='pending'){const dt=dlTurn(s)-G.turn,when=dt===0?'this turn':dt===1?'next turn':`in ${dt} turns`;
   if(FEE[s.ab])ballot=`<p>${x.feePaid?'Filing fee paid. You will be certified at the deadline.':`Colorado-style shortcut: pay a ${money(FEE[s.ab])} filing fee instead of petitioning.`} Deadline ${fd(dlDate(s))} (${when}).</p>${x.feePaid||G.queue.some(q=>q.a==='fee'&&q.s===s.ab)?'':`<button class="btn" data-act="fee">Pay the filing fee</button>`}`;
@@ -2849,19 +3036,23 @@ function renderNight(){
 /* ===== Results ===== */
 function contingent(){
  const r=G.res,top=['t','d','r'];const votes={t:0,d:0,r:0};const log=[];
- for(const s of STATES){if(s.ab==='DC')continue;const res=r.ent[s.ab],del=HOUSE[s.ab];let v=del==='T'?null:del.toLowerCase();
+ const H=G.house||HOUSE;
+ for(const s of STATES){if(s.ab==='DC')continue;const res=r.ent[s.ab],del=H[s.ab]||'T';let v=del==='T'?null:del==='P'?'t':del.toLowerCase();
   if(res.win==='t'){const m=res.t-Math.max(res.d,res.r);if(Math.random()<(m>.1?.75:.5)){v='t';log.push(s.ab)}}
   if(v)votes[v]++}
  const w=top.find(k=>votes[k]>=26)||null;return{votes,w,log}}
+/* Who won: 270 electoral votes, or the House if no one has them. Records the result in the world once. */
+function finalOutcome(g=G){const r=g.res,ev=r.ev;let cg=g.cg;if(!cg&&ev.t<270&&ev.d<270&&ev.r<270){cg=g.cg=contingent()}
+ const nm={t:g.cand.name,d:g.opp.D.name,r:g.opp.R.name};
+ const winner=ev.t>=270?'t':ev.d>=270?'d':ev.r>=270?'r':(cg&&cg.w)||'r';
+ if(!g.recorded){g.recorded=1;Hooks.emit('election:decided',g,{winner,winnerName:nm[winner],goalMet:goalOf(g).chk(g,r,winner)[0]})}
+ return{cg,nm,winner}}
 function showResults(){
  clearInterval(nightT);G.phase='done';const r=G.res,ev=r.ev,pv=r.pv;
- let cg=G.cg;if(!cg&&ev.t<270&&ev.d<270&&ev.r<270){cg=G.cg=contingent()}save();
- const nm={t:G.cand.name,d:G.opp.D.name,r:G.opp.R.name};
- const winner=ev.t>=270?'t':ev.d>=270?'d':ev.r>=270?'r':(cg&&cg.w)||'r';
- if(!G.recorded){G.recorded=1;Hooks.emit('election:decided',G,{winner,winnerName:nm[winner],goalMet:goalOf(G).chk(G,r,winner)[0]});save()}
+ const {cg,nm,winner}=finalOutcome(G);save();
  const stW=STATES.filter(s=>r.ent[s.ab].win==='t'),distW=DISTS.filter(d=>r.ent[d[0]].win==='t');
  const spoilEV=sum(ENT.filter(e=>{const x=r.ent[e.id];if(x.win==='t')return false;return Math.abs(x.d-x.r)<x.t}).map(e=>e.ev));
- const ACH=[['pres','President-elect','Win the White House',winner==='t'],['king','Kingmaker','Deny both parties 270 electoral votes',ev.d<270&&ev.r<270],['state','Wallace mark','Win a state, which no third party has done since 1968',stW.length>0||distW.length>0],['ten','Map breaker','Win 10 or more states',stW.length>=10],['tr','Bull Moose','Top Theodore Roosevelt\'s 27.4%, the best third-party vote ever',pv.t>.274],['perot','Perot beater','Top Ross Perot\'s 18.9% from 1992',pv.t>.189],['five','The 5% club','5% or more qualifies your party for federal funding in 2032',pv.t>=.05],['debate','On the stage','Qualify for a presidential debate',G.debated.length>0],['ballot','Fifty-state party','Get on the ballot in all 50 states and DC',onBallot(G)===51],['spoil','Spoiler','Your vote exceeded the winning margin in states worth 50+ electoral votes',spoilEV>=50]];
+ const ACH=[['pres','President-elect','Win the White House',winner==='t'],['king','Kingmaker','Deny both parties 270 electoral votes',ev.d<270&&ev.r<270],['state','Wallace mark','Win a state, which no third party has done since 1968',stW.length>0||distW.length>0],['ten','Map breaker','Win 10 or more states',stW.length>=10],['tr','Bull Moose','Top Theodore Roosevelt\'s 27.4%, the best third-party vote ever',pv.t>.274],['perot','Perot beater','Top Ross Perot\'s 18.9% from 1992',pv.t>.189],['five','The 5% club',`5% or more qualifies your party for federal funding in ${CY()+4}`,pv.t>=.05],['debate','On the stage','Qualify for a presidential debate',G.debated.length>0],['ballot','Fifty-state party','Get on the ballot in all 50 states and DC',onBallot(G)===51],['spoil','Spoiler','Your vote exceeded the winning margin in states worth 50+ electoral votes',spoilEV>=50]];
  const hist=[...HISTORY.map(h=>({n:`${h[0]} (${h[1]})`,v:h[2],ev:h[3]})),{n:`${G.cand.name} (${CY()})`,v:pv.t,ev:ev.t,you:1}].sort((a,b)=>b.v-a.v);
  const rank=hist.findIndex(h=>h.you)+1;
  let head,sub;
@@ -2886,9 +3077,9 @@ function showResults(){
  $('#rdchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const w=r.ent[id].win;return`<span class="dchip" style="background:${mixc(col[w],100)};color:${w!=='t'||darkMe()?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
  $('#rNew').onclick=()=>{clearSave();G=null;W=null;D=newDraft();show('setup');renderSetup()};
  $('#rNight').onclick=()=>{G.phase='night';startNight()};
- $('#rHQ').onclick=()=>{hqStart(G);save();showHQ()}}
+ $('#rHQ').onclick=()=>hqReturn(G)}
 /* What the campaign leaves the party with, and the way into party headquarters. */
-function builtHTML(){const w=W,rec=w&&w.history[w.history.length-1];if(!rec)return'';const P=w.parties.P,lines=Object.keys(P.ballot).length;
+function builtHTML(){const w=W,rec=w&&[...w.history].reverse().find(h=>h.pv&&!h.down&&!h.auto);if(!rec)return'';const P=w.parties.P,lines=Object.keys(P.ballot).length;
  return`<div class="rbuilt"><h3>What you built</h3><ul class="rep" style="margin:0">
   <li>${pct(rec.pv.t)} of the national vote${rec.won.length?` and ${rec.won.length} electoral prize${rec.won.length>1?'s':''} won`:''}.</li>
   <li>${P.org.fedFunding?`Over 5%: your next presidential nominee qualifies for federal funding.`:`Under 5%: no federal funding next time.`}</li>
@@ -2900,7 +3091,8 @@ function builtHTML(){const w=W,rec=w&&w.history[w.history.length-1];if(!rec)retu
 let hqMapBuilt=false;
 const HQ_MODES=[['ch','Chapter strength'],['res','2028 result'],['el','Last election'],['gov','Governors']];
 const hqParty=()=>W.parties.P;
-function showHQ(){if(!W||!W.hq)return;catchUp(W);setColor(hqParty().color);hqMapBuilt=false;show('hq');renderHQ();scrollTo(0,0)}
+function showHQ(){if(!W||!W.hq)return;catchUp(W);ensureR3(W);
+ if(W.hq.nightPending&&!AUTO){const y=W.hq.nightPending,rec=W.history.find(x=>x.down&&x.hq&&x.year===y);W.hq.nightPending=0;if(rec)setTimeout(()=>openNight(rec,()=>{}),350)}setColor(hqParty().color);hqMapBuilt=false;show('hq');renderHQ();scrollTo(0,0)}
 function renderHQ(){if(!W||!W.hq||SCR!=='hq')return;
  if(!hqMapBuilt){$('#hqmap').innerHTML=mapSVG('hqm');bindMap($('#hqm'),ab=>{W.hq.sel=ab;W.hq.tab='state';renderHQ()});hqMapBuilt=true}
  renderHQHud();renderHQMap();renderHQDesk();drawHQChart();
@@ -2919,8 +3111,10 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
- $('#hqmtabs').innerHTML=HQ_MODES.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
+ const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,modes=pg?[...HQ_MODES,['pres','Presidential polls']]:HQ_MODES;if(h.mode==='pres'&&!pg)h.mode='ch';
+ $('#hqmtabs').innerHTML=modes.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
  paint($('#hqm'),ab=>{if(ab==='DC'&&h.mode!=='res')return['var(--land)',0];
+  if(h.mode==='pres')return leadFill(pg.st[ab].poll);
   if(h.mode==='ch'){const k=o.chapters[ab];return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='res'){const k=lr?clamp(lr.share[ab]/.45,0,1)*100:0;return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='el'){const ld=lastDown(w),xs=ld?ld.ours.filter(x=>x.st===ab):[];if(!xs.length)return['var(--land)',0];
@@ -2928,6 +3122,7 @@ function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
   const g=w.offices['gov-'+ab],p=g&&g.holder&&g.holder.party;return[p==='D'?mixc('var(--dem)',85):p==='R'?mixc('var(--rep)',85):p==='P'?mixc('var(--me)',100):'var(--land)',!!p]});
  const sel=$('#hqm .selo'),cur=$(`#hqm path[data-s="${h.sel}"]`);if(sel&&cur)sel.setAttribute('d',cur.getAttribute('d'));
  $('#hqlegend').innerHTML=h.mode==='ch'?'<span><i style="background:'+mixc('var(--me)',15)+'"></i>Weak chapter</span><span><i style="background:'+mixc('var(--me)',90)+'"></i>Strong chapter</span><span>Click a state to build there or recruit candidates</span>'
+  :h.mode==='pres'?`<span>Who leads each state in the ${pg.cycle.year} presidential race</span>`
   :h.mode==='res'?`<span>Your share of the vote in ${lr?lr.year:'the last election'}</span>`
   :h.mode==='el'?(()=>{const ld=lastDown(w);return ld?`<span>Your best share in November ${ld.year}</span><span><i style="background:${mixc('var(--me)',100)}"></i>Won a seat</span>`:'<span>Your party hasn\'t contested an election yet</span>'})()
   :'<span><i style="background:var(--dem)"></i>Democratic governor</span><span><i style="background:var(--rep)"></i>Republican governor</span>'}
@@ -3026,7 +3221,8 @@ function holderTxt(r,w,p){const o=w.offices[r.office];
  return`${h.status==='appointed'?'Appointed incumbent':'Incumbent'} ${h.name} (${h.party})`}
 const shCls=(t,lead)=>lead>=0?'good':lead>-.05?'':'bad';
 
-function hqDeskElections(){const w=W,h=w.hq,p=planFor(w),ld=lastDown(w);let out='';
+function hqDeskElections(){const w=W,h=w.hq,p=planFor(w),ld=lastDown(w),pp=presPlanFor(w);let out='';
+ if(pp)out+=presHTML(pp,w);
  if(p)out+=planHTML(p,w);
  else{const ne=nextElection(w);out+=`<h3>Next election</h3><p class="mute" style="font-size:14px">${ne?`November ${ne.y}: ${esc(raceTally(ne.rs))}. Planning opens in January ${ne.y}; filing closes at the end of June.`:'Nothing scheduled.'} Build chapters and a bench of candidates so you're ready.</p>`}
  if(ld&&!(p&&p.y===ld.year))out+=`<div class="lastel"><div><small>Last election · November ${ld.year}</small><b>${esc(nightHeadline(ld))}</b></div><button class="btn sm" data-night="${ld.year}">See results</button></div>`;
@@ -3071,7 +3267,7 @@ function hqCalPower(){const w=W,h=w.hq,rows=[];
   <li><span>President</span><b>${esc(pr?pr.name+' ('+pr.party+')':'—')}</b></li></ul>`}
 
 /* ===== Plan controls ===== */
-function planClick(b){const p=planFor();const ds=b.dataset;
+function planClick(b){if(presClick(b))return true;const p=planFor();const ds=b.dataset;
  if(ds.night){const rec=W.history.find(x=>x.down&&x.hq&&x.year===+ds.night);if(rec)openNight(rec,()=>{});return true}
  if(!p)return false;
  if(ds.msg){if(p.locked)return true;p.msg=ds.msg;p.touched=true;renderHQ();return true}
@@ -3079,16 +3275,18 @@ function planClick(b){const p=planFor();const ds=b.dataset;
  if(b.id==='plClear'){p.races={};p.touched=true;renderHQ();return true}
  if(b.id==='plAll'){W.hq.showAll=!W.hq.showAll;renderHQ();return true}
  return false}
-function planChange(e){const t=e.target,ds=t.dataset,p=planFor();if(!p||p.locked)return;
+function planChange(e){if(presChange(e))return;const t=e.target,ds=t.dataset,p=planFor();if(!p||p.locked)return;
  if(ds.pc){setContest(ds.pc,t.checked);renderHQ();return}
  if(ds.pp){p.races[ds.pp].pri=+t.value;p.touched=true;renderHQ();return}
  if(ds.pcand){setCand(ds.pcand,t.value);renderHQ();return}
  if(t.id==='plB'){p.budget=+t.value;p.touched=true;renderHQ()}}
-function planInput(e){if(e.target.id==='plB'){const v=$('#plBv');if(v)v.textContent=money(+e.target.value)}}
+function planInput(e){if(presInput(e))return;if(e.target.id==='plB'){const v=$('#plBv');if(v)v.textContent=money(+e.target.value)}}
 
 /* ===== Election night ===== */
-function nightHeadline(rec){const w=rec.won,parts=[];
+function nightHeadline(rec){const w=rec.won,parts=[],pc=rec.pres&&rec.pres.campaign?rec.pres:null;
+ if(pc&&pc.win==='P')return`${pc.cand} wins the White House`;
  if(w.senate)parts.push(`${w.senate} Senate seat${w.senate>1?'s':''}`);if(w.governor)parts.push(`${w.governor} governorship${w.governor>1?'s':''}`);if(w.house)parts.push(`${w.house} House seat${w.house>1?'s':''}`);
+ if(pc&&!parts.length)return pc.ev.P?`${pc.cand} carries ${pc.ev.P} electoral vote${pc.ev.P===1?'':'s'}`:`${pc.cand} takes ${pct(pc.pv)} nationally`;
  return parts.length?`You won ${parts.join(', ')}`:rec.ours.length?'No wins tonight':'Your party sat this one out'}
 function nightVote(rec){let V=0,t=0;for(const x of rec.ours){const v=SM[x.st].votes;V+=v;t+=x.t*v}return V?t/V:0}
 function openNight(rec,next){if(AUTO){next();return}
@@ -3098,26 +3296,90 @@ function openNight(rec,next){if(AUTO){next();return}
  const row=x=>x.k==='house'?`<li><span>${x.seats?'✓':'·'} ${SM[x.st].name} House${x.c?` · ${esc(x.c)}`:''}<br><small class="mute">${x.seats} of ${x.of} seat${x.of>1?'s':''} · average ${pct(x.t)}${x.close?` · ${x.close} lost by under 4 pts`:''}</small></span><b class="${x.seats?'good':''}">${x.seats?'Won '+x.seats:'—'}</b></li>`
   :`<li><span>${x.win==='P'?'✓':'·'} ${SM[x.st].name} ${RK[x.k]}${x.special?' (special)':''} · ${esc(x.c||'')}<br><small class="mute">You ${pct(x.t)} · D ${pct(x.d)} · R ${pct(x.r)}${x.runoff?' · went to a runoff':''}</small></span><b class="${x.win==='P'?'good':''}">${x.win==='P'?'Won':'Lost'}</b></li>`;
  openModal(`<p class="kick">Election night · November ${rec.year}</p><h2 id="mtitle">${esc(nightHeadline(rec))}</h2>
-  <div class="big3"><div><span>Your vote where you ran</span><b>${rec.ours.length?pct(nightVote(rec)):'—'}</b><span>${rec.ours.length} race${rec.ours.length===1?'':'s'}</span></div>
+  <div class="big3">${rec.pres&&rec.pres.campaign&&!rec.ours.length?`<div><span>Your presidential vote</span><b>${pct(rec.pres.pv)}</b><span>${rec.pres.ev.P} electoral vote${rec.pres.ev.P===1?'':'s'}</span></div>`:`<div><span>Your vote where you ran</span><b>${rec.ours.length?pct(nightVote(rec)):'—'}</b><span>${rec.ours.length} race${rec.ours.length===1?'':'s'}</span></div>`}
   <div><span>Senate</span><b>${a.senate.D}–${a.senate.R}${a.senate.P?`–${a.senate.P}`:''}</b><span>D–R${a.senate.P?'–yours':''}${d('senate','D')}</span></div>
   <div><span>House</span><b>${a.house.D}–${a.house.R}${a.house.P?`–${a.house.P}`:''}</b><span>D–R${a.house.P?'–yours':''}${d('house','D')}</span></div></div>
   ${rec.ours.length?`<div class="elmap">${mapSVG('elm')}</div><p class="mute" style="font-size:13px;margin:0">Darker: your best share in the state. Full color: you won there.</p>`:''}
-  ${rec.pres?`<p style="margin:10px 0"><b>President:</b> ${esc(rec.pres.name)} (${rec.pres.win}) wins, ${rec.pres.ev[rec.pres.win]} electoral votes.${rec.pres.win==='P'?'':' Your party had no nominee: running one arrives in the next update.'}</p>`:''}
+  ${rec.pres?rec.pres.campaign?`<p style="margin:10px 0"><b>President:</b> ${esc(rec.pres.name)}${rec.pres.win==='P'?' of your party':` (${rec.pres.win})`} wins with ${rec.pres.ev[rec.pres.win]} electoral votes. ${esc(rec.pres.cand)} took ${pct(rec.pres.pv)} and ${rec.pres.ev.P} electoral vote${rec.pres.ev.P===1?'':'s'}. The full results are in the Elections tab.</p>`
+   :`<p style="margin:10px 0"><b>President:</b> ${esc(rec.pres.name)} (${rec.pres.win}) wins, ${rec.pres.ev[rec.pres.win]} electoral votes. Your party had no nominee.</p>`:''}
   ${ours.length?`<h4>Your races</h4><ul class="qlist">${ours.slice(0,12).map(row).join('')}</ul>${ours.length>12?`<p class="mute" style="font-size:13px">…and ${ours.length-12} more.</p>`:''}`:''}
   <h4>Governors</h4><p style="margin:0 0 6px">${a.governor.D} D · ${a.governor.R} R${a.governor.P?` · ${a.governor.P} yours`:''}${d('governor','R')?` (Republicans${d('governor','R')})`:''}</p>
   ${rec.flips.length?`<h4>Seats that changed hands</h4><p class="mute" style="font-size:13px;margin:0">${rec.flips.slice(0,10).map(f=>`${f.st} ${RK[f.k]}: ${f.from} → ${f.to==='P'?'yours':f.to}`).join(' · ')}</p>`:''}
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn me big" id="nContinue">Continue</button></div>`);
  if(rec.ours.length)paint($('#elm'),ab=>{const k=clamp((best[ab]||0)/.5,0,1)*85;return best[ab+'w']?[mixc('var(--me)',100),darkMe()]:[k?mixc('var(--me)',k):'var(--land)',k>60&&darkMe()]});
  $('#nContinue').onclick=()=>{closeModal();renderHQ();next()}}
+/* ===== Presidential race in the Elections tab (roadmap R3) ===== */
+const prCampaign=(pp)=>G&&G.cycle&&G.cycle.year===pp.y&&pp.launched?G:null;
+function presHTML(pp,w){const h=w.hq,o=orgOf(w),g=prCampaign(pp);
+ const head=`<h3>Presidential race · ${pp.y}</h3>`;
+ if(pp.sit)return`<div class="pres">${head}<p class="mute" style="font-size:14px">Your party is sitting this one out. Democrats and Republicans will decide it between them.</p>${!pp.launched&&h.m<=PRES_DEADLINE?'<button class="btn sm" id="prUnsit">Field a candidate after all</button>':''}</div>`;
+ if(pp.done||pp.back){const rec=presRecord(w,pp.y);if(!rec)return'';const ev=rec.ev,won=rec.winner==='P';
+  return`<div class="pres">${head}<p style="font-size:15px;margin:4px 0"><b>${esc(won?rec.cand:rec.opp[rec.winner])}</b> won the presidency.</p>
+   <div class="slots"><span>${esc(rec.cand)} <b>${pct(rec.pv.t)}</b> · ${ev.t} EV</span><span>D <b>${pct(rec.pv.d)}</b> · ${ev.d} EV</span><span>R <b>${pct(rec.pv.r)}</b> · ${ev.r} EV</span></div>
+   ${g&&g.res?'<button class="btn sm" id="prRes">See the full results</button>':''}</div>`}
+ if(pp.launched&&pp.mode==='direct')return`<div class="pres">${head}<p style="font-size:14px">You're running ${esc(g?g.cand.name:'the')} campaign yourself.</p><button class="btn me" id="prGo">Back to the campaign</button></div>`;
+ if(pp.launched&&g){const q=qualifies(),t=Math.min(g.turn,TURNS-1);
+  return`<div class="pres">${head}<p class="mute" style="font-size:14px;margin:2px 0 8px">${esc(g.cand.name)} and ${esc(g.vp.name)} · the party is running the campaign${g.turn?` · turn ${g.turn} of ${TURNS}`:' · it starts in March'}</p>
+   <div class="prpoll">${[['You',g.poll,'var(--me)'],[g.opp.D.name,g.pollD,'var(--dem)'],[g.opp.R.name,g.pollR,'var(--rep)']].map(([n,v,c])=>`<div class="pb" style="--c:${c}"><span>${esc(n)}</span><i><s style="width:${(v||0)*100}%"></s></i><b>${pct(v||0)}</b></div>`).join('')}</div>
+   <div class="slots"><span>On the ballot <b>${onBallot(g)}/51</b> · <b>${ballotEV(g)} EV</b> on or still possible</span><span>Campaign funds <b>${money(g.money)}</b></span><span>Debates <b>${g.debated.length?`on stage ${g.debated.length}×`:q.ok?'qualifying':'not qualifying'}</b></span></div>
+   ${presStrategyHTML(pp,w)}
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn me" id="prTake">Take over the campaign</button></div></div>`}
+ const opts=presOptions(w),n=nomineeOf(pp,w),fed=fedFunds(w),lines=STATES.filter(s=>hasLine(s.ab,pp.y,w)).length,left=PRES_DEADLINE-h.m;
+ if(!opts.length)return`<div class="pres">${head}<p class="mute">You have no one to nominate. Recruit candidates from the State tab.</p></div>`;
+ return`<div class="pres">${head}<p class="mute" style="font-size:14px;margin:2px 0 8px">The campaign runs from March to November. Choose your ticket and strategy ${left>0?`by the end of February (${left+1} months left)`:'this month'}, then let the party run it or run it yourself.</p>
+  <h4>Nominee</h4><select id="prN" aria-label="Nominee">${opts.map(x=>`<option value="${x.id}" ${pp.nom===x.id?'selected':''}>${esc(x.name)} · ${esc(x.role)} · quality ${x.q}</option>`).join('')}</select>
+  ${n?`<p class="mute" style="font-size:13px;margin:4px 0 0">Charisma ${n.cha} · Experience ${n.exp} · Media ${n.med} · Fundraising ${n.fund} · Known by ${pct(n.N,0)} of voters</p>`:''}
+  <h4 style="margin-top:12px">Running mate</h4><div class="msgs">${pp.vpOpts.map((v,i)=>`<button class="msg ${pp.vp===i?'on':''}" data-pvp="${i}"><b>${esc(v.name)}</b><small>${esc(v.title)}. ${esc(v.d)}</small></button>`).join('')}</div>
+  ${presStrategyHTML(pp,w)}
+  <h4 style="margin-top:12px">Campaign budget <b id="prBv">${money(pp.budget)}</b></h4>
+  <input type="range" id="prB" min="0" max="${Math.max(0,Math.floor(o.treasury*10)/10)}" step="0.1" value="${Math.min(pp.budget,Math.max(0,o.treasury))}" aria-label="Campaign budget">
+  <p class="mute" style="font-size:13px;margin:2px 0 0">Moves from the party treasury to the campaign. ${fed?`Plus <b>${money(fed)}</b> in federal funding.`:'No federal funding: the party won under 5% last time.'} The party already holds ballot lines in ${lines} state${lines===1?'':'s'}.</p>
+  <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn me" id="prParty">Let the party run it</button><button class="btn" id="prDirect">Run the campaign yourself</button><button class="btn" id="prSit">Sit it out</button></div></div>`}
+
+function presStrategyHTML(pp,w){const lp=lastPres(w),sh=ab=>lp?lp.share[ab]||0:0;
+ const pool=[...new Set([...pp.targets,...STATES.filter(s=>s.ab!=='DC').sort((a,b)=>sh(b.ab)*(1+b.ev/25)-sh(a.ab)*(1+a.ev/25)).slice(0,16).map(s=>s.ab)])];
+ const pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id])).sort((a,b)=>natSup(optOf(pf,b.id))-natSup(optOf(pf,a.id))).slice(0,8);
+ const pk=planksOf({dna:w.parties.P.dna});
+ return`<h4 style="margin-top:12px">Target states <small class="mute">${pp.targets.length} of 6</small> <button class="btn sm" id="prSug" style="margin-left:6px">Suggest</button></h4>
+  <div class="tchips">${pool.map(ab=>`<button class="tchip ${pp.targets.includes(ab)?'on':''}" data-ptg="${ab}" title="${SM[ab].name}">${ab}${lp?`<small>${pct(sh(ab),0)}</small>`:''}</button>`).join('')}</div>
+  <h4 style="margin-top:12px">Message</h4><select id="prI" aria-label="Campaign message"><option value="hot" ${pp.issue==='hot'?'selected':''}>Whatever is in the news each week</option>
+   ${iss.map(is=>`<option value="${is.id}" ${pp.issue===is.id?'selected':''}>${esc(is.n)} · ${Math.round(natSup(optOf(pf,is.id)))}% back you</option>`).join('')}
+   ${pk.map((p,i)=>`<option value="pk:${i}" ${pp.issue==='pk:'+i?'selected':''}>Your policy: ${esc(p.t)}</option>`).join('')}</select>
+  <h4 style="margin-top:12px">Debate approach</h4><div class="msgs">${DEB_APPROACH.map(d=>`<button class="msg ${pp.deb===d.id?'on':''}" data-pdb="${d.id}"><b>${d.n}</b><small>${d.d}</small></button>`).join('')}</div>`}
+
+/* ===== Controls ===== */
+function presClick(b){const w=W,pp=presPlanFor(w);if(!pp)return false;const ds=b.dataset;
+ if(b.id==='prRes'){showResults();return true}
+ if(b.id==='prGo'){gmapBuilt=false;w.stage='campaign';show('game');renderGame();return true}
+ if(b.id==='prTake'){goDirect(w);toast('You\'re running the campaign now');return true}
+ if(b.id==='prUnsit'){pp.sit=false;renderHQ();return true}
+ if(pp.done||pp.back)return false;
+ if(ds.ptg){const i=pp.targets.indexOf(ds.ptg);if(i>=0)pp.targets.splice(i,1);else if(pp.targets.length<6)pp.targets.push(ds.ptg);else toast('Up to six target states');pp.touched=true;renderHQ();return true}
+ if(ds.pdb){pp.deb=ds.pdb;pp.touched=true;renderHQ();return true}
+ if(b.id==='prSug'){presAuto(w);pp.touched=true;renderHQ();return true}
+ if(pp.launched)return false;
+ if(ds.pvp!=null){pp.vp=+ds.pvp;pp.touched=true;renderHQ();return true}
+ if(b.id==='prSit'){pp.sit=true;renderHQ();hqNews('The party decides not to run a presidential candidate this year.','info',w);return true}
+ if(b.id==='prParty'){pp.touched=true;const g=launchPres('party',w);if(g){toast(`${g.cand.name} is your nominee`);renderHQ()}return true}
+ if(b.id==='prDirect'){pp.touched=true;launchPres('direct',w);return true}
+ return false}
+function presChange(e){const t=e.target,pp=presPlanFor();if(!pp||pp.done)return false;
+ if(t.id==='prN'&&!pp.launched){setNominee(t.value);pp.touched=true;renderHQ();return true}
+ if(t.id==='prI'){pp.issue=t.value;pp.touched=true;renderHQ();return true}
+ if(t.id==='prB'&&!pp.launched){pp.budget=+t.value;pp.touched=true;renderHQ();return true}
+ return false}
+function presInput(e){if(e.target.id==='prB'){const v=$('#prBv');if(v)v.textContent=money(+e.target.value);return true}return false}
 /* ===== Persistence =====
  One save slot holding {schema, W, G}. Older saves are upgraded by MIGRATIONS, one schema step at a time.
  Schema 1 is the v1 game's save (just G, under 'longshot2028.save.v1'). It is read once, if there is no
  newer save, and never written or deleted, so the archived v1 game keeps its own save. */
-const SAVE_KEY='longshot.save.v3',SAVE_SCHEMA=5,LEGACY_KEY='longshot2028.save.v1',IMPORTED_KEY='longshot.save.v1-imported';
+const SAVE_KEY='longshot.save.v3',SAVE_SCHEMA=6,LEGACY_KEY='longshot2028.save.v1',IMPORTED_KEY='longshot.save.v1-imported';
 const MIGRATIONS=[
  {from:1,run:d=>({schema:3,W:null,G:d.G})},   // W is rebuilt from G by ensureWorld() on resume
  {from:3,run:d=>({...d,schema:4})},             // schema 4 adds W.hq (party headquarters); older saves simply have none
- {from:4,run:d=>({...d,schema:5})}];            // schema 5 adds plans, House splits and W.mood; catchUp() fills them in on load
+ {from:4,run:d=>({...d,schema:5})},
+ {from:5,run:d=>({...d,schema:6})}];            // schema 5 adds plans, House splits and W.mood; catchUp() fills them in on load
+                                                // schema 6 adds W.hq.pres and campaigns in later years (G.lean, G.house)
 function migrateSave(d){let guard=0;while(d&&d.schema<SAVE_SCHEMA&&guard++<20){const m=MIGRATIONS.find(m=>m.from===d.schema);if(!m)return null;d=m.run(d)}return d}
 function save(){try{if(G){const d={schema:SAVE_SCHEMA,W,G};Hooks.emit('save:before',d);localStorage.setItem(SAVE_KEY,JSON.stringify(d));localStorage.setItem(IMPORTED_KEY,'1')}}catch(e){}}
 function loadSave(){try{
@@ -3130,7 +3392,7 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY);localStorage.setItem(
 /* ===== Boot ===== */
 function show(id){for(const s of $$('.screen'))s.classList.toggle('on',s.id===id);$('#tip').hidden=true;SCR=id}
 let SCR='title';
-function resume(g,w){G=g;W=w||null;if(G.pv!==2){G.plat={...DEFPLAT};G.dodge={};G.pv=2;G.party.ideo=G.party.ideo||ideoName(axesOf(G));setTimeout(()=>toast('This save predates the policy builder, so its platform was reset to the center'),400)}ensureWorld(G);bump();setColor(G.party.color);gmapBuilt=false;Hooks.emit('game:resumed',G,W);
+function resume(g,w){G=g;W=w||null;useLeans(G);if(G.cycle&&G.cycle.year!==SEASON.year)setSeason(makeSeason(G.cycle.year,G.cycle.kind));if(G.pv!==2){G.plat={...DEFPLAT};G.dodge={};G.pv=2;G.party.ideo=G.party.ideo||ideoName(axesOf(G));setTimeout(()=>toast('This save predates the policy builder, so its platform was reset to the center'),400)}ensureWorld(G);bump();setColor(G.party.color);gmapBuilt=false;Hooks.emit('game:resumed',G,W);
  if(W.stage==='hq'&&W.hq){showHQ();return}
  if(G.phase==='campaign'){show('game');renderGame()}else if(G.phase==='eday'||G.phase==='night')startNight();else if(G.phase==='done')showResults()}
 function howTo(){openModal(`<p class="kick">How it works</p><h2 id="mtitle">Running as a third party</h2>
@@ -3166,7 +3428,7 @@ const start=data=>{
  if(data&&data.G){resume(data.G,data.W);return}
  if(data&&data.D&&data.SCR==='setup'){D=data.D;show('setup');renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__LS={get G(){return G},set G(v){G=v},get W(){return W},get SEASON(){return SEASON},Hooks,ACTIONS,CYCLES,TURN_PHASES,RACE_SYSTEMS,RACE_MODS,ORG_ACTIONS,makeSeason,setSeason,electionDay,racesFor,resolveRace,simulateDownballot,nextCycle,advanceWorld,recordElection,seedOffices,hqStart,hqEndMonth,hqEnqueue,hqStanding,partyStrength,orgOf,showHQ,ORG_PHASES,HQ_EVENTS,openConvention,hqConvention,planFor,autoPlan,lockPlan,estRace,resolveElections,forecastFor,moodFor,powerCount,seedHouse,catchUp,districts,setContest,setCand,lastDown,openNight,MESSAGES,SENATE_CLASS,GOV_CYCLE,loadSave,migrateSave,hasSave,get D(){return D},set AUTO(v){AUTO=v},newDraft:()=>{D=newDraft();return D},newGame:()=>{newGame();return G},endTurn,enqueue,computeFinal,showResults,startNight,consid,shares,platStats,STATES,ENT,ISSUES,SM,cps,adCost,foCost,qualified,dlTurn,slotMax,slotUsed,ballotEV,COMM,BLOCS,ARCH,STYLE,GOALS,commFit,natPool};
+window.__LS={get G(){return G},set G(v){G=v},get W(){return W},get SEASON(){return SEASON},Hooks,ACTIONS,CYCLES,TURN_PHASES,RACE_SYSTEMS,RACE_MODS,ORG_ACTIONS,makeSeason,setSeason,electionDay,racesFor,resolveRace,simulateDownballot,nextCycle,advanceWorld,recordElection,seedOffices,hqStart,hqEndMonth,hqEnqueue,hqStanding,partyStrength,orgOf,showHQ,ORG_PHASES,HQ_EVENTS,openConvention,hqConvention,presPlanFor,presOptions,setNominee,presAuto,launchPres,goDirect,campaignFromWorld,majorNominees,hqReturn,finalOutcome,fedFunds,useLeans,botTurn,nomineeOf,get SEASONY(){return SEASON.year},planFor,autoPlan,lockPlan,estRace,resolveElections,forecastFor,moodFor,powerCount,seedHouse,catchUp,districts,setContest,setCand,lastDown,openNight,MESSAGES,SENATE_CLASS,GOV_CYCLE,loadSave,migrateSave,hasSave,get D(){return D},set AUTO(v){AUTO=v},newDraft:()=>{D=newDraft();return D},newGame:()=>{newGame();return G},endTurn,enqueue,computeFinal,showResults,startNight,consid,shares,platStats,STATES,ENT,ISSUES,SM,cps,adCost,foCost,qualified,dlTurn,slotMax,slotUsed,ballotEV,COMM,BLOCS,ARCH,STYLE,GOALS,commFit,natPool};
 }
 </script>
 </body>

@@ -29,12 +29,12 @@ function newWorld(g){return{schema:WORLD_SCHEMA,id:'w'+Date.now().toString(36),y
  offices:seedOffices(),history:[]}}
 /* Saves made before the world layer have no W: build one from the campaign. */
 function ensureWorld(g){if(!W||W.id!==g.wid){W=newWorld(g);if(g.wid)W.id=g.wid;else g.wid=W.id;g.cycle=g.cycle||{...W.cycle}}return W}
-Hooks.on('game:new',g=>{W=newWorld(g);g.wid=W.id;g.cycle={...W.cycle}},{id:'world'});
+Hooks.on('game:new',g=>{if(g.wid&&W&&W.id===g.wid)return;W=newWorld(g);g.wid=W.id;g.cycle={...W.cycle}},{id:'world'});
 
 /* Called once per campaign from the results screen. */
 const PKEY={t:'P',d:'D',r:'R'};
 function recordElection(g,o){const w=ensureWorld(g),r=g.res;
- if(w.history.some(h=>h.year===g.cycle.year&&h.kind===g.cycle.kind))return null;
+ if(w.history.some(h=>!h.down&&!h.auto&&h.year===g.cycle.year&&h.kind===g.cycle.kind))return null;
  const rec={year:g.cycle.year,kind:g.cycle.kind,cand:g.cand.name,vp:g.vp.name,opp:{D:g.opp.D.name,R:g.opp.R.name},
   pv:{...r.pv},ev:{...r.ev},winner:PKEY[o.winner],house:!!g.cg,goal:{id:goalOf(g).id,met:!!o.goalMet},
   won:ENT.filter(e=>r.ent[e.id].win==='t').map(e=>e.id),
@@ -45,7 +45,8 @@ function recordElection(g,o){const w=ensureWorld(g),r=g.res;
  const P=w.parties.P;P.history.push(rec.year);
  P.org.fedFunding=r.pv.t>=PARTY_RULES.fedFundingShare;
  for(const s of STATES)if(rec.share[s.ab]>=PARTY_RULES.ballotRetainShare)P.ballot[s.ab]={line:true,until:rec.year+PARTY_RULES.ballotRetainYears,approx:true};
- if(rec.kind==='presidential')w.offices.pres.holder={party:rec.winner,name:o.winnerName,since:rec.year+1};
+ if(rec.kind==='presidential'){const prev=w.offices.pres.holder,re=!!(prev&&prev.name===o.winnerName&&prev.party===rec.winner),op=g.opp[rec.winner]||{};
+  w.offices.pres.holder={party:rec.winner,name:o.winnerName,since:re?prev.since:rec.year+1,termLimited:re,home:rec.winner==='P'?g.cand.home:op.home,lane:op.lane}}
  w.stage='between';
  Hooks.emit('world:recorded',w,rec);return rec}
 Hooks.on('election:decided',(g,o)=>recordElection(g,o),{id:'world'});

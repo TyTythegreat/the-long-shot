@@ -21,7 +21,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | R0 Housekeeping ✅ | Nothing visible: code kept safe on GitHub, office data filled in |
 | R1 Party headquarters ✅ | After 2028, keep going: run the party month by month from January 2029 |
 | R2 Elections from strategy ✅ | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
-| R3 Presidential years from the world | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
+| R3 Presidential years from the world ✅ | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
 | R4 Start options | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
 | R5 Officeholders | Your elected officials face votes, budgets and scandals that move your reputation |
 | R6 Party politics | Factions, internal primaries, defections, alliances and fusion voting |
@@ -132,7 +132,22 @@ On election day the results arrive as a summary: seats won, a map, and close rac
 - A multi-cycle simulation from 2029 to 2031: seat counts are plausible and no errors occur.
 - Strong strategy beats weak strategy on average.
 
-### R3 — Presidential years from the world (2032 and later)
+### R3 — Presidential years from the world (2032 and later) — **done**
+> Shipped: in a presidential year the Elections tab opens with the presidential race. Choose a nominee
+> (a sitting officeholder, your previous nominee or someone from the bench) and a running mate, then the
+> strategy: up to 6 target states, the message, the debate approach and the budget. By the end of February
+> the party launches the campaign itself unless you have; you can also sit the race out. Party-run, each
+> month plays that month's campaign turns with live polls in the tab and a presidential-poll map; you can
+> take direct control at any point. Direct control plays the normal campaign screen from that year's
+> forecast, with ballot lines, name recognition, chapters and federal funding (5% last time) carried over,
+> and brings the result back to headquarters for election night in December. Major-party nominees come
+> from a generator (incumbents run again; otherwise a weighted field plus sitting governors and senators).
+> The presidential ticket lifts the party's down-ballot races (coattails), and a race with no majority
+> still goes to the House as it stands. Save schema 6; `tests/presidential.test.js`.
+> Balance (an active party that took about 31% in 2028, suggested strategy, party-run): 33–35% in 2032,
+> 200–250 electoral votes, on the ballot everywhere, about $26–28M in federal funds; some races go to the
+> House. A party that took 10% in 2028 and stayed passive took about 6%.
+
 **Player gets:** in a presidential year, HQ asks who your nominee is: someone from the bench or your
 previous candidate. Then you choose how to run the race.
 - **Party-run** (default): a handful of big decisions:

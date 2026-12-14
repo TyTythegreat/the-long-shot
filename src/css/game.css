@@ -456,3 +456,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .elmap{margin:10px 0 4px}.elmap svg{width:100%;height:auto;max-height:260px}
 .me-t{color:var(--me);font-weight:700}
 @media (max-width:640px){.msgs{grid-template-columns:1fr}}
+
+/* ===== Presidential race (R3) ===== */
+.pres{padding:12px 14px;margin:0 0 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--me) 45%,var(--line));background:color-mix(in srgb,var(--me) 5%,var(--card));animation:pop .3s both}
+.pres h3{margin-top:0}.pres select{width:100%}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;line-height:1.1;transition:transform .12s}
+.tchip small{font-weight:400;font-size:11px;color:var(--mute)}.tchip:hover{transform:translateY(-1px)}
+.tchip.on{border-color:var(--me);background:color-mix(in srgb,var(--me) 18%,var(--card))}
+.prpoll{display:grid;gap:4px;margin:6px 0 8px}

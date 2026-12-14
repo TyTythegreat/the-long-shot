@@ -65,9 +65,13 @@ function raceCtx(r,w,p,spendMap){const o=orgOf(w),lp=lastPres(w),e=p&&p.races[r.
  const held=r.kind==='house'?off&&off.control:hd&&(hd.party==='I'?hd.caucus:hd.party);
  return{ch:o.chapters[r.st]||0,q:c.q,cand:c,spend:spendMap?spendMap[r.id]||0:0,need:raceNeed(r),rep:o.reputation,msg:p?p.msg:'reform',
   rel:lp&&lp.pv.t>0?clamp(lp.share[r.st]/lp.pv.t,.35,2.2):.6+o.chapters[r.st]/100,
-  presHeld:!!pp&&held===pp,presP:pp==='P',open:!!(p&&p.open&&p.open[r.office])}}
+  presHeld:!!pp&&held===pp,presP:pp==='P',open:!!(p&&p.open&&p.open[r.office]),coat:coatOf(w,r)}}
+/* In a presidential year with your nominee on the ballot, the ticket carries (or drags) the party's candidates. */
+const presRecord=(w,y)=>w.history.find(h=>h.year===y&&h.kind==='presidential'&&!h.down&&!h.auto&&h.pv);
+function coatOf(w,r){const pc=presRecord(w,r.year);return pc&&pc.share?pc.share[r.st]||0:null}
 /* The party's raw share before the floors: national support × how this state took to you × race modifiers. */
-function partyT(r,w,c){let T=hqStanding(w)*c.rel*(KINDF[r.kind]||1);for(const m of RACE_MODS.all())if(m.t)T*=m.t(r,c,w);return T}
+function partyT(r,w,c){let T=hqStanding(w)*c.rel*(KINDF[r.kind]||1);for(const m of RACE_MODS.all())if(m.t)T*=m.t(r,c,w);
+ if(c.coat!=null)T=.55*T+.35*c.coat*(KINDF[r.kind]||1);return T}
 /* Shares in a race. o.fc: forecast to use; o.noise: add the race's uncertainty; o.contest: the party runs; o.L: lean override. */
 function worldRaceShares(r,w,p,o={}){const fc=o.fc||forecastFor(r.year,w),c=o.ctx||raceCtx(r,w,p,o.spend);
  const L=(o.L!=null?o.L:fc.lean[r.st]||0)+(o.noise?gauss()*4:0),O=.02,D0=(1-O)*clamp(.5+L/200,.04,.96),R0=1-O-D0;
@@ -140,7 +144,8 @@ function seatWon(r,party,cand,y,w,open){const o=w.offices[r.office],h=o.holder,i
  const next=r.kind==='senate'?nextSenateYear(o.cls,y):y+(GOV_TWO_YEAR.includes(r.st)?2:4);
  const name=keep?h.name:party==='P'?(cand&&cand.name)||randName():randName();
  o.holder={name,party,caucus:party==='I'?h.caucus:party,next,since:y+1,
-  termLimited:r.kind==='governor'?(keep&&!GOV_TWO_YEAR.includes(r.st)):undefined,status:'confirmed',flip:!keep&&h&&h.party!==party?h.party:null};
+  termLimited:r.kind==='governor'?(keep&&!GOV_TWO_YEAR.includes(r.st)):undefined,status:'confirmed',flip:!keep&&h&&h.party!==party?h.party:null,
+  q:party==='P'?(keep?h.q:cand&&cand.q)||5:undefined};
  return o.holder}
 function powerCount(w=W){const off=Object.values(w.offices),c={senate:{D:0,R:0,P:0},governor:{D:0,R:0,P:0},house:{D:0,R:0,P:0}};
  for(const o of off){if(o.kind==='house'){if(o.split)for(const k in o.split)c.house[k]+=o.split[k];continue}
@@ -149,7 +154,12 @@ function powerCount(w=W){const off=Object.values(w.offices),c={senate:{D:0,R:0,P
 
 /* Decide every race in year y. contest=false decides them without the party (used to catch up 2027 and 2028). */
 function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=contest&&w.hq.plan&&w.hq.plan.y===y?w.hq.plan:null,on=p&&p.locked?p.races:{};
- fc=fc||forecastFor(y,w);const before=powerCount(w),ours=[],flips=[],P=w.parties.P;let pres=null;
+ const before=powerCount(w),ours=[],flips=[],P=w.parties.P;let pres=null;
+ /* Your nominee already ran: no automatic race, and the down-ballot follows the presidential result. */
+ const pc=presRecord(w,y);
+ if(pc){doPres=false;pres={campaign:true,win:pc.winner,ev:{P:pc.ev.t,D:pc.ev.d,R:pc.ev.r},name:pc.winner==='P'?pc.cand:pc.opp[pc.winner],pv:pc.pv.t,cand:pc.cand};
+  if(!fc){const m=moodFor(y,w);fc={year:y,mood:m,lean:Object.fromEntries(ENT.map(e=>[e.id,pc.dr&&pc.dr[e.id]!=null?.5*pc.dr[e.id]+.5*(lean0(e.id)+m):lean0(e.id)+m]))}}}
+ fc=fc||forecastFor(y,w);
  const spend=p&&p.spend||{};
  for(const r of racesFor(y)){
   if(r.kind==='president'){if(doPres)pres=autoPresident(y,w,fc);continue}
@@ -184,12 +194,12 @@ function applyResults(rec,w){const P=w.parties.P,o=orgOf(w),y=rec.year;
 /* Presidential years in the world, until running a nominee arrives (R3): Democrats and Republicans only. */
 function autoPresident(y,w,fc){const h=w.offices.pres.holder,nat=gauss()*2,ev={D:0,R:0,P:0},dr={};
  if(h&&h.party==='P'){const lp=lastPres(w),T=hqStanding(w)*1.25;
-  for(const e of ENT){const rel=lp&&lp.pv.t>0?clamp((lp.share[e.st.ab]||0)/lp.pv.t,.35,2.2):1,t=Math.min(.6,T*rel*(1+gauss()*.08)),m=(fc.lean[e.id]!=null?fc.lean[e.id]:e.d-e.r)+nat+gauss()*2;
+  for(const e of ENT){const rel=lp&&lp.pv.t>0?clamp((lp.share[e.st.ab]||0)/lp.pv.t,.35,2.2):1,t=Math.min(.6,T*rel*(1+gauss()*.08)),m=(fc.lean[e.id]!=null?fc.lean[e.id]:lean0(e.id))+nat+gauss()*2;
    const d=(1-t)*(.5+m/200),r=1-t-d;dr[e.id]=+m.toFixed(2);ev[t>d&&t>r?'P':d>=r?'D':'R']+=e.ev}
   const win=ev.P>=270?'P':ev.D>=ev.R?'D':'R';if(win==='P')h.termLimited=true;else w.offices.pres.holder={party:win,name:wpick(NOM[win])[0],since:y+1};
   w.history.push({year:y,kind:'presidential',auto:true,ev,winner:win,name:w.offices.pres.holder.name,dr,natDR:+nat.toFixed(2)});return{win,ev,name:w.offices.pres.holder.name}}
  const incRuns=h&&(h.party==='D'||h.party==='R')&&!h.termLimited&&h.since<=y-3&&h.since>y-5;
- for(const e of ENT){const m=(fc.lean[e.id]!=null?fc.lean[e.id]:e.d-e.r)+nat+gauss()*2+(incRuns?(h.party==='D'?2:-2):0);dr[e.id]=+m.toFixed(2);ev[m>=0?'D':'R']+=e.ev}
+ for(const e of ENT){const m=(fc.lean[e.id]!=null?fc.lean[e.id]:lean0(e.id))+nat+gauss()*2+(incRuns?(h.party==='D'?2:-2):0);dr[e.id]=+m.toFixed(2);ev[m>=0?'D':'R']+=e.ev}
  const win=ev.D>=ev.R?'D':'R',name=incRuns&&h.party===win?h.name:wpick(NOM[win])[0];
  w.offices.pres.holder={party:win,name:name===(h&&h.name)&&!incRuns?randName():name,since:y+1,termLimited:incRuns&&h.party===win};
  const natDR=sum(STATES.map(s=>dr[s.ab]*s.votes))/sum(STATES.map(s=>s.votes));
@@ -199,11 +209,11 @@ function autoPresident(y,w,fc){const h=w.offices.pres.holder,nat=gauss()*2,ev={D
 /* ===== Catching the world up after 2028, and loading older headquarters saves ===== */
 function catchUp(w=W){if(w.r2)return;w.r2=1;seedHouse(w);
  /* 2027: Kentucky, Louisiana and Mississippi governors and the Minnesota Senate special, in a mood like the 2026 one. */
- const f27={year:2027,mood:4,lean:Object.fromEntries(ENT.map(e=>[e.id,e.d-e.r+4]))};
+ const f27={year:2027,mood:4,lean:Object.fromEntries(ENT.map(e=>[e.id,lean0(e.id)+4]))};
  resolveElections(2027,w,{contest:false,fc:f27});
  /* 2028: the down-ballot races, from the presidential result (two-party margin in each state). */
  /* Down the ballot, voters split tickets: half the presidential margin, half the usual lean. */
- const rec=lastPres(w),f28={year:2028,mood:0,lean:Object.fromEntries(ENT.map(e=>[e.id,rec&&rec.dr&&rec.dr[e.id]!=null?.5*rec.dr[e.id]+.5*(e.d-e.r):e.d-e.r]))};
+ const rec=lastPres(w),f28={year:2028,mood:0,lean:Object.fromEntries(ENT.map(e=>[e.id,rec&&rec.dr&&rec.dr[e.id]!=null?.5*rec.dr[e.id]+.5*lean0(e.id):lean0(e.id)]))};
  const r28=resolveElections(2028,w,{contest:false,fc:f28,pres:false});
  const pc=r28.after;
  hqNews(`Down the ballot in 2028: the Senate is ${pc.senate.D} D, ${pc.senate.R} R; the House ${pc.house.D} D, ${pc.house.R} R; governors ${pc.governor.D} D, ${pc.governor.R} R.`,'info',w)}

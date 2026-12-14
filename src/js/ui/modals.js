@@ -7,6 +7,6 @@ function ask(spec,next){
  $$('#mbody .choice').forEach(b=>b.onclick=()=>{const c=spec.choices[+b.dataset.i];const out=c.fx?c.fx(G):'';
   $('#mbody .choices').outerHTML=`<p class="res">${esc(out||'')}</p><div class="row" style="justify-content:flex-end"><button class="btn me" id="mNext">Continue</button></div>`;
   $('#mNext').onclick=()=>{closeModal();next()};$('#mNext').focus()})}
-let toastT=0;
-function toast(msg){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+let toastT=0,SILENT=false;
+function toast(msg){if(SILENT)return;let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 

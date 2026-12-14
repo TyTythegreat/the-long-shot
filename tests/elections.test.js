@@ -46,7 +46,7 @@ async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(120);i
       L.hqEnqueue({a:'fund'});L.hqEnqueue({a:'chapter',s:top[i%10].ab});L.hqEnqueue({a:i%2?'recruit':'drive',s:top[i%6].ab,aim:'governor'});L.hqEndMonth();
       const c=L.powerCount();if(c.senate.D+c.senate.R+c.senate.P!==100||c.governor.D+c.governor.R+c.governor.P!==50||c.house.D+c.house.R+c.house.P!==435)bad.push(W.hq.y+'-'+W.hq.m)}
     const recs=W.history.filter(h=>h.down&&h.hq).map(h=>({y:h.year,n:h.ours.length,won:h.won}));
-    return{y:W.hq.y,m:W.hq.m,bad,recs,pres:W.history.filter(h=>h.auto).map(h=>h.year+':'+h.winner),c:L.powerCount(),s:+L.hqStanding().toFixed(3)}});
+    return{y:W.hq.y,m:W.hq.m,bad,recs,pres:W.history.filter(h=>h.kind==='presidential'&&!h.down&&h.year>2028).map(h=>h.year+':'+(h.auto?'auto':'campaign')),c:L.powerCount(),s:+L.hqStanding().toFixed(3)}});
   console.log(JSON.stringify(bulk));
   ok(bulk.bad.length===0,'seat counts always add up');
   ok(bulk.recs.map(r=>r.y).join().startsWith('2029,2030,2031,2032'),'an election every November 2029–2032');

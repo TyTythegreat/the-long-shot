@@ -8,6 +8,7 @@ const abbrOf=p=>(p.abbr||p.name.split(/\s+/).filter(w=>w&&!/^(of|the|and|&)$/i.t
 function draftG(){const vp=D.vpOpts[D.vpSel];return{dna:D.dna,plat:D.plat,dodge:D.dodge,sigs:D.sigs,core:D.core,diff:D.diff,cand:{bg:D.cand.bg,home:D.cand.home,exp:BG[D.cand.bg].exp+(vp.b.exp||0)},vp,opp:null,sal:coreSal(D),coopt:{}}}
 function setColor(i){const c=COLORS[i]||COLORS[0];document.documentElement.style.setProperty('--me',c[1]);document.documentElement.style.setProperty('--meink',c[2])}
 function newGame(){
+ if(SEASON.year!==2028)setSeason(makeSeason(2028));useLeans(null);
  const bg=BG[D.cand.bg],df=DIFF[D.diff],vp=D.vpOpts[D.vpSel];
  const st={};for(const s of STATES)st[s.ab]={lc:0,pers:0,att:0,fo:false,sig:0,status:'pending',poll:null,visits:0,feePaid:false};
  st[D.cand.home].lc=.12;st[vp.home].lc=.06;

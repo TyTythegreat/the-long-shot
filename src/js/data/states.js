@@ -68,7 +68,7 @@ const ST26={NC:-1.5,GA:-1.5,TX:-1.5,OH:-1,IA:-1,ME:-1,PA:-.75,AK:-.75,NH:-.5,MI:
 const proj=(r,d,m20,ab)=>{const m24=r-d,tot=r+d,m=m24-NATSHIFT+(ST26[ab]||0)+TREND*((m24-m20)-6);return{r:+((tot+m)/2).toFixed(1),d:+((tot-m)/2).toFixed(1)}};
 for(const s of STATES){s.r24=s.r;s.d24=s.d;Object.assign(s,proj(s.r,s.d,M20[s.ab],s.ab))}
 const lead=m=>Math.abs(m)<.5?'Even':m>0?`R+${m.toFixed(1)}`:`D+${(-m).toFixed(1)}`;
-const fcTxt=s=>`2028 forecast ${lead(s.r-s.d)} · 2024 result ${lead(s.r24-s.d24)}`;
+const fcTxt=s=>`${CY()} forecast ${lead(EM[s.ab].r-EM[s.ab].d)} · 2024 result ${lead(s.r24-s.d24)}`;
 const SM=Object.fromEntries(STATES.map(s=>[s.ab,s]));
 const FEE={CO:.001,LA:.0005};
 const RCV=new Set(['ME','AK']);

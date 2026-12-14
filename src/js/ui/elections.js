@@ -11,7 +11,8 @@ function holderTxt(r,w,p){const o=w.offices[r.office];
  return`${h.status==='appointed'?'Appointed incumbent':'Incumbent'} ${h.name} (${h.party})`}
 const shCls=(t,lead)=>lead>=0?'good':lead>-.05?'':'bad';
 
-function hqDeskElections(){const w=W,h=w.hq,p=planFor(w),ld=lastDown(w);let out='';
+function hqDeskElections(){const w=W,h=w.hq,p=planFor(w),ld=lastDown(w),pp=presPlanFor(w);let out='';
+ if(pp)out+=presHTML(pp,w);
  if(p)out+=planHTML(p,w);
  else{const ne=nextElection(w);out+=`<h3>Next election</h3><p class="mute" style="font-size:14px">${ne?`November ${ne.y}: ${esc(raceTally(ne.rs))}. Planning opens in January ${ne.y}; filing closes at the end of June.`:'Nothing scheduled.'} Build chapters and a bench of candidates so you're ready.</p>`}
  if(ld&&!(p&&p.y===ld.year))out+=`<div class="lastel"><div><small>Last election · November ${ld.year}</small><b>${esc(nightHeadline(ld))}</b></div><button class="btn sm" data-night="${ld.year}">See results</button></div>`;
@@ -56,7 +57,7 @@ function hqCalPower(){const w=W,h=w.hq,rows=[];
   <li><span>President</span><b>${esc(pr?pr.name+' ('+pr.party+')':'—')}</b></li></ul>`}
 
 /* ===== Plan controls ===== */
-function planClick(b){const p=planFor();const ds=b.dataset;
+function planClick(b){if(presClick(b))return true;const p=planFor();const ds=b.dataset;
  if(ds.night){const rec=W.history.find(x=>x.down&&x.hq&&x.year===+ds.night);if(rec)openNight(rec,()=>{});return true}
  if(!p)return false;
  if(ds.msg){if(p.locked)return true;p.msg=ds.msg;p.touched=true;renderHQ();return true}
@@ -64,16 +65,18 @@ function planClick(b){const p=planFor();const ds=b.dataset;
  if(b.id==='plClear'){p.races={};p.touched=true;renderHQ();return true}
  if(b.id==='plAll'){W.hq.showAll=!W.hq.showAll;renderHQ();return true}
  return false}
-function planChange(e){const t=e.target,ds=t.dataset,p=planFor();if(!p||p.locked)return;
+function planChange(e){if(presChange(e))return;const t=e.target,ds=t.dataset,p=planFor();if(!p||p.locked)return;
  if(ds.pc){setContest(ds.pc,t.checked);renderHQ();return}
  if(ds.pp){p.races[ds.pp].pri=+t.value;p.touched=true;renderHQ();return}
  if(ds.pcand){setCand(ds.pcand,t.value);renderHQ();return}
  if(t.id==='plB'){p.budget=+t.value;p.touched=true;renderHQ()}}
-function planInput(e){if(e.target.id==='plB'){const v=$('#plBv');if(v)v.textContent=money(+e.target.value)}}
+function planInput(e){if(presInput(e))return;if(e.target.id==='plB'){const v=$('#plBv');if(v)v.textContent=money(+e.target.value)}}
 
 /* ===== Election night ===== */
-function nightHeadline(rec){const w=rec.won,parts=[];
+function nightHeadline(rec){const w=rec.won,parts=[],pc=rec.pres&&rec.pres.campaign?rec.pres:null;
+ if(pc&&pc.win==='P')return`${pc.cand} wins the White House`;
  if(w.senate)parts.push(`${w.senate} Senate seat${w.senate>1?'s':''}`);if(w.governor)parts.push(`${w.governor} governorship${w.governor>1?'s':''}`);if(w.house)parts.push(`${w.house} House seat${w.house>1?'s':''}`);
+ if(pc&&!parts.length)return pc.ev.P?`${pc.cand} carries ${pc.ev.P} electoral vote${pc.ev.P===1?'':'s'}`:`${pc.cand} takes ${pct(pc.pv)} nationally`;
  return parts.length?`You won ${parts.join(', ')}`:rec.ours.length?'No wins tonight':'Your party sat this one out'}
 function nightVote(rec){let V=0,t=0;for(const x of rec.ours){const v=SM[x.st].votes;V+=v;t+=x.t*v}return V?t/V:0}
 function openNight(rec,next){if(AUTO){next();return}
@@ -83,11 +86,12 @@ function openNight(rec,next){if(AUTO){next();return}
  const row=x=>x.k==='house'?`<li><span>${x.seats?'✓':'·'} ${SM[x.st].name} House${x.c?` · ${esc(x.c)}`:''}<br><small class="mute">${x.seats} of ${x.of} seat${x.of>1?'s':''} · average ${pct(x.t)}${x.close?` · ${x.close} lost by under 4 pts`:''}</small></span><b class="${x.seats?'good':''}">${x.seats?'Won '+x.seats:'—'}</b></li>`
   :`<li><span>${x.win==='P'?'✓':'·'} ${SM[x.st].name} ${RK[x.k]}${x.special?' (special)':''} · ${esc(x.c||'')}<br><small class="mute">You ${pct(x.t)} · D ${pct(x.d)} · R ${pct(x.r)}${x.runoff?' · went to a runoff':''}</small></span><b class="${x.win==='P'?'good':''}">${x.win==='P'?'Won':'Lost'}</b></li>`;
  openModal(`<p class="kick">Election night · November ${rec.year}</p><h2 id="mtitle">${esc(nightHeadline(rec))}</h2>
-  <div class="big3"><div><span>Your vote where you ran</span><b>${rec.ours.length?pct(nightVote(rec)):'—'}</b><span>${rec.ours.length} race${rec.ours.length===1?'':'s'}</span></div>
+  <div class="big3">${rec.pres&&rec.pres.campaign&&!rec.ours.length?`<div><span>Your presidential vote</span><b>${pct(rec.pres.pv)}</b><span>${rec.pres.ev.P} electoral vote${rec.pres.ev.P===1?'':'s'}</span></div>`:`<div><span>Your vote where you ran</span><b>${rec.ours.length?pct(nightVote(rec)):'—'}</b><span>${rec.ours.length} race${rec.ours.length===1?'':'s'}</span></div>`}
   <div><span>Senate</span><b>${a.senate.D}–${a.senate.R}${a.senate.P?`–${a.senate.P}`:''}</b><span>D–R${a.senate.P?'–yours':''}${d('senate','D')}</span></div>
   <div><span>House</span><b>${a.house.D}–${a.house.R}${a.house.P?`–${a.house.P}`:''}</b><span>D–R${a.house.P?'–yours':''}${d('house','D')}</span></div></div>
   ${rec.ours.length?`<div class="elmap">${mapSVG('elm')}</div><p class="mute" style="font-size:13px;margin:0">Darker: your best share in the state. Full color: you won there.</p>`:''}
-  ${rec.pres?`<p style="margin:10px 0"><b>President:</b> ${esc(rec.pres.name)} (${rec.pres.win}) wins, ${rec.pres.ev[rec.pres.win]} electoral votes.${rec.pres.win==='P'?'':' Your party had no nominee: running one arrives in the next update.'}</p>`:''}
+  ${rec.pres?rec.pres.campaign?`<p style="margin:10px 0"><b>President:</b> ${esc(rec.pres.name)}${rec.pres.win==='P'?' of your party':` (${rec.pres.win})`} wins with ${rec.pres.ev[rec.pres.win]} electoral votes. ${esc(rec.pres.cand)} took ${pct(rec.pres.pv)} and ${rec.pres.ev.P} electoral vote${rec.pres.ev.P===1?'':'s'}. The full results are in the Elections tab.</p>`
+   :`<p style="margin:10px 0"><b>President:</b> ${esc(rec.pres.name)} (${rec.pres.win}) wins, ${rec.pres.ev[rec.pres.win]} electoral votes. Your party had no nominee.</p>`:''}
   ${ours.length?`<h4>Your races</h4><ul class="qlist">${ours.slice(0,12).map(row).join('')}</ul>${ours.length>12?`<p class="mute" style="font-size:13px">…and ${ours.length-12} more.</p>`:''}`:''}
   <h4>Governors</h4><p style="margin:0 0 6px">${a.governor.D} D · ${a.governor.R} R${a.governor.P?` · ${a.governor.P} yours`:''}${d('governor','R')?` (Republicans${d('governor','R')})`:''}</p>
   ${rec.flips.length?`<h4>Seats that changed hands</h4><p class="mute" style="font-size:13px;margin:0">${rec.flips.slice(0,10).map(f=>`${f.st} ${RK[f.k]}: ${f.from} → ${f.to==='P'?'yours':f.to}`).join(' · ')}</p>`:''}

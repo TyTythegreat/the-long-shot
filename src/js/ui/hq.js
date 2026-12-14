@@ -2,7 +2,8 @@
 let hqMapBuilt=false;
 const HQ_MODES=[['ch','Chapter strength'],['res','2028 result'],['el','Last election'],['gov','Governors']];
 const hqParty=()=>W.parties.P;
-function showHQ(){if(!W||!W.hq)return;catchUp(W);setColor(hqParty().color);hqMapBuilt=false;show('hq');renderHQ();scrollTo(0,0)}
+function showHQ(){if(!W||!W.hq)return;catchUp(W);ensureR3(W);
+ if(W.hq.nightPending&&!AUTO){const y=W.hq.nightPending,rec=W.history.find(x=>x.down&&x.hq&&x.year===y);W.hq.nightPending=0;if(rec)setTimeout(()=>openNight(rec,()=>{}),350)}setColor(hqParty().color);hqMapBuilt=false;show('hq');renderHQ();scrollTo(0,0)}
 function renderHQ(){if(!W||!W.hq||SCR!=='hq')return;
  if(!hqMapBuilt){$('#hqmap').innerHTML=mapSVG('hqm');bindMap($('#hqm'),ab=>{W.hq.sel=ab;W.hq.tab='state';renderHQ()});hqMapBuilt=true}
  renderHQHud();renderHQMap();renderHQDesk();drawHQChart();
@@ -21,8 +22,10 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
- $('#hqmtabs').innerHTML=HQ_MODES.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
+ const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,modes=pg?[...HQ_MODES,['pres','Presidential polls']]:HQ_MODES;if(h.mode==='pres'&&!pg)h.mode='ch';
+ $('#hqmtabs').innerHTML=modes.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
  paint($('#hqm'),ab=>{if(ab==='DC'&&h.mode!=='res')return['var(--land)',0];
+  if(h.mode==='pres')return leadFill(pg.st[ab].poll);
   if(h.mode==='ch'){const k=o.chapters[ab];return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='res'){const k=lr?clamp(lr.share[ab]/.45,0,1)*100:0;return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='el'){const ld=lastDown(w),xs=ld?ld.ours.filter(x=>x.st===ab):[];if(!xs.length)return['var(--land)',0];
@@ -30,6 +33,7 @@ function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
   const g=w.offices['gov-'+ab],p=g&&g.holder&&g.holder.party;return[p==='D'?mixc('var(--dem)',85):p==='R'?mixc('var(--rep)',85):p==='P'?mixc('var(--me)',100):'var(--land)',!!p]});
  const sel=$('#hqm .selo'),cur=$(`#hqm path[data-s="${h.sel}"]`);if(sel&&cur)sel.setAttribute('d',cur.getAttribute('d'));
  $('#hqlegend').innerHTML=h.mode==='ch'?'<span><i style="background:'+mixc('var(--me)',15)+'"></i>Weak chapter</span><span><i style="background:'+mixc('var(--me)',90)+'"></i>Strong chapter</span><span>Click a state to build there or recruit candidates</span>'
+  :h.mode==='pres'?`<span>Who leads each state in the ${pg.cycle.year} presidential race</span>`
   :h.mode==='res'?`<span>Your share of the vote in ${lr?lr.year:'the last election'}</span>`
   :h.mode==='el'?(()=>{const ld=lastDown(w);return ld?`<span>Your best share in November ${ld.year}</span><span><i style="background:${mixc('var(--me)',100)}"></i>Won a seat</span>`:'<span>Your party hasn\'t contested an election yet</span>'})()
   :'<span><i style="background:var(--dem)"></i>Democratic governor</span><span><i style="background:var(--rep)"></i>Republican governor</span>'}

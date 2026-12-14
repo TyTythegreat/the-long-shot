@@ -24,6 +24,7 @@
   "content/events.js",
   "content/hq-events.js",
   "engine/elections.js",
+  "engine/presidential.js",
   "ui/modals.js",
   "ui/map.js",
   "ui/title.js",
@@ -34,6 +35,7 @@
   "ui/results.js",
   "ui/hq.js",
   "ui/elections.js",
+  "ui/presidential.js",
   "app/persistence.js",
   "app/boot.js"
  ]

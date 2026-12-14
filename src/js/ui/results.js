@@ -1,19 +1,23 @@
 /* ===== Results ===== */
 function contingent(){
  const r=G.res,top=['t','d','r'];const votes={t:0,d:0,r:0};const log=[];
- for(const s of STATES){if(s.ab==='DC')continue;const res=r.ent[s.ab],del=HOUSE[s.ab];let v=del==='T'?null:del.toLowerCase();
+ const H=G.house||HOUSE;
+ for(const s of STATES){if(s.ab==='DC')continue;const res=r.ent[s.ab],del=H[s.ab]||'T';let v=del==='T'?null:del==='P'?'t':del.toLowerCase();
   if(res.win==='t'){const m=res.t-Math.max(res.d,res.r);if(Math.random()<(m>.1?.75:.5)){v='t';log.push(s.ab)}}
   if(v)votes[v]++}
  const w=top.find(k=>votes[k]>=26)||null;return{votes,w,log}}
+/* Who won: 270 electoral votes, or the House if no one has them. Records the result in the world once. */
+function finalOutcome(g=G){const r=g.res,ev=r.ev;let cg=g.cg;if(!cg&&ev.t<270&&ev.d<270&&ev.r<270){cg=g.cg=contingent()}
+ const nm={t:g.cand.name,d:g.opp.D.name,r:g.opp.R.name};
+ const winner=ev.t>=270?'t':ev.d>=270?'d':ev.r>=270?'r':(cg&&cg.w)||'r';
+ if(!g.recorded){g.recorded=1;Hooks.emit('election:decided',g,{winner,winnerName:nm[winner],goalMet:goalOf(g).chk(g,r,winner)[0]})}
+ return{cg,nm,winner}}
 function showResults(){
  clearInterval(nightT);G.phase='done';const r=G.res,ev=r.ev,pv=r.pv;
- let cg=G.cg;if(!cg&&ev.t<270&&ev.d<270&&ev.r<270){cg=G.cg=contingent()}save();
- const nm={t:G.cand.name,d:G.opp.D.name,r:G.opp.R.name};
- const winner=ev.t>=270?'t':ev.d>=270?'d':ev.r>=270?'r':(cg&&cg.w)||'r';
- if(!G.recorded){G.recorded=1;Hooks.emit('election:decided',G,{winner,winnerName:nm[winner],goalMet:goalOf(G).chk(G,r,winner)[0]});save()}
+ const {cg,nm,winner}=finalOutcome(G);save();
  const stW=STATES.filter(s=>r.ent[s.ab].win==='t'),distW=DISTS.filter(d=>r.ent[d[0]].win==='t');
  const spoilEV=sum(ENT.filter(e=>{const x=r.ent[e.id];if(x.win==='t')return false;return Math.abs(x.d-x.r)<x.t}).map(e=>e.ev));
- const ACH=[['pres','President-elect','Win the White House',winner==='t'],['king','Kingmaker','Deny both parties 270 electoral votes',ev.d<270&&ev.r<270],['state','Wallace mark','Win a state, which no third party has done since 1968',stW.length>0||distW.length>0],['ten','Map breaker','Win 10 or more states',stW.length>=10],['tr','Bull Moose','Top Theodore Roosevelt\'s 27.4%, the best third-party vote ever',pv.t>.274],['perot','Perot beater','Top Ross Perot\'s 18.9% from 1992',pv.t>.189],['five','The 5% club','5% or more qualifies your party for federal funding in 2032',pv.t>=.05],['debate','On the stage','Qualify for a presidential debate',G.debated.length>0],['ballot','Fifty-state party','Get on the ballot in all 50 states and DC',onBallot(G)===51],['spoil','Spoiler','Your vote exceeded the winning margin in states worth 50+ electoral votes',spoilEV>=50]];
+ const ACH=[['pres','President-elect','Win the White House',winner==='t'],['king','Kingmaker','Deny both parties 270 electoral votes',ev.d<270&&ev.r<270],['state','Wallace mark','Win a state, which no third party has done since 1968',stW.length>0||distW.length>0],['ten','Map breaker','Win 10 or more states',stW.length>=10],['tr','Bull Moose','Top Theodore Roosevelt\'s 27.4%, the best third-party vote ever',pv.t>.274],['perot','Perot beater','Top Ross Perot\'s 18.9% from 1992',pv.t>.189],['five','The 5% club',`5% or more qualifies your party for federal funding in ${CY()+4}`,pv.t>=.05],['debate','On the stage','Qualify for a presidential debate',G.debated.length>0],['ballot','Fifty-state party','Get on the ballot in all 50 states and DC',onBallot(G)===51],['spoil','Spoiler','Your vote exceeded the winning margin in states worth 50+ electoral votes',spoilEV>=50]];
  const hist=[...HISTORY.map(h=>({n:`${h[0]} (${h[1]})`,v:h[2],ev:h[3]})),{n:`${G.cand.name} (${CY()})`,v:pv.t,ev:ev.t,you:1}].sort((a,b)=>b.v-a.v);
  const rank=hist.findIndex(h=>h.you)+1;
  let head,sub;
@@ -38,9 +42,9 @@ function showResults(){
  $('#rdchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const w=r.ent[id].win;return`<span class="dchip" style="background:${mixc(col[w],100)};color:${w!=='t'||darkMe()?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
  $('#rNew').onclick=()=>{clearSave();G=null;W=null;D=newDraft();show('setup');renderSetup()};
  $('#rNight').onclick=()=>{G.phase='night';startNight()};
- $('#rHQ').onclick=()=>{hqStart(G);save();showHQ()}}
+ $('#rHQ').onclick=()=>hqReturn(G)}
 /* What the campaign leaves the party with, and the way into party headquarters. */
-function builtHTML(){const w=W,rec=w&&w.history[w.history.length-1];if(!rec)return'';const P=w.parties.P,lines=Object.keys(P.ballot).length;
+function builtHTML(){const w=W,rec=w&&[...w.history].reverse().find(h=>h.pv&&!h.down&&!h.auto);if(!rec)return'';const P=w.parties.P,lines=Object.keys(P.ballot).length;
  return`<div class="rbuilt"><h3>What you built</h3><ul class="rep" style="margin:0">
   <li>${pct(rec.pv.t)} of the national vote${rec.won.length?` and ${rec.won.length} electoral prize${rec.won.length>1?'s':''} won`:''}.</li>
   <li>${P.org.fedFunding?`Over 5%: your next presidential nominee qualifies for federal funding.`:`Under 5%: no federal funding next time.`}</li>

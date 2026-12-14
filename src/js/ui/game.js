@@ -28,11 +28,11 @@ function renderHUD(){
  $('#bEnd').onclick=endTurn;$('#bEnd2').onclick=endTurn;animNums($('#hud'))}
 const MODES=[['proj','Polls'],['fc',CY()+' forecast'],['you','Your support'],['ballot','Ballot access'],['aware','Name recognition']];
 function renderMap(){
- $('#mtabs').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}" class="${G.mode===k?'on':''}">${n}</button>`).join('');
+ $('#mtabs').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}" class="${G.mode===k?'on':''}">${k==='fc'?CY()+' forecast':n}</button>`).join('');
  const svg=$('#gm'),m=G.mode;
  paint(svg,ab=>{const x=G.st[ab],s=SM[ab];
   if(m==='proj')return leadFill(x.poll);
-  if(m==='fc'){const mg=s.r-s.d,k=Math.abs(mg)<3?40:Math.abs(mg)<8?65:Math.abs(mg)<15?82:100;return[mixc(mg>0?'var(--rep)':'var(--dem)',k),k>=65]}
+  if(m==='fc'){const mg=EM[ab].r-EM[ab].d,k=Math.abs(mg)<3?40:Math.abs(mg)<8?65:Math.abs(mg)<15?82:100;return[mixc(mg>0?'var(--rep)':'var(--dem)',k),k>=65]}
   if(m==='you'){const k=clamp(x.poll.t/.45,0,1)*100;return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(m==='ballot'){if(x.status==='on')return[mixc('var(--me)',100),darkMe()];if(x.status==='off')return['var(--panel)',0];if(x.status==='writein')return[mixc('var(--ink)',30),0];
    const pr=FEE[s.ab]?(x.feePaid?1:0):Math.min(1,x.sig/s.sig);return[mixc('var(--me)',pr>=1?65:10+pr*35),0]}
@@ -58,7 +58,7 @@ function deskState(){
  const s=SM[G.sel],x=G.st[s.ab],p=x.poll,aw=1-(1-G.N)*(1-x.lc),moe=G.staff.poll?1.5:3;
  const adQ=G.queue.find(q=>q.a==='ads'&&q.s===s.ab),adL=adQ?adQ.l:0,ac=adCost(s);
  const top=[...ISSUES].sort((a,b)=>salw(b,s,G)-salw(a,s,G)).slice(0,3),fEst=(.5+.3*s.w)*(G.cand.fund/6)*donorMult(G)*(.5+G.N);
- const tags=[s.region&&REGION[s.region],RCV.has(s.ab)&&'Ranked-choice voting',!s.wi&&'No write-ins',s.ab===G.cand.home&&'Your home state',s.ab===G.vp.home&&'Running mate\'s home',(s.ab==='ME'||s.ab==='NE')&&'Splits electoral votes',Math.abs(s.r-s.d)<5&&'2028 battleground',s.perot>=25&&'Backed Perot strongly'].filter(Boolean);
+ const tags=[s.region&&REGION[s.region],RCV.has(s.ab)&&'Ranked-choice voting',!s.wi&&'No write-ins',s.ab===G.cand.home&&'Your home state',s.ab===G.vp.home&&'Running mate\'s home',(s.ab==='ME'||s.ab==='NE')&&'Splits electoral votes',Math.abs(EM[s.ab].r-EM[s.ab].d)<5&&`${CY()} battleground`,s.perot>=25&&'Backed Perot strongly'].filter(Boolean);
  let ballot='';
  if(x.status==='pending'){const dt=dlTurn(s)-G.turn,when=dt===0?'this turn':dt===1?'next turn':`in ${dt} turns`;
   if(FEE[s.ab])ballot=`<p>${x.feePaid?'Filing fee paid. You will be certified at the deadline.':`Colorado-style shortcut: pay a ${money(FEE[s.ab])} filing fee instead of petitioning.`} Deadline ${fd(dlDate(s))} (${when}).</p>${x.feePaid||G.queue.some(q=>q.a==='fee'&&q.s===s.ab)?'':`<button class="btn" data-act="fee">Pay the filing fee</button>`}`;

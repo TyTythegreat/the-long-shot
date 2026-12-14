@@ -14,7 +14,8 @@ function hqNews(x,k='info',w=W){const h=w.hq;h.news.unshift({i:hqIndex(h),x,k});
 
 /* ===== Bench: people who could run for office under your banner ===== */
 function newCandidate(st,{aim='house',q=4,name}={}){return{id:uid(),name:name||randName(),st,aim,q:clamp(Math.round(q),1,10)}}
-function initialBench(g,o){const b=[newCandidate(g.cand.home,{aim:'president',q:(g.cand.cha+g.cand.exp)/2,name:g.cand.name}),
+function initialBench(g,o){const b=[Object.assign(newCandidate(g.cand.home,{aim:'president',q:(g.cand.cha+g.cand.exp)/2,name:g.cand.name}),
+   {prev:true,prevYear:g.cycle.year,bg:g.cand.bg,stats:{cha:g.cand.cha,exp:g.cand.exp,med:g.cand.med,fund:g.cand.fund,N:g.N}}),
   newCandidate(g.vp.home,{aim:'senate',q:6,name:g.vp.name})];
  const top=STATES.filter(s=>s.ab!=='DC').sort((a,b)=>o.chapters[b.ab]-o.chapters[a.ab]).slice(0,3);
  for(const s of top)b.push(newCandidate(s.ab,{aim:'house',q:3+o.chapters[s.ab]/25+rnd(-1,1)}));return b}
@@ -110,6 +111,8 @@ const raceTally=rs=>{const c={};for(const r of rs)c[r.kind]=(c[r.kind]||0)+(r.ki
 /* The election year: planning opens in January, filing closes at the end of June, votes are counted in November
  (engine/elections.js). */
 function hqCalendar(w,rep){const h=w.hq,rs=racesFor(h.y);if(!rs.length)return;
+ if(rs.some(r=>r.kind==='president')){if(h.m===0)hqNews(`${h.y} is a presidential year. Choose your nominee in the Elections tab before the end of February.`,'info',w);
+  if(h.m===PRES_DEADLINE)presDeadline(w,rep)}
  if(h.m===0)hqNews(`${h.y} is an election year: ${raceTally(rs)} in November. Choose your races in the Elections tab before filing closes at the end of June.`,'info',w);
  if(h.m===FILING_MONTH-2&&planFor(w)&&!Object.keys(planFor(w).races).length)hqNews('Two months until filing closes, and the party has no candidates yet.','bad',w);
  if(h.m===FILING_MONTH){planFor(w);lockPlan(w,rep)}
