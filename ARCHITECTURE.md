@@ -48,9 +48,10 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | content | hq-events.js | `HQ_EVENTS`: events drawn between elections |
 | engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step), coattails from your presidential ticket (`presRecord`, `coatOf`) |
 | engine | founding.js | Start options: founding a party in 2027 (`foundParty`, `foundOpening`; the 2028 campaign is kept as a template with `G.phase` `'founding'`), and ballot petitions banked before a presidential year (`petYear`, `petN`, `petCost`, the `petition` entry in `ORG_ACTIONS`, `P.pet`) |
+| engine | office.js | Officeholders: approval (`apOf`, the `office` step in `ORG_PHASES`, the `approval` race modifier), who controls each chamber (`chamber`), bills (`billFor`, from the major parties' governing positions), the `OFFICE_EVENTS` list and `officeEvent()` (drawn in `hqEndMonth` when the party holds office), resignations (`vacateSenate`, `loseHouseSeat`) and the party's record (`P.record`, `P.wins`) |
 | engine | presidential.js | Presidential years from the world (2032 on): the major-party nominees (`majorNominees`), your nominee (`presOptions`, `nomineeOf`), the plan (`presPlanFor`, `setNominee`, `presAuto`), federal funds (`fedFunds`), a campaign built from the world (`campaignFromWorld`), the two ways to run it (`launchPres`: party-run through `botTurn` inside the `campaign` `ORG_PHASES` step, or direct control through `goDirect`), and the way back (`hqReturn`, `orgFromCampaign`) |
 | content | events.js | Random events, endorsements, conventions, debates |
-| ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen and the policy convention; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
+| ui | modals, map, title, setup, desk, game, night, results, hq, elections | Screens and widgets (`hq.js`: the headquarters screen, the policy convention and the People tab with officeholders; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
 | app | persistence.js | Save slot, schema and migrations |
 | app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
 
@@ -88,7 +89,11 @@ page loads.** Add a new module by creating the file and listing it in the manife
   added to fundraisers until the party's first presidential result. Signatures banked for the next
   presidential ballot are in `W.parties.P.pet = {y, sig: {state: n}}`.
 
-Saves hold both: `{schema: 7, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
+- Officeholders of yours carry an approval rating, `holder.ap` (default 55); the House members share
+  `W.parties.P.caucus.ap`. `P.record` lists their recent decisions, `P.wins` the policy wins, and
+  `P.partner` the major party the party elected a Speaker with (until `P.partnerUntil`).
+
+Saves hold both: `{schema: 8, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -162,6 +167,9 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
 - `found.test.js` founds a party through the setup screens, contests a 2027 race and banks petitions through
   the UI, reloads, nominates the founder in 2028 under direct control, returns for election night and plays
   into 2029.
+- `office.test.js` gives a party a governor, a senator and a House bloc that decides the majority, then uses
+  the People tab, the Speaker election, a key vote with a deal, a budget and a scandal, checks that approval
+  moves a race, reloads, and runs two more years.
 - `presidential.test.js` reaches January 2032, chooses a nominee and strategy in the UI, lets the party
   run the campaign for five months, reloads, takes direct control, finishes, returns to headquarters for
   election night, and plays on to the 2034 midterm.

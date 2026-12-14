@@ -29,7 +29,7 @@ RACE_MODS.add({id:'spending',t:(r,c)=>.7+.6*(1-Math.exp(-c.spend/c.need))});
 RACE_MODS.add({id:'reputation',t:(r,c)=>.8+c.rep/250});
 RACE_MODS.add({id:'message',t:(r,c,w)=>MSG[c.msg]?MSG[c.msg].mult(r,w,c):1});
 /* If the party holds the White House, the midterm curse falls on it. */
-RACE_MODS.add({id:'presParty',t:(r,c)=>c.presP&&electionKind(r.year)!=='presidential'?.85:1});
+RACE_MODS.add({id:'presParty',t:(r,c)=>c.presP&&electionKind(r.year)!=='presidential'?.72+(c.presAp??50)/400:1});
 
 /* ===== The plan ===== */
 const petitionCost=ab=>FEE[ab]?FEE[ab]:+(SM[ab].sig*7e-6).toFixed(2);
@@ -65,7 +65,8 @@ function raceCtx(r,w,p,spendMap){const o=orgOf(w),lp=lastPres(w),e=p&&p.races[r.
  const held=r.kind==='house'?off&&off.control:hd&&(hd.party==='I'?hd.caucus:hd.party);
  return{ch:o.chapters[r.st]||0,q:c.q,cand:c,spend:spendMap?spendMap[r.id]||0:0,need:raceNeed(r),rep:o.reputation,msg:p?p.msg:'reform',
   rel:lp&&lp.pv.t>0?clamp(lp.share[r.st]/lp.pv.t,.35,2.2):.6+o.chapters[r.st]/100,
-  presHeld:!!pp&&held===pp,presP:pp==='P',open:!!(p&&p.open&&p.open[r.office]),coat:coatOf(w,r)}}
+  presHeld:!!pp&&held===pp,presP:pp==='P',presAp:pp==='P'?apOf(pres):null,
+  ap:r.kind==='house'?(off&&off.split&&off.split.P?caucusOf(w).ap:null):hd&&hd.party==='P'&&!(p&&p.open&&p.open[r.office])?apOf(hd):null,open:!!(p&&p.open&&p.open[r.office]),coat:coatOf(w,r)}}
 /* In a presidential year with your nominee on the ballot, the ticket carries (or drags) the party's candidates. */
 const presRecord=(w,y)=>w.history.find(h=>h.year===y&&h.kind==='presidential'&&!h.down&&!h.auto&&h.pv);
 function coatOf(w,r){const pc=presRecord(w,r.year);return pc&&pc.share?pc.share[r.st]||0:null}
@@ -145,7 +146,7 @@ function seatWon(r,party,cand,y,w,open){const o=w.offices[r.office],h=o.holder,i
  const name=keep?h.name:party==='P'?(cand&&cand.name)||randName():randName();
  o.holder={name,party,caucus:party==='I'?h.caucus:party,next,since:y+1,
   termLimited:r.kind==='governor'?(keep&&!GOV_TWO_YEAR.includes(r.st)):undefined,status:'confirmed',flip:!keep&&h&&h.party!==party?h.party:null,
-  q:party==='P'?(keep?h.q:cand&&cand.q)||5:undefined};
+  q:party==='P'?(keep?h.q:cand&&cand.q)||5:undefined,ap:party==='P'&&keep?h.ap:undefined};
  return o.holder}
 function powerCount(w=W){const off=Object.values(w.offices),c={senate:{D:0,R:0,P:0},governor:{D:0,R:0,P:0},house:{D:0,R:0,P:0}};
  for(const o of off){if(o.kind==='house'){if(o.split)for(const k in o.split)c.house[k]+=o.split[k];continue}

@@ -39,7 +39,8 @@ function hqStanding(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.fil
  return clamp(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w),.01,.45)}
 /* Holding office makes a party look real: a little national support for each seat. */
 function officeBonus(w){let b=0;for(const x of Object.values(w.offices)){if(x.kind==='house'){b+=((x.split&&x.split.P)||0)*.0007;continue}
- if((x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P')b+=.003}return Math.min(.025,b)}
+ if((x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P')b+=.003}
+ const pr=w.offices.pres&&w.offices.pres.holder;return Math.min(.025,b)+(pr&&pr.party==='P'?.008+(apOf(pr)-50)*.0004:0)}
 /* 0–100 summary of how strong the party is. */
 function partyStrength(w=W){const o=orgOf(w);return Math.round(clamp(hqStanding(w)/.45*40+chapterAvg(o)*.3+o.reputation*.15+o.unity*.15,0,100))}
 const hqSnap=w=>{const o=orgOf(w);return{i:hqIndex(w.hq),s:+hqStanding(w).toFixed(4),t:+o.treasury.toFixed(2),m:o.members}};
@@ -128,6 +129,7 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
  Hooks.emit('hq:month:start',w,rep);
  for(const ph of ORG_PHASES)ph.run(w,rep);
  const seq=[];if(h.nightPending){const y=h.nightPending;h.nightPending=0;const rec=w.history.find(x=>x.down&&x.hq&&x.year===y);if(rec)seq.push(n=>openNight(rec,n))}
+ if(hasOffice(w)&&(officePri(w)||Math.random()<OFFICE_P))seq.push(n=>officeEvent(n));
  if(Math.random()<.45)seq.push(n=>hqEvent(n));
  seq.push(n=>hqFinish(rep,before,label,n));hqRun(seq)}
 function hqRun(list){const f=list.shift();if(!f){hqBusy=false;return}f(()=>hqRun(list))}

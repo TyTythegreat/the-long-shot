@@ -23,7 +23,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | R2 Elections from strategy ✅ | 2029, 2030 midterm and 2031 races decided from your party's plan, with an election-night summary |
 | R3 Presidential years from the world ✅ | 2032 and later: pick a nominee, then let the party run it or play the full campaign |
 | R4 Start options ✅ | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
-| R5 Officeholders | Your elected officials face votes, budgets and scandals that move your reputation |
+| R5 Officeholders ✅ | Your elected officials face votes, budgets and scandals that move your reputation |
 | R6 Party politics | Factions, internal primaries, defections, alliances and fusion voting |
 | R7 Living rivals | The two major parties respond to you every month; optional other third parties |
 | R8 The long game | Census changes, shifting voter groups, endless mode, legacy score and achievements |
@@ -195,8 +195,26 @@ After R3 the full loop works: one cycle after another, indefinitely.
 
 **Build:** reuse the setup screens (`src/js/ui/setup.js`), with `W` created directly from the draft.
 
-### R5 — Officeholders and reputation
-**Player gets:** once your party holds offices, its officeholders face monthly choices: key votes,
+### R5 — Officeholders and reputation — **done**
+> Shipped: once the party holds office, about two months in five bring an officeholder decision:
+> - **Key votes** in the Senate and House on bills the majority party writes, judged against your platform
+>   (toward it, against it, or neither). Vote yes, vote no or let members decide; when your seats decide the
+>   majority, trade your votes for changes (a policy win, if the deal lands).
+> - **A Speaker election** each January after an election that leaves no House majority without you: back
+>   a Democrat or a Republican (a working partner for two years), demand rules changes, or run your own.
+> - **Governors:** a yearly budget gap, executive orders on the platform, and disasters.
+> - **A president of yours:** bills from Congress (sign, veto or demand changes) and crises abroad.
+> - **Scandals** for anyone in office: demand a resignation (the seat may be lost), stand by them, or
+>   investigate.
+> Every officeholder has an approval rating that drifts with the party's reputation, moves with these choices,
+> feeds the reputation each month and helps or hurts them when they run again. The Candidates tab is now
+> "People": officeholders with approval, who controls each chamber, the party's record and policy wins.
+> Policy wins add a little credibility to the next presidential campaign. Save schema 8; `tests/office.test.js`.
+> Balance: the same simulated parties won about as many seats in 2034 with or without R5. The large gains
+> some strong parties make in the 2034 midterm (from about 50 to 120–170 House seats) come from the R2/R3
+> election model, not from officeholders.
+
+**Planned:** once your party holds offices, its officeholders face monthly choices: key votes,
 budgets and scandals. These move reputation, unity and donors.
 
 **Build:** events with `scope:['between']` that trigger on your seats in `W.offices`.
