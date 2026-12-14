@@ -120,13 +120,14 @@ function renderSide(){
  const best=[...cs].sort((a,b)=>b.c-a.c).slice(0,5),worst=[...cs].sort((a,b)=>a.c-b.c).slice(0,3);
  let fw=0,fs=0;for(const o of cs){const pl=poolOf(o.e,g);fw+=pl.p*o.e.votes;fs+=pl.fr*pl.p*o.e.votes}const fR=fw?fs/fw:.5,base=coalBase(g);
  $('#sside').innerHTML=`<div class="poster">${icon(D.party.icon)}<div class="pn">${esc(D.party.name||'Your party')}</div><div class="tk">${D.start==='found'?`Founded by ${esc(D.cand.name)} · ${esc(SM[D.cand.home].name)}, 2027`:`${esc(D.cand.name)} for President · ${esc(D.vpName.trim()||vp.name)} for Vice President`}</div><div class="sl">${esc(D.party.slogan)}</div><div class="pdna">${archOf(D).n}${D.dna.arch==='cause'?`: ${IM[dnaCause(D)].n}`:D.dna.arch==='region'?`: ${REG[dnaRegion(D)]}`:''} · ${styleOf(D).n} · Goal: ${goalOf(D).n}${D.dna.comm.length?`<br>For ${D.dna.comm.map(c=>CM[c].n.toLowerCase()).join(', ')}`:''}</div>${planksOf(D).length?`<ul class="psigs">${planksOf(D).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}${D.sigs.filter(x=>x.t.trim()).length?`<ul class="psigs">${D.sigs.filter(x=>x.t.trim()).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}</div>
+${D.step<3?`<p class="mute" style="font-size:13px;margin:10px 2px">You'll build your ideology and platform in step 4. Your coalition and the map of where it plays show up here then.</p>`:`
   <div class="panel">${sideIdeo()}</div>
   <div class="panel"><b>Your coalition</b><small style="display:block;margin-bottom:4px">Share of each voter group you could win once they know you. Hover a group for details.</small>${coalHTML(g,6)}<p style="margin:8px 0 0;font-size:14px">${base.length?`Your natural base: <b>${base.join('</b> and <b>')}</b>.`:'No voter group is close to you yet.'} You don't need every issue to poll well. You need enough voters who share your views, and you can win more over during the campaign.</p><p style="margin:8px 0 0;font-size:14px">${pathText(g)}</p></div>
   <div class="panel"><b>Where your platform plays</b><small style="display:block">Share of voters who could back you once they know you, before any campaigning.</small><div id="pmap"></div>
    <div class="kpis" style="margin-top:8px"><div><b>${pct(ceil,0)}</b><span>National ceiling</span></div><div><b>${pct(ps.E,0)}</b><span>Base enthusiasm</span></div><div><b>${ps.Dn>0?'+':''}${ps.Dn.toFixed(1)}</b><span>Big-donor appeal</span></div><div><b>${ps.S.toFixed(0)}%</b><span>Avg. stance support</span></div></div>
    <p style="margin:10px 0 0;font-size:14px">You'd pull about <b>${pct(fR,0)}</b> of your voters from Republicans and <b>${pct(1-fR,0)}</b> from Democrats.</p>
-   <p style="margin:6px 0 0;font-size:14px">Strongest: ${best.map(o=>`${o.e.st.ab} ${pct(o.c,0)}`).join(', ')}. Weakest: ${worst.map(o=>`${o.e.st.ab} ${pct(o.c,0)}`).join(', ')}.</p></div>`;
- $('#pmap').innerHTML=mapSVG('pm');const svg=$('#pm');
+   <p style="margin:6px 0 0;font-size:14px">Strongest: ${best.map(o=>`${o.e.st.ab} ${pct(o.c,0)}`).join(', ')}. Weakest: ${worst.map(o=>`${o.e.st.ab} ${pct(o.c,0)}`).join(', ')}.</p></div>`}`;
+ if(!$('#pmap'))return;$('#pmap').innerHTML=mapSVG('pm');const svg=$('#pm');
  paint(svg,ab=>{const c=consid(EM[ab],g,true),k=clamp((c-.08)/.32,.06,1)*100;return[mixc('var(--me)',k),k>60&&darkMe()]});
  bindMap(svg,()=>{})}
 function setupClick(e){

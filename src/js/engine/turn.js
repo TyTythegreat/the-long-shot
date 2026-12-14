@@ -1,6 +1,6 @@
 /* ===== Turn engine ===== */
 function enqueue(q){
- if((q.cost||0)>G.money+1e-9){toast('Not enough money for that');return false}
+ if((q.cost||0)>0&&q.cost>G.money+1e-9){toast('Not enough money for that');return false}
  if(q.slot&&slotUsed(q.slot)>=slotMax(q.slot)){toast(q.slot==='c'?'Your candidate\'s schedule is full this turn':'Your running mate\'s schedule is full');return false}
  G.money-=q.cost||0;G.queue.push(q);renderGame();toast('Scheduled: '+qLabel(q));return true}
 function dequeue(i){const q=G.queue.splice(i,1)[0];if(q)G.money+=q.cost||0;renderGame()}

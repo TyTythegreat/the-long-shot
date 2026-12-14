@@ -252,6 +252,25 @@ budgets and scandals. These move reputation, unity and donors.
   - fusion voting in New York and Connecticut
   - deals with a major party not to run against each other
 
+### Cleanup pass before R7 — **done**
+> A long-run audit (five simulated parties played to 2041) and a walk through every screen. Fixes:
+> - **Less to click through:** at most one surprise event a month (priority events such as a walkout or the
+>   Speaker vote still run), HQ events don't repeat within two years, and the overlapping HQ "faction wants its
+>   own slate" event is gone (factions cover it). The month review is a one-line summary card at the top of the
+>   desk instead of a pop-up, and the "Party strength" score is gone.
+> - **Guidance:** a next-step hint on the "This month" tab (money, nominee, races, unhappy wing, chapters).
+>   The setup side panel shows only the poster until step 4. Shorter race list in the header.
+> - **Bugs:** a party in debt couldn't schedule the free fundraiser (in headquarters and in the 2028 campaign);
+>   incumbents now file for re-election automatically, so seats aren't lost by forgetting them; a pact no
+>   longer switches off the automatic plan; the results screen no longer calls a 0.3% finish "respectable";
+>   faction demands name their issue; "Suggest a plan" says when nothing is within reach.
+> - **Late-game snowball:** reputation gains shrink near 100, membership drives and election wins add members
+>   more slowly, bigger parties cost more to run, support above 33% is harder to win, and the bench holds 30.
+>   By 2040 the simulated parties sit at about 36% support, 2M members and $20–30M (before: up to 44%,
+>   10M members and $200M), with no reputation pinned at 100.
+> - Still true: a strong, active party usually wins the presidency by 2040 (five of five simulated runs,
+>   at 36–38% of the vote). R8's tuning is the place to make that harder if it feels too easy.
+
 ### R7 — Living rivals
 - The Democrats and Republicans act every month: they adopt your popular issues, move their platforms, and target your strongholds.
 - Optionally, other third parties compete for the same voters.

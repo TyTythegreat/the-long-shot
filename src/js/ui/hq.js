@@ -16,7 +16,7 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
   <div class="date"><b>${hqMonthName(h)}</b><small>Month ${h.hist.length} at headquarters</small></div>
   <div class="count"><b data-cu="hqs" data-v="${s}" data-f="p0">${pct(s,0)}</b><small>national support</small></div>
   <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div></div>
-  <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTally(ne.rs))}</small>`:''}</div>
+  <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTallyShort(ne.rs))}</small>`:''}</div>
   <button class="btn me big" id="hqEnd">End month</button></div>`;
  $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me" id="hqEnd2">End month</button>`;
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
@@ -47,10 +47,25 @@ function hqTile(a,extra={},sub){const A=ORG_ACTIONS.get(a),w=W,full=apUsed()+(A.
  return`<button class="tile" data-hqa="${a}" ${extra.s?`data-s2="${extra.s}"`:''} ${dis?'disabled':''}>${ico(A.ico)}<b>${A.label}</b><small>${sub||A.sub(w,extra.s)}</small>${n?`<i class="cnt">${n}</i>`:''}</button>`}
 function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month (${h.queue.length})`],['state','State'],['bench','People'],['cal','Elections'],['plat','Platform']];
  $('#hqtabs').innerHTML=tabs.map(([k,n])=>`<button data-hqtab="${k}" class="${h.tab===k?'on':''}">${n}</button>`).join('');
- const slots=`<div class="slots"><span>HQ actions ${hqPips()}</span><span>Treasury <b>${money(orgOf(w).treasury)}</b></span><span>Party strength <b>${partyStrength(w)}/100</b></span></div>`;
- $('#hqbody').innerHTML=slots+({act:hqDeskAct,state:hqDeskState,bench:hqDeskBench,cal:hqDeskElections,plat:hqDeskPlat}[h.tab])()}
-function hqDeskAct(){const h=W.hq;
- return`<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
+ const slots=`<div class="slots"><span>HQ actions ${hqPips()}</span><span>Treasury <b>${money(orgOf(w).treasury)}</b></span></div>`;
+ $('#hqbody').innerHTML=reviewHTML(h)+slots+({act:hqDeskAct,state:hqDeskState,bench:hqDeskBench,cal:hqDeskElections,plat:hqDeskPlat}[h.tab])()}
+const signed=(v,f)=>`${v>0?'+':v<0?'−':'±'}${f(Math.abs(v))}`;
+function reviewHTML(h){const r=h.review;if(!r)return'';const pts=Math.abs(r.ds)<.0005?0:r.ds;
+ return`<details class="review"><summary><b>${esc(r.label)}</b><span class="${pts>0?'good':pts<0?'bad':''}">Support ${signed(pts,x=>(x*100).toFixed(1)+' pts')}</span><span>Members ${signed(r.dm,comma)}</span><span>Treasury ${signed(r.dt,money)}</span></summary>
+  <ul class="rep">${r.rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}
+/* One suggestion for what to do next, in the order a new player needs them. */
+function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan.done?h.plan:null,pp=presPlanFor(w);
+ if(o.treasury<.5)return['Money is short. A party fundraiser costs nothing and refills the treasury.','act'];
+ if(pp&&!pp.launched&&!pp.sit&&h.m<=PRES_DEADLINE)return[`Choose your ${h.y} presidential nominee in the Elections tab before the end of ${MONTHS[PRES_DEADLINE]}.`,'cal'];
+ const fs=(o.factions||[]).filter(f=>f.mood<35);if(fs.length)return[`The ${FTYPES[fs[0].type].s} are unhappy with the party. See the Platform tab before they walk out.`,'plat'];
+ const small=hqStanding(w)<.12&&Math.max(...Object.values(o.chapters))<40;   // too small to win anything yet
+ if(small)return['Your party is still small. Build chapters (click a state on the map) and run media pushes before contesting races.','state'];
+ if(p&&!p.locked&&!Object.keys(p.races).length&&h.m<FILING_MONTH)return[`Filing closes at the end of ${MONTHS[FILING_MONTH]}. Pick your races in the Elections tab, or press "Suggest a plan".`,'cal'];
+ if(chapterAvg(o)<15)return['Chapters are what win local races. Click a state on the map and build one there.','state'];
+ if(!w.parties.P.bench.length)return['You have no candidates yet. Click a state and recruit one.','state'];
+ return null}
+function hqDeskAct(){const h=W.hq,adv=hqAdvice();
+ return`${adv?`<div class="hqadv"><span>${esc(adv[0])}</span>${adv[1]!=='act'?`<button class="btn sm" data-hqtab="${adv[1]}">Go</button>`:''}</div>`:''}<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
   <p class="mute" style="font-size:13px">Build chapters and recruit candidates from the State tab: click a state on the map.</p>
   <h3 style="margin-top:14px">Scheduled this month</h3>${h.queue.length?`<ul class="qlist">${h.queue.map((q,i)=>`<li><span>${esc(ORG_ACTIONS.get(q.a).qlabel(q))}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><b class="nw">${q.cost?money(q.cost):''}</b><button class="btn sm" data-hqdeq="${i}">Remove</button></span></li>`).join('')}</ul>`:'<p>Nothing scheduled yet.</p>'}
   <button class="btn me big" id="hqEnd3" style="width:100%;margin-top:10px">End month</button>`}
@@ -91,7 +106,7 @@ function hqDeskFactions(w){const o=orgOf(w),fs=ensureFactions(w),sp=w.parties.P.
  const card=f=>{const T=FTYPES[f.type],d=f.dem||facDemand(f,w),lab=d?demLabel(d,w):null;
   return`<div class="fac"><div class="fh"><div><b>${T.n}</b><small>${f.size}% of members · led by ${esc(f.leader)}</small></div>${moodBar(f.mood)}</div>
    <small class="mute">${T.d}</small>
-   ${d?`<div class="fd"><span>${f.dem&&f.dem.due?`Promised by ${MON[f.dem.due%12]} ${Math.floor(f.dem.due/12)}`:'Wants next'}: <b>${esc(lab)}</b> <small class="mute nw">${Math.round(natSup(demOpt(d,w)))}% support</small></span><button class="btn sm" data-fgrant="${f.id}" ${full?'disabled':''}>Adopt · 1 action</button></div>`:'<small class="good">Happy with the platform</small>'}</div>`};
+   ${d?`<div class="fd"><span>${f.dem&&f.dem.due?`Promised by ${MON[f.dem.due%12]} ${Math.floor(f.dem.due/12)}`:'Wants next'}: <b>${esc((ISSUES.find(i=>i.id===d.is)||{n:''}).n)}: ${esc(lab)}</b> <small class="mute nw">${Math.round(natSup(demOpt(d,w)))}% support</small></span><button class="btn sm" data-fgrant="${f.id}" ${full?'disabled':''}>Adopt · 1 action</button></div>`:'<small class="good">Happy with the platform</small>'}</div>`};
  return`<h3 style="margin-top:16px">Factions <small class="mute">· unity ${Math.round(o.unity)}/100</small></h3>
   <p class="mute" style="font-size:13px;margin:2px 0 8px">Each wing's mood pulls party unity up or down. Moving the platform toward one wing moves it away from the others. A wing that sours for long enough walks out and splits your vote.</p>
   ${sp&&i<sp.until?`<p class="splinter">The <b>${esc(sp.n)}</b>, led by ${esc(sp.leader)}, is splitting your vote: about ${pct(splinterHit(w),0)} of your support for now, fading by ${MON[sp.until%12]} ${Math.floor(sp.until/12)}.</p>`:''}

@@ -21,11 +21,6 @@ const HQ_EVENTS=[
   body:`${p} in Congress introduce a bill that looks a lot like one of your party's signature proposals.`,choices:[
   {t:'Welcome it: "Good ideas win"',h:'Reputation',fx:o=>{o.reputation+=3;o.N=clamp(o.N+.01,0,.97);return'Commentators credit your party with setting the agenda.'}},
   {t:'Call it a cynical copy',h:'Rallies your members',fx:o=>{o.unity+=3;o.reputation-=1;return'Your members love it. Some voters find it petty.'}}]}}},
- {id:'split',when:w=>orgOf(w).unity<85,make:w=>{const s=strongCh(w,15);return{k:'Party unity',ic:'news',title:`A faction in ${s.name} wants its own slate`,
-  body:`Activists in the ${s.name} chapter want to pick their own candidates and ignore national headquarters.`,choices:[
-  {t:'Compromise: a joint selection committee',h:'Costs $300K',fx:o=>{o.treasury-=.3;o.unity+=4;return'Both sides claim victory.'}},
-  {t:'Expel the ringleaders',h:'Order, at a price',fx:o=>{o.unity-=6;o.chapters[s.ab]=clamp(o.chapters[s.ab]-8,0,100);o.reputation+=2;return'Headquarters is firmly in charge, and the chapter is smaller.'}},
-  {t:'Let them',fx:o=>{o.unity-=4;o.chapters[s.ab]=clamp(o.chapters[s.ab]+3,0,100);return'The chapter is energized, and less loyal.'}}]}}},
  {id:'lawsuit',make:w=>{const s=strongCh(w,10);return{k:'Ballot access',ic:'pet',title:`${s.name} tightens ballot rules`,
   body:`The ${s.name} legislature passes a law that raises the signature requirement for new parties.`,choices:[
   {t:'Sue ($1M)',h:'About even odds',fx:(o,w)=>{o.treasury-=1;if(Math.random()<.5){o.reputation+=3;return'A judge blocks the law. Your lawyers are heroes to the base.'}return'The law stands. Petitioning there will be harder.'}},

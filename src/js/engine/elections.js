@@ -41,10 +41,18 @@ function planFor(w=W){const h=w.hq;if(!h)return null;
  const open={};
  for(const r of rs){if(r.kind==='house')continue;const o=w.offices[r.office],hd=o&&o.holder;
   if(!hd||hd.termLimited||hd.status==='pending appointment'||Math.random()<RETIRE_P)open[r.office]=1}
- return h.plan={y:h.y,races:{},msg:'reform',budget:0,locked:false,open,touched:false}}
+ const races={};for(const r of rs){const o=w.offices[r.office];   // your incumbents run again unless they retire
+  if(r.kind==='house'?o&&o.split&&o.split.P>0:o&&o.holder&&o.holder.party==='P'&&!open[r.office])races[r.id]={pri:3,cid:null,inc:1}}
+ return h.plan={y:h.y,races,msg:'reform',budget:0,locked:false,open,touched:false}}
+const keepIncumbents=(p,w=W)=>{for(const r of planRaces(p,w)){const o=w.offices[r.office];
+ if(r.kind==='house'?o&&o.split&&o.split.P>0:o&&o.holder&&o.holder.party==='P'&&!(p.open&&p.open[r.office]))p.races[r.id]=p.races[r.id]||{pri:3,cid:null,inc:1}}};
 const planRaces=(p,w=W)=>racesFor(p.y).filter(contestable);
 const benchById=(id,w=W)=>w.parties.P.bench.find(c=>c.id===id);
-function candOf(r,e,w=W){if(e&&e.fuse)return{q:5,name:null};const c=e&&e.cid&&benchById(e.cid,w);
+/* Your own officeholder running again for the seat (not House delegations, which count seats). */
+function incP(r,w=W){const o=w.offices[r.office],h=o&&o.holder,p=w.hq&&w.hq.plan;
+ return r.kind!=='house'&&h&&h.party==='P'&&!(p&&p.y===r.year&&p.open&&p.open[r.office])?h:null}
+function candOf(r,e,w=W){if(e&&e.fuse)return{q:5,name:null};const hd=incP(r,w);if(hd)return{q:hd.q||5,name:hd.name,inc:true};
+ const c=e&&e.cid&&benchById(e.cid,w);
  if(!c)return{q:r.kind==='house'?3:2,name:null};return{q:clamp(c.q-(c.aim===r.kind?0:1),1,10),name:c.name,id:c.id}}
 const raceNeed=r=>.3+SM[r.st].votes*.35;
 function raceSpend(p,w=W){const on=planRaces(p,w).filter(r=>p.races[r.id]);const wt=r=>PRI[p.races[r.id].pri||2].w*Math.sqrt(SM[r.st].votes+.2);
@@ -113,6 +121,7 @@ function autoPlan(w=W,{share=.6,minT=.17,max=30}={}){const p=planFor(w);if(!p||p
  for(const x of scored){const need=!hasLine(x.r.st,p.y,w)&&!lines.has(x.r.st)?petitionCost(x.r.st):0;
   if(pet+need>o.treasury*.5)continue;pet+=need;if(need)lines.add(x.r.st);p.races[x.r.id]={pri:2,cid:null}}
  if(p.pact)for(const id of p.pact.mine)p.races[id]={pri:3,cid:null};
+ keepIncumbents(p,w);
  const on=scored.filter(x=>p.races[x.r.id]);on.slice(0,5).forEach(x=>p.races[x.r.id].pri=3);
  /* Candidates: the best person on the bench in each state, preferring the office they were recruited for. */
  const used=new Set();
@@ -195,7 +204,7 @@ function applyResults(rec,w){const P=w.parties.P,o=orgOf(w),y=rec.year;
  o.N=clamp(o.N+Math.min(.05,big*.012+hs*.002)+(ran?.015:0),0,.97);
  o.unity+=big||hs?4:ran?-5:0;
  const votes=sum(rec.ours.map(x=>x.t*SM[x.st].votes*(x.k==='house'?.9:1)));
- o.members+=Math.round(votes*1e6*.004);o.donors+=Math.round(votes*1e6*.0008)}
+ o.members+=Math.round(votes*1e6*.0015);o.donors+=Math.round(votes*1e6*.0003)}
 
 /* Presidential years in the world, until running a nominee arrives (R3): Democrats and Republicans only. */
 function autoPresident(y,w,fc){const h=w.offices.pres.holder,nat=gauss()*2,ev={D:0,R:0,P:0},dr={};

@@ -118,7 +118,7 @@ function pactSides(w,pt,p=planFor(w)){if(!p)return{mine:[],theirs:[]};const k=pt
  return{mine:mine.map(x=>x.r.id),theirs:theirs.map(x=>x.r.id)}}
 const pactOdds=(w,pt)=>clamp(.15+hqStanding(w)*1.6+(orgOf(w).reputation-50)/250+(w.parties.P.partner===pt?.15:0)+favorOf(w,pt)*.04,.05,.85);
 const raceName=id=>{const r=racesFor(+id.split('@')[1]).find(x=>x.id===id);return r?`${SM[r.st].name} ${raceLabel(r)}`:id};
-function applyPact(w,pt,sides){const p=planFor(w),o=orgOf(w);p.pact={with:pt,...sides};p.touched=true;
+function applyPact(w,pt,sides){const p=planFor(w),o=orgOf(w);p.pact={with:pt,...sides};
  for(const id of sides.mine){p.races[id]=p.races[id]||{pri:3,cid:null};p.races[id].pri=3;delete p.races[id].fuse}
  for(const id of sides.theirs)delete p.races[id];
  for(const f of o.factions)f.mood=clamp(f.mood+(FTYPES[f.type].center?6:FTYPES[f.type].reform?-2:4-12*dist(f.t,PARTY[pt])),0,100);

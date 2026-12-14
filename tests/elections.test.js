@@ -52,5 +52,16 @@ async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(120);i
   ok(bulk.recs.map(r=>r.y).join().startsWith('2029,2030,2031,2032'),'an election every November 2029–2032');
   ok(bulk.pres.join().startsWith('2032:'),'2032 presidential race decided');
   ok(bulk.s>.01&&bulk.s<=.45,'support in range');
+  // A party in debt can still hold a (free) fundraiser; its incumbents file for re-election on their own.
+  const extra=await p.evaluate(()=>{const L=__LS,W=L.W,o=W.parties.P.org,h=W.hq;L.AUTO=true;
+    const t0=o.treasury;o.treasury=-1;h.queue=[];const debt=L.hqEnqueue({a:'fund'});h.queue=[];o.treasury=t0;
+    let y=h.y+1,rs=[];for(;y<h.y+5;y++){rs=L.racesFor(y).filter(r=>r.kind==='senate'||r.kind==='governor');if(rs.length)break}
+    const r=rs.find(r=>W.offices[r.office]&&W.offices[r.office].holder&&!W.offices[r.office].holder.termLimited);if(!r)return{debt};
+    W.offices[r.office].holder.party='P';const sy=h.y,sm=h.m,sp=h.plan;h.y=y;h.m=0;let inc=null;
+    for(let k=0;k<30&&inc===null;k++){h.plan=null;const pl=L.planFor(W);if(pl&&!pl.open[r.office])inc=!!pl.races[r.id]}   // retirements open the seat
+    h.y=sy;h.m=sm;h.plan=sp;return{debt,inc,id:r.id}});
+  console.log(JSON.stringify(extra));
+  ok(extra.debt===true,'fundraiser allowed while in debt');
+  ok(extra.inc!==false,'incumbent files for re-election');
   console.log(fails.length?'FAIL: '+fails.join('; '):'PASS: elections from strategy');console.log(errs.length?errs:'no page errors');
   await b.close();process.exit(fails.length||errs.length?1:0)})();

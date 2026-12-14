@@ -44,7 +44,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | setup.js | `newDraft()` (setup screen state) and `newGame()` (creates campaign `G`) |
 | engine | actions.js | `ACTIONS` registry: every schedulable campaign action and its effect |
 | engine | turn.js | Queue, end-of-turn pipeline (`TURN_PHASES`, `BEAT_TYPES`), passive effects, opponents, money, decay |
-| engine | org.js | Party headquarters, the monthly loop between elections: `hqStart`, `ORG_ACTIONS` entries, `ORG_PHASES`, `hqEndMonth`, national support (`hqStanding`), party strength, the bench |
+| engine | org.js | Party headquarters, the monthly loop between elections: `hqStart`, `ORG_ACTIONS` entries, `ORG_PHASES`, `hqEndMonth`, national support (`hqStanding`), the month's events (`monthEvents`: at most one), the month summary (`h.review`), the bench (`trimBench`) |
 | content | hq-events.js | `HQ_EVENTS`: events drawn between elections |
 | engine | elections.js | Elections from strategy: the plan (`planFor`, `autoPlan`, `lockPlan`), the party's share in a race (`partyT`, `worldRaceShares`, `houseRace`, `estRace`), election night (`resolveElections`, `applyResults`, `powerCount`), presidential years without a nominee (`autoPresident`), catching up 2027–28 (`catchUp`), Senate vacancies (an `ORG_PHASES` step), coattails from your presidential ticket (`presRecord`, `coatOf`) |
 | engine | founding.js | Start options: founding a party in 2027 (`foundParty`, `foundOpening`; the 2028 campaign is kept as a template with `G.phase` `'founding'`), and ballot petitions banked before a presidential year (`petYear`, `petN`, `petCost`, the `petition` entry in `ORG_ACTIONS`, `P.pet`) |

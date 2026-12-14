@@ -36,13 +36,13 @@ function hqStart(g=G){const w=ensureWorld(g);if(w.hq){w.stage='hq';return w}
 /* National support the party would get in a poll today: name recognition, reputation, platform appeal, organisation. */
 function hqStanding(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
  const app=iss.length?sum(iss.map(is=>natSup(optOf(pf,is.id))))/iss.length/50:1;
- return clamp((.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w))*(1-splinterHit(w)),.01,.45)}
+ const raw=(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w))*(1-splinterHit(w));
+ return clamp(raw>.33?.33+(raw-.33)*.5:raw,.01,.45)}   // above a third of the country, each point is harder to win
 /* Holding office makes a party look real: a little national support for each seat. */
 function officeBonus(w){let b=0;for(const x of Object.values(w.offices)){if(x.kind==='house'){b+=((x.split&&x.split.P)||0)*.0007;continue}
  if((x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P')b+=.003}
  const pr=w.offices.pres&&w.offices.pres.holder;return Math.min(.025,b)+(pr&&pr.party==='P'?.008+(apOf(pr)-50)*.0004:0)}
 /* 0–100 summary of how strong the party is. */
-function partyStrength(w=W){const o=orgOf(w);return Math.round(clamp(hqStanding(w)/.45*40+chapterAvg(o)*.3+o.reputation*.15+o.unity*.15,0,100))}
 const hqSnap=w=>{const o=orgOf(w);return{i:hqIndex(w.hq),s:+hqStanding(w).toFixed(4),t:+o.treasury.toFixed(2),m:o.members}};
 
 /* ===== Monthly actions ===== */
@@ -58,7 +58,7 @@ ORG_ACTIONS.add({id:'chapter',ico:'fo',label:'Build the chapter',state:true,ap:1
   rep.push(`The ${SM[q.s].name} chapter grew from ${Math.round(s0)} to ${Math.round(o.chapters[q.s])}.`)}});
 ORG_ACTIONS.add({id:'drive',ico:'rally',label:'Membership drive',ap:1,cost:()=>.8,sub:()=>'New members and small donors · $800K',
  qlabel:()=>'National membership drive',
- run(w,q,rep){const o=orgOf(w),k=(.5+o.N)*(o.reputation/60)*rnd(.8,1.2),m=Math.round((o.members*.025+4000)*k),d=Math.round(m*.25);
+ run(w,q,rep){const o=orgOf(w),k=(.5+o.N)*(o.reputation/60)*rnd(.8,1.2),m=Math.round((3000+Math.sqrt(o.members)*15)*k),d=Math.round(m*.25);
   o.members+=m;o.donors+=d;rep.push(`The membership drive signed up ${comma(m)} members and ${comma(d)} donors.`)}});
 ORG_ACTIONS.add({id:'fund',ico:'fund',label:'Party fundraiser',ap:1,cost:()=>0,sub:w=>`About ${money(fundEst(w))}`,
  qlabel:()=>'Party fundraiser',
@@ -71,6 +71,7 @@ ORG_ACTIONS.add({id:'media',ico:'media',label:'Media push',ap:1,cost:()=>1,sub:(
 ORG_ACTIONS.add({id:'recruit',ico:'endorse',label:'Recruit a candidate',state:true,ap:1,cost:()=>.25,
  sub:(w,ab)=>`Quality depends on the ${SM[ab].name} chapter · $250K`,
  qlabel:q=>`Recruit a ${AIMS[q.aim||'house']} candidate in ${SM[q.s].name}`,
+ avail:w=>w.parties.P.bench.length<BENCH_MAX,
  run(w,q,rep){const o=orgOf(w),aim=q.aim||'house',pen={senate:1.5,governor:1.5}[aim]||0;
   const c=newCandidate(q.s,{aim,q:1.5+o.chapters[q.s]/20+o.reputation/40-pen+rnd(-1.5,1.5)});w.parties.P.bench.push(c);
   rep.push(`Recruited ${c.name} of ${SM[q.s].name} to run for ${AIMS[aim]} (quality ${c.q}/10).`)}});
@@ -86,7 +87,8 @@ function hqEnqueue(q){const w=W,h=w.hq,o=orgOf(w),A=ORG_ACTIONS.get(q.a);if(!A)r
  if(A.avail&&!A.avail(w,q.s)){toast('Not available right now');return false}
  q.cost=+A.cost(q).toFixed(3);
  if(apUsed(h)+(A.ap||1)>HQ_AP){toast('No HQ actions left this month');return false}
- if(q.cost>o.treasury+1e-9){toast('The party can\'t afford that');return false}
+ if(q.cost>0&&q.cost>o.treasury+1e-9){   // a free fundraiser is always allowed, even in debt
+ toast('The party can\'t afford that');return false}
  o.treasury-=q.cost;h.queue.push(q);if(!AUTO){renderHQ();toast('Scheduled: '+A.qlabel(q))}return true}
 function hqDequeue(i){const h=W.hq,q=h.queue.splice(i,1)[0];if(q)orgOf().treasury+=q.cost||0;renderHQ()}
 
@@ -99,7 +101,7 @@ const ORG_PHASES=[
   o.members=Math.max(500,Math.round(o.members*(1+.006*(o.N-.3)+.004*(o.reputation-50)/50-.006)+chapterAvg(o)*60));
   o.donors=Math.max(100,Math.round(o.donors*(.995+.004*(o.reputation-50)/50)));
   o.volunteers=Math.round(o.volunteers*.95+o.members*.0015)}},
- {id:'money',run(w,rep){const o=orgOf(w),inc=o.members*.5e-6+o.donors*1.2e-6,cost=.03+.09*Math.min(1,o.members/150000)+sum(Object.values(o.chapters))/100*.005;
+ {id:'money',run(w,rep){const o=orgOf(w),inc=o.members*.5e-6+o.donors*1.2e-6,cost=.03+.09*Math.min(1,o.members/150000)+o.members*.2e-6+sum(Object.values(o.chapters))/100*.005;
   o.treasury+=inc-cost;rep.push(`Dues and small donors brought in ${money(inc)}; staff and chapters cost ${money(cost)}.`);
   if(o.treasury<0)rep.push('The party is in debt. Hold a fundraiser before spending more.')}},
  {id:'drift',run(w){const o=orgOf(w);o.N=clamp(o.N+(.12-o.N)*.015,0,.97);
@@ -108,9 +110,11 @@ const ORG_PHASES=[
 function addOrgPhase(ph,{before,after}={}){const i=ORG_PHASES.findIndex(p=>p.id===(before||after));
  if(i<0)ORG_PHASES.push(ph);else ORG_PHASES.splice(after?i+1:i,0,ph);return ph}
 
-const KLAB={president:['presidential race','presidential race'],senate:['Senate race','Senate races'],governor:['governor\'s race','governor\'s races'],house:['House seat','House seats']};
-const raceTally=rs=>{const c={};for(const r of rs)c[r.kind]=(c[r.kind]||0)+(r.kind==='house'?r.seats:1);
- return Object.entries(c).map(([k,n])=>`${n} ${KLAB[k][n>1?1:0]}`).join(', ')};
+const KLAB={president:['presidential race','presidential race'],senate:['Senate race','Senate races'],governor:['governor race','governor races'],house:['House seat','House seats']};
+const tallyOf=rs=>{const c={};for(const r of rs)c[r.kind]=(c[r.kind]||0)+(r.kind==='house'?r.seats:1);return c};
+const raceTally=rs=>Object.entries(tallyOf(rs)).map(([k,n])=>`${n} ${KLAB[k][n>1?1:0]}`).join(', ');
+/* For the header: "President · 34 Senate · 11 governors · House". */
+const raceTallyShort=rs=>Object.entries(tallyOf(rs)).map(([k,n])=>k==='president'?'President':k==='house'?(n>=400?'House':`${n} House`):k==='senate'?`${n} Senate`:`${n} governor${n>1?'s':''}`).join(' · ');
 /* The election year: planning opens in January, filing closes at the end of June, votes are counted in November
  (engine/elections.js). */
 function hqCalendar(w,rep){const h=w.hq,rs=racesFor(h.y);if(!rs.length)return;
@@ -125,35 +129,42 @@ function hqCalendar(w,rep){const h=w.hq,rs=racesFor(h.y);if(!rs.length)return;
 let hqBusy=false;
 function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
  const w=W,h=w.hq,o=orgOf(w),rep=[],label=hqMonthName(h);
- const before={t:o.treasury+sum(h.queue.map(q=>q.cost||0)),m:o.members,s:hqStanding(w)};
+ const before={t:o.treasury+sum(h.queue.map(q=>q.cost||0)),m:o.members,s:hqStanding(w),r:o.reputation};
  Hooks.emit('hq:month:start',w,rep);
  for(const ph of ORG_PHASES)ph.run(w,rep);
  const seq=[];if(h.nightPending){const y=h.nightPending;h.nightPending=0;const rec=w.history.find(x=>x.down&&x.hq&&x.year===y);if(rec)seq.push(n=>openNight(rec,n))}
- if(hasOffice(w)&&(officePri(w)||Math.random()<OFFICE_P))seq.push(n=>officeEvent(n));
- if(partyPri(w)||Math.random()<PARTY_P)seq.push(n=>partyEvent(n));
- if(Math.random()<.45)seq.push(n=>hqEvent(n));
+ for(const f of monthEvents(w))seq.push(n=>f(n));
  seq.push(n=>hqFinish(rep,before,label,n));hqRun(seq)}
+/* At most one surprise a month. Priority events (a walkout, a new Congress choosing a Speaker) always run;
+ otherwise there is an EVENT_P chance of one event, drawn by weight from the office, party and HQ pools. */
+const EVENT_P=.55,HQ_P=.4,HQ_EV_COOL=24;
+function monthEvents(w){const pri=[];if(hasOffice(w)&&officePri(w))pri.push(officeEvent);if(partyPri(w))pri.push(partyEvent);
+ if(pri.length||Math.random()>=EVENT_P)return pri;
+ const opts=[[HQ_P,hqEvent],[PARTY_P,partyEvent]];if(hasOffice(w))opts.push([OFFICE_P,officeEvent]);
+ let r=Math.random()*sum(opts.map(o=>o[0]));for(const[p,f]of opts)if((r-=p)<0)return[f];return[opts[0][1]]}
 function hqRun(list){const f=list.shift();if(!f){hqBusy=false;return}f(()=>hqRun(list))}
 function hqEvent(next){const w=W,h=w.hq;
- const pool=HQ_EVENTS.filter(e=>(!e.when||e.when(w))&&!(e.once&&h.evUsed[e.id]!=null)&&!(h.evUsed[e.id]!=null&&hqIndex(h)-h.evUsed[e.id]<8));
+ const pool=HQ_EVENTS.filter(e=>(!e.when||e.when(w))&&!(e.once&&h.evUsed[e.id]!=null)&&!(h.evUsed[e.id]!=null&&hqIndex(h)-h.evUsed[e.id]<HQ_EV_COOL));
  for(let i=0;i<6&&pool.length;i++){const e=pool.splice(Math.floor(Math.random()*pool.length),1)[0],spec=e.make(w);if(!spec)continue;
   h.evUsed[e.id]=hqIndex(h);
   ask({...spec,choices:spec.choices.map(c=>({...c,fx:()=>{const out=c.fx(orgOf(w),w);hqNews(`${spec.title}: ${out}`,c.k||'info',w);return out}}))},next);return}
  next()}
 function hqFinish(rep,before,label,next){const w=W,h=w.hq,o=orgOf(w);
  h.m++;if(h.m>11){h.m=0;h.y++}w.year=h.y;h.apSpent=0;
- o.reputation=clamp(o.reputation,0,100);o.unity=clamp(o.unity,0,100);o.N=clamp(o.N,0,.97);
+ if(o.reputation>before.r)o.reputation=before.r+(o.reputation-before.r)*clamp((100-before.r)/50,.1,1);   // harder to gain near the top
+ o.reputation=clamp(o.reputation,0,100);o.unity=clamp(o.unity,0,100);o.N=clamp(o.N,0,.97);trimBench(w);
  h.hist.push(hqSnap(w));if(h.hist.length>240)h.hist.shift();
  Hooks.emit('hq:month:end',w,rep);save();
  if(AUTO){next();return}
- const s=hqStanding(w),ds=s-before.s,dm=o.members-before.m;
- openModal(`<p class="kick">${label}</p><h2 id="mtitle">Month in review</h2>
-  <div class="big3"><div><span>National support</span><b>${pct(s)}</b><span class="${ds>=0?'good':'bad'}">${ds>=0?'+':'−'}${Math.abs(ds*100).toFixed(1)} pts</span></div>
-  <div><span>Members</span><b>${comma(o.members)}</b><span class="${dm>=0?'good':'bad'}">${dm>=0?'+':'−'}${comma(Math.abs(dm))}</span></div>
-  <div><span>Treasury</span><b>${money(o.treasury)}</b><span>was ${money(before.t)}</span></div></div>
-  <ul class="rep">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
-  <div class="row" style="justify-content:flex-end"><button class="btn me big" id="mNext">On to ${hqMonthName(h)}</button></div>`);
- $('#mNext').onclick=()=>{closeModal();renderHQ();scrollTo({top:0,behavior:'smooth'});next()}}
+ h.review={label,ds:hqStanding(w)-before.s,dm:o.members-before.m,dt:o.treasury-before.t,rep:rep.slice(0,12)};
+ renderHQ();next()}
+/* The bench holds at most BENCH_MAX people: the weakest who aren't running anywhere leave. */
+const BENCH_MAX=30;
+function trimBench(w){const P=w.parties.P;if(P.bench.length<=BENCH_MAX)return;const used=new Set();
+ const pl=w.hq.plan;if(pl)for(const e of Object.values(pl.races||{}))if(e.cid)used.add(e.cid);
+ const pp=w.hq.pres;if(pp&&typeof pp.nom==='string')used.add(pp.nom.replace(/^b:/,''));
+ const drop=P.bench.filter(c=>!used.has(c.id)&&!used.has(String(c.id))).sort((a,b)=>a.q-b.q).slice(0,P.bench.length-BENCH_MAX);
+ P.bench=P.bench.filter(c=>!drop.includes(c))}
 
 /* Policy convention: applied by the convention screen (ui/hq.js). */
 function hqConvention(changes){const w=W,h=w.hq,o=orgOf(w),pf=w.parties.P.platform;

@@ -41,7 +41,7 @@ async function finishCampaign(p){await p.evaluate(()=>{const L=__LS;L.AUTO=true;
       if(o().treasury<2)L.hqEnqueue({a:'fund'});L.hqEnqueue({a:'chapter',s:top[5+i%10].ab});L.hqEnqueue({a:i%3?'drive':'recruit',s:top[i%5].ab,aim:'house'});
       L.hqEndMonth();const x=o(),ch=Object.values(x.chapters);
       if(!(x.members>0&&ch.every(v=>v>=0&&v<=100)&&x.reputation>=0&&x.reputation<=100&&x.unity>=0&&x.unity<=100))bad.push(i)}
-    const x=o();return{y:W.hq.y,m:W.hq.m,members:x.members,t:+x.treasury.toFixed(1),s:+L.hqStanding().toFixed(3),bench:W.parties.P.bench.length,strength:L.partyStrength(),bad,elections:W.hq.news.filter(n=>/Election Day/.test(n.x)).length}});
+    const x=o();return{y:W.hq.y,m:W.hq.m,members:x.members,t:+x.treasury.toFixed(1),s:+L.hqStanding().toFixed(3),bench:W.parties.P.bench.length,bad,elections:W.hq.news.filter(n=>/Election Day/.test(n.x)).length}});
   console.log(JSON.stringify(bulk));
   ok(bulk.bad.length===0,'values in range');ok(bulk.y===2032&&bulk.m===1,'calendar advanced 36 months');ok(bulk.elections===3,'Election Days 2029, 2030, 2031 noted');
   ok(bulk.t>-5&&bulk.s>.01&&bulk.s<.45,'treasury and support plausible');

@@ -42,7 +42,7 @@ function raceRow({r,e,on},p,w,fc){const bench=w.parties.P.bench.filter(c=>c.st==
   :`<b class="${shCls(e.t,e.lead)}">${pct(e.t,0)}</b><small>${e.lead>=0?'Leading':`${Math.round(-e.lead*100)} pts behind`}</small>`;
  const ctl=on&&!p.locked?`<div class="rctl"><select data-pp="${r.id}" aria-label="Priority">${Object.entries(PRI).map(([k,v])=>`<option value="${k}" ${+(en.pri||2)===+k?'selected':''}>${v.n} priority</option>`).join('')}</select>
   ${canFuse(r)&&side!=='mine'?`<select data-pfuse="${r.id}" aria-label="Fusion"><option value="">Run your own candidate</option>${['D','R'].map(k=>`<option value="${k}" ${fz===k?'selected':''}>Cross-endorse the ${PNAME[k]} (fusion)</option>`).join('')}</select>`:''}
-  ${fz?'':`<select data-pcand="${r.id}" aria-label="Candidate"><option value="">${r.kind==='house'?'Local candidates (quality 3)':'A local volunteer (quality 2)'}</option>${bench.map(c=>`<option value="${c.id}" ${en.cid===c.id?'selected':''}>${esc(c.name)} · quality ${c.q}${c.aim!==r.kind?' (−1, recruited for '+AIMS[c.aim]+')':''}</option>`).join('')}</select>`}</div>`
+  ${fz?'':incP(r,w)?`<small>${esc(incP(r,w).name)} runs again · quality ${incP(r,w).q||5}</small>`:`<select data-pcand="${r.id}" aria-label="Candidate"><option value="">${r.kind==='house'?'Local candidates (quality 3)':'A local volunteer (quality 2)'}</option>${bench.map(c=>`<option value="${c.id}" ${en.cid===c.id?'selected':''}>${esc(c.name)} · quality ${c.q}${c.aim!==r.kind?' (−1, recruited for '+AIMS[c.aim]+')':''}</option>`).join('')}</select>`}</div>`
   :fz?`<div class="rctl"><small>Cross-endorsing the ${PNAME[fz]} candidate on your line</small></div>`:on&&en.cid?`<div class="rctl"><small>${esc((benchById(en.cid,w)||{}).name||'')} · ${PRI[en.pri||2].n} priority</small></div>`:'';
  return`<div class="prace ${on?'on':''}">${p.locked?'':`<input type="checkbox" data-pc="${r.id}" ${on?'checked':''} ${side?'disabled':''} aria-label="Contest ${SM[r.st].name} ${raceLabel(r)}">`}
   <div class="rn"><b>${SM[r.st].name} · ${raceLabel(r)}${side==='mine'?` <span class="dtag">${PNAME[p.pact.with]}s stand down</span>`:side==='theirs'?' <span class="dtag">Pact: you stand down</span>':fz?' <span class="dtag">Fusion</span>':''}</b><small>${esc(holderTxt(r,w,p))} · Lean ${leanTxt(fc.lean[r.st]||0)}${line||side==='theirs'?'':` · Petition ${money(petitionCost(r.st))}`}</small></div>
@@ -76,7 +76,7 @@ function planClick(b){if(presClick(b))return true;const p=planFor();const ds=b.d
  if(!p)return false;
  if(ds.pact){openPact(ds.pact);return true}
  if(ds.msg){if(p.locked)return true;p.msg=ds.msg;p.touched=true;renderHQ();return true}
- if(b.id==='plAuto'){autoPlan();renderHQ();toast('Suggested plan ready: adjust it as you like');return true}
+ if(b.id==='plAuto'){autoPlan();renderHQ();toast(Object.keys(p.races).length?'Suggested plan ready: adjust it as you like':'No race is close enough to be worth it yet. Build chapters and name recognition first.');return true}
  if(b.id==='plClear'){p.races={};p.touched=true;renderHQ();return true}
  if(b.id==='plAll'){W.hq.showAll=!W.hq.showAll;renderHQ();return true}
  return false}
