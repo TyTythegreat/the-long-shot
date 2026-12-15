@@ -22,11 +22,12 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
- const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,base=HQ_MODES.filter(m=>m[0]!=='res'||lr).map(m=>m[0]==='res'?['res',lr.year+' result']:m),modes=pg?[...base,['pres','Presidential polls']]:base;
- if(h.mode==='pres'&&!pg||h.mode==='res'&&!lr)h.mode='ch';
+ const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,base=HQ_MODES.filter(m=>m[0]!=='res'||lr).map(m=>m[0]==='res'?['res',lr.year+' result']:m),riv=w.rivals&&h.m<=ELECTION_MONTH&&RIV.some(p=>w.rivals[p].tgY===h.y&&w.rivals[p].targets.length),modes=[...base,...(pg?[['pres','Presidential polls']]:[]),...(riv?[['riv','Rival campaigns']]:[])];
+ if(h.mode==='pres'&&!pg||h.mode==='res'&&!lr||h.mode==='riv'&&!riv)h.mode='ch';
  $('#hqmtabs').innerHTML=modes.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
  paint($('#hqm'),ab=>{if(ab==='DC'&&h.mode!=='res')return['var(--land)',0];
   if(h.mode==='pres')return leadFill(pg.st[ab].poll);
+  if(h.mode==='riv'){const t=targetedBy(w,ab);if(!t.length)return['var(--land)',0];const c=t.length>1?'color-mix(in srgb,var(--dem) 50%,var(--rep))':t[0]==='D'?'var(--dem)':'var(--rep)';return[countered(w,ab)?`color-mix(in srgb,${c} 40%,var(--land))`:c,!countered(w,ab)]}
   if(h.mode==='ch'){const k=o.chapters[ab];return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='res'){const k=lr?clamp(lr.share[ab]/.45,0,1)*100:0;return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='el'){const ld=lastDown(w),xs=ld?ld.ours.filter(x=>x.st===ab):[];if(!xs.length)return['var(--land)',0];
@@ -35,6 +36,7 @@ function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
  const sel=$('#hqm .selo'),cur=$(`#hqm path[data-s="${h.sel}"]`);if(sel&&cur)sel.setAttribute('d',cur.getAttribute('d'));
  $('#hqlegend').innerHTML=h.mode==='ch'?'<span><i style="background:'+mixc('var(--me)',15)+'"></i>Weak chapter</span><span><i style="background:'+mixc('var(--me)',90)+'"></i>Strong chapter</span><span>Click a state to build there or recruit candidates</span>'
   :h.mode==='pres'?`<span>Who leads each state in the ${pg.cycle.year} presidential race</span>`
+  :h.mode==='riv'?'<span><i style="background:var(--dem)"></i>Democratic campaign</span><span><i style="background:var(--rep)"></i>Republican campaign</span><span>Faded: stopped. Click a state to answer.</span>'
   :h.mode==='res'?`<span>Your share of the vote in ${lr?lr.year:'the last election'}</span>`
   :h.mode==='el'?(()=>{const ld=lastDown(w);return ld?`<span>Your best share in November ${ld.year}</span><span><i style="background:${mixc('var(--me)',100)}"></i>Won a seat</span>`:'<span>Your party hasn\'t contested an election yet</span>'})()
   :'<span><i style="background:var(--dem)"></i>Democratic governor</span><span><i style="background:var(--rep)"></i>Republican governor</span>'}
@@ -45,10 +47,10 @@ function hqTip(ab){const s=SM[ab],o=orgOf(),lr=lastResult(),sen=Object.values(W.
 function hqTile(a,extra={},sub){const A=ORG_ACTIONS.get(a),w=W,full=apUsed()+(A.ap||1)>HQ_AP;
  const n=w.hq.queue.filter(q=>q.a===a&&(!extra.s||q.s===extra.s)).length,dis=full||(a==='convention'&&!convReady(w))||(!n&&A.avail&&!A.avail(w,extra.s));
  return`<button class="tile" data-hqa="${a}" ${extra.s?`data-s2="${extra.s}"`:''} ${dis?'disabled':''}>${ico(A.ico)}<b>${A.label}</b><small>${sub||A.sub(w,extra.s)}</small>${n?`<i class="cnt">${n}</i>`:''}</button>`}
-function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month (${h.queue.length})`],['state','State'],['bench','People'],['cal','Elections'],['plat','Platform']];
+function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month${h.queue.length?` (${h.queue.length})`:''}`],['state','State'],['bench','People'],['cal','Elections'],['plat','Platform'],['riv','Rivals']];
  $('#hqtabs').innerHTML=tabs.map(([k,n])=>`<button data-hqtab="${k}" class="${h.tab===k?'on':''}">${n}</button>`).join('');
  const slots=`<div class="slots"><span>HQ actions ${hqPips()}</span><span>Treasury <b>${money(orgOf(w).treasury)}</b></span></div>`;
- $('#hqbody').innerHTML=reviewHTML(h)+slots+({act:hqDeskAct,state:hqDeskState,bench:hqDeskBench,cal:hqDeskElections,plat:hqDeskPlat}[h.tab])()}
+ $('#hqbody').innerHTML=reviewHTML(h)+slots+({act:hqDeskAct,state:hqDeskState,bench:hqDeskBench,cal:hqDeskElections,plat:hqDeskPlat,riv:hqDeskRivals}[h.tab]||hqDeskAct)()}
 const signed=(v,f)=>`${v>0?'+':v<0?'−':'±'}${f(Math.abs(v))}`;
 function reviewHTML(h){const r=h.review;if(!r)return'';const pts=Math.abs(r.ds)<.0005?0:r.ds;
  return`<details class="review"><summary><b>${esc(r.label)}</b><span class="${pts>0?'good':pts<0?'bad':''}">Support ${signed(pts,x=>(x*100).toFixed(1)+' pts')}</span><span>Members ${signed(r.dm,comma)}</span><span>Treasury ${signed(r.dt,money)}</span></summary>
@@ -58,6 +60,8 @@ function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan
  if(o.treasury<.5)return['Money is short. A party fundraiser costs nothing and refills the treasury.','act'];
  if(pp&&!pp.launched&&!pp.sit&&h.m<=PRES_DEADLINE)return[`Choose your ${h.y} presidential nominee in the Elections tab before the end of ${MONTHS[PRES_DEADLINE]}.`,'cal'];
  const fs=(o.factions||[]).filter(f=>f.mood<35);if(fs.length)return[`The ${FTYPES[fs[0].type].s} are unhappy with the party. See the Platform tab before they walk out.`,'plat'];
+ if(h.m<=ELECTION_MONTH){const tg=STATES.filter(s=>targetedBy(w,s.ab).length&&!countered(w,s.ab));if(tg.length){const p=targetedBy(w,tg[0].ab)[0];
+  return[`The ${RNAME[p]} are campaigning against you in ${tg.slice(0,3).map(s=>s.name).join(', ')}${tg.length>3?' and more':''}. A counter-campaign from the State tab stops it.`,'state',tg[0].ab]}}
  const small=hqStanding(w)<.12&&Math.max(...Object.values(o.chapters))<40;   // too small to win anything yet
  if(small)return['Your party is still small. Build chapters (click a state on the map) and run media pushes before contesting races.','state'];
  if(p&&!p.locked&&!Object.keys(p.races).length&&h.m<FILING_MONTH)return[`Filing closes at the end of ${MONTHS[FILING_MONTH]}. Pick your races in the Elections tab, or press "Suggest a plan".`,'cal'];
@@ -65,17 +69,18 @@ function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan
  if(!w.parties.P.bench.length)return['You have no candidates yet. Click a state and recruit one.','state'];
  return null}
 function hqDeskAct(){const h=W.hq,adv=hqAdvice();
- return`${adv?`<div class="hqadv"><span>${esc(adv[0])}</span>${adv[1]!=='act'?`<button class="btn sm" data-hqtab="${adv[1]}">Go</button>`:''}</div>`:''}<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
+ return`${adv?`<div class="hqadv"><span>${esc(adv[0])}</span>${adv[1]!=='act'?`<button class="btn sm" data-hqtab="${adv[1]}" ${adv[2]?`data-hqsel="${adv[2]}"`:''}>Go</button>`:''}</div>`:''}<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
   <p class="mute" style="font-size:13px">Build chapters and recruit candidates from the State tab: click a state on the map.</p>
   <h3 style="margin-top:14px">Scheduled this month</h3>${h.queue.length?`<ul class="qlist">${h.queue.map((q,i)=>`<li><span>${esc(ORG_ACTIONS.get(q.a).qlabel(q))}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><b class="nw">${q.cost?money(q.cost):''}</b><button class="btn sm" data-hqdeq="${i}">Remove</button></span></li>`).join('')}</ul>`:'<p>Nothing scheduled yet.</p>'}
   <button class="btn me big" id="hqEnd3" style="width:100%;margin-top:10px">End month</button>`}
-function hqDeskState(){const w=W,h=w.hq,o=orgOf(w),ab=h.sel,s=SM[ab],lr=lastResult(w),ch=o.chapters[ab];
+function hqDeskState(){const w=W,h=w.hq,o=orgOf(w),ab=h.sel,s=SM[ab],lr=lastResult(w),ch=o.chapters[ab],tgBy=h.m<=ELECTION_MONTH?targetedBy(w,ab):[];
  const offs=Object.values(w.offices).filter(x=>x.st===ab&&(x.kind==='senate'||x.kind==='governor')&&x.holder);
  const up=[];for(let y=h.y;y<h.y+4;y++)for(const r of racesFor(y))if(r.st===ab)up.push(`${y}: ${r.kind==='house'?`${r.seats} House seat${r.seats>1?'s':''}`:AIMS[r.kind]+(r.special?' (special)':'')}`);
  const bench=w.parties.P.bench.filter(c=>c.st===ab);
  return`<h3>${s.name}</h3><div class="chbar"><span>Chapter strength</span><i><s style="width:${ch}%"></s></i><b>${Math.round(ch)}/100</b></div>
   ${lr?`<p class="mute" style="margin:6px 0">You won ${pct(lr.share[ab])} here in ${lr.year}.</p>`:''}
-  <div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${ab==='DC'?'':hqTile('chapter',{s:ab})}${ab==='DC'?'':hqTile('recruit',{s:ab})}${ab==='DC'||nextPresYear(h.y)-h.y>1||(nextPresYear(h.y)===h.y&&!petYear(w))?'':hqTile('petition',{s:ab})}</div>
+  ${tgBy.length?`<div class="hqadv warn"><span>The ${tgBy.map(p=>RNAME[p]).join(' and ')} are campaigning against you here: your chapter erodes each month and your candidates do worse${countered(w,ab)?'. Your counter-campaign has stopped it.':'. A counter-campaign stops it.'}</span></div>`:''}
+  <div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${tgBy.length&&!countered(w,ab)?hqTile('counter',{s:ab}):''}${ab==='DC'?'':hqTile('chapter',{s:ab})}${ab==='DC'?'':hqTile('recruit',{s:ab})}${ab==='DC'||nextPresYear(h.y)-h.y>1||(nextPresYear(h.y)===h.y&&!petYear(w))?'':hqTile('petition',{s:ab})}</div>
   ${ab==='DC'?'':`<label class="f" style="margin-top:8px"><span style="font-weight:500;font-size:14px">Recruit for</span><select id="hqAim">${['house','senate','governor'].map(k=>`<option value="${k}" ${h.aim===k?'selected':''}>${AIMS[k]}</option>`).join('')}</select></label>`}
   <h4 style="margin-top:14px">Officeholders</h4>${offs.length?`<ul class="qlist">${offs.map(x=>`<li><span>${x.kind==='senate'?'Senator':'Governor'} ${esc(x.holder.name)} (${x.holder.party==='P'?'yours':x.holder.party})${x.holder.party==='P'?` · approval ${Math.round(apOf(x.holder))}%`:''}</span><small class="mute">${x.holder.next>=h.y?'up '+x.holder.next:''}${x.holder.status==='confirmed'?'':' · '+x.holder.status}</small></li>`).join('')}</ul>`:'<p class="mute">None on record.</p>'}
   <h4 style="margin-top:14px">Coming elections</h4><p class="mute" style="font-size:13px">${up.length?up.map(esc).join('<br>'):'None in the next four years.'}</p>
@@ -116,7 +121,7 @@ function hqDeskAllies(w){const xs=Object.values(w.offices).filter(x=>(x.kind==='
  return`<h3 style="margin-top:18px">Allies</h3>${xs.length?`<ul class="qlist">${xs.map(x=>`<li><span>${esc(x.holder.name)}<br><small class="mute">${officeTitle(x)}</small></span><b>${x.holder.party==='I'?'Independent, caucuses with you':`${x.holder.party}, elected on your line too`}</b></li>`).join('')}</ul>`:''}
   ${fv.D||fv.R?`<p class="mute" style="font-size:13px">Goodwill from fusion wins: Democrats ${fv.D||0} · Republicans ${fv.R||0}. It makes deals and pacts with that party easier.</p>`:''}`}
 function hqClick(e){const b=e.target.closest('button');if(!b||b.disabled||!W||!W.hq)return;const h=W.hq,ds=b.dataset;
- if(ds.hqtab){h.tab=ds.hqtab;renderHQ();return}
+ if(ds.hqtab){h.tab=ds.hqtab;if(ds.hqsel)h.sel=ds.hqsel;renderHQ();return}
  if(ds.hqmode){h.mode=ds.hqmode;renderHQ();return}
  if(ds.hqdeq!=null){hqDequeue(+ds.hqdeq);return}
  if(ds.train){hqEnqueue({a:'train',cid:ds.train});return}

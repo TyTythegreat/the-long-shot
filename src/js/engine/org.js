@@ -36,7 +36,7 @@ function hqStart(g=G){const w=ensureWorld(g);if(w.hq){w.stage='hq';return w}
 /* National support the party would get in a poll today: name recognition, reputation, platform appeal, organisation. */
 function hqStanding(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
  const app=iss.length?sum(iss.map(is=>natSup(optOf(pf,is.id))))/iss.length/50:1;
- const raw=(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w))*(1-splinterHit(w));
+ const raw=(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w))*(1-splinterHit(w))*(1-rivalSqueeze(w))*(1+rivalBoost(w));
  return clamp(raw>.33?.33+(raw-.33)*.5:raw,.01,.45)}   // above a third of the country, each point is harder to win
 /* Holding office makes a party look real: a little national support for each seat. */
 function officeBonus(w){let b=0;for(const x of Object.values(w.offices)){if(x.kind==='house'){b+=((x.split&&x.split.P)||0)*.0007;continue}
@@ -136,11 +136,11 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
  for(const f of monthEvents(w))seq.push(n=>f(n));
  seq.push(n=>hqFinish(rep,before,label,n));hqRun(seq)}
 /* At most one surprise a month. Priority events (a walkout, a new Congress choosing a Speaker) always run;
- otherwise there is an EVENT_P chance of one event, drawn by weight from the office, party and HQ pools. */
+ otherwise there is an EVENT_P chance of one event, drawn by weight from the office, party, rival and HQ pools. */
 const EVENT_P=.55,HQ_P=.4,HQ_EV_COOL=24;
 function monthEvents(w){const pri=[];if(hasOffice(w)&&officePri(w))pri.push(officeEvent);if(partyPri(w))pri.push(partyEvent);
  if(pri.length||Math.random()>=EVENT_P)return pri;
- const opts=[[HQ_P,hqEvent],[PARTY_P,partyEvent]];if(hasOffice(w))opts.push([OFFICE_P,officeEvent]);
+ const opts=[[HQ_P,hqEvent],[PARTY_P,partyEvent]];if(hasOffice(w))opts.push([OFFICE_P,officeEvent]);const rw=rivalWeight(w);if(rw)opts.push([rw,rivalEvent]);
  let r=Math.random()*sum(opts.map(o=>o[0]));for(const[p,f]of opts)if((r-=p)<0)return[f];return[opts[0][1]]}
 function hqRun(list){const f=list.shift();if(!f){hqBusy=false;return}f(()=>hqRun(list))}
 function hqEvent(next){const w=W,h=w.hq;

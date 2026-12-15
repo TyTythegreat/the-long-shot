@@ -32,9 +32,10 @@ function chamber(w,ch){const c=powerCount(w)[ch],maj=ch==='senate'?51:218,pres=w
  const has=p=>c[p]>=maj||(ch==='senate'&&c[p]===50&&vp===p);
  const ctl=has('P')?'P':has('D')?'D':has('R')?'R':null;
  return{...c,maj,ctl,pivotal:!ctl&&c.P>0&&(c.D+c.P>=maj||c.R+c.P>=maj),lead:c.D>=c.R?'D':'R'}}
-/* The major parties' positions as they govern (PARTY), turned into a platform once. */
+/* The major parties' positions as they govern (PARTY), turned into a platform once (rebuilt when they move). */
 const PPLAT={};
-function partyPlat(p,w){if(p==='P')return w.parties.P.platform;if(!PPLAT[p]){const g={plat:{}};fillFrom(g,PARTY[p]);PPLAT[p]=g}return PPLAT[p]}
+function partyPlat(p,w){if(p==='P')return w.parties.P.platform;if(!PPLAT[p]){const g={plat:{}};fillFrom(g,PARTY[p]);const r=w&&w.rivals&&w.rivals[p];   // plus what they copied from you (engine/rivals.js)
+  if(r)for(const id in r.adopted)Object.assign(g.plat,r.adopted[id].lv);PPLAT[p]=g}return PPLAT[p]}
 function pickIssue(){const t=sum(ISSUES.map(i=>i.w));let r=Math.random()*t;for(const i of ISSUES)if((r-=i.w)<0)return i;return ISSUES[0]}
 /* A bill moves policy from the status quo (0) toward its sponsor's position. It is "for" you if it moves policy
  toward your position, "against" if away from it, "mixed" otherwise (or if you take no position). */

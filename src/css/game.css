@@ -163,6 +163,7 @@ legend{font-weight:600;margin-bottom:8px;padding:0}
 .mtabs button,.dtabs button{border:0;background:transparent;border-radius:999px;min-height:36px;padding:4px 13px;font-weight:600;cursor:pointer;font-size:14px;color:var(--mute)}
 .mtabs button.on,.dtabs button.on{background:var(--ink);color:var(--bg)}
 .dtabs{background:var(--panel);margin-bottom:12px}
+#hqtabs button{padding:4px 9px;font-size:13.5px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
@@ -178,6 +179,25 @@ legend{font-weight:600;margin-bottom:8px;padding:0}
 .review .rep{margin:8px 0 2px;font-size:13px}
 .hqadv{display:flex;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--me) 10%,transparent);border-left:3px solid var(--me);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:14px}
 .hqadv .btn{flex:none}
+.hqadv.warn{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.rtop{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.compass.rcmp{width:160px;height:160px;flex:none}
+.rcmp circle{transition:cx .6s ease,cy .6s ease}
+.rleg{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.rleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.rleg i.was{background:none;border:1.5px dashed var(--mute)}
+.rival{border:1px solid var(--line);border-left:4px solid var(--rep);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.rival.rv-D{border-left-color:var(--dem)}
+.rival .rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rival .rh b{font-family:var(--disp);font-size:20px}
+.mood{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mood.m-hostile{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.mood.m-wary{background:color-mix(in srgb,var(--me) 22%,transparent)}
+.mood.m-court{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.rlog{list-style:none;margin:4px 0 0;padding:0;font-size:13px}
+.rlog li{padding:4px 0;border-top:1px solid var(--line)}
+.rlog small{display:block;color:var(--mute)}
+@media (max-width:520px){.rtop{flex-direction:column;align-items:flex-start}}
 .slots{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:10px;align-items:center}
 .slots b{color:var(--ink)}
 .pips{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}

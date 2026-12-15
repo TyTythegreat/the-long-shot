@@ -205,7 +205,7 @@ const PARTY_EVENTS=[
   return{k:'Defection',ic:'news',title:`${who} want${n>1?'':'s'} to switch parties`,
    body:`Fed up with the ${PNAME[pt]}s, ${c.house?who.charAt(0).toLowerCase()+who.slice(1):who} ${n>1?'are':'is'} ready to join your party. ${c.house?'':`${x.holder.name} is up for election in ${x.holder.next}.`}`,choices:ch}}},
  {id:'pactoffer',cool:6,wt:w=>{const p=planFor(w),h=w.hq;return p&&!p.locked&&!p.pact&&h.m>=1&&h.m<=4&&hqStanding(w)>=.16?1.2:0},make:w=>{
-  const p=planFor(w),best=['D','R'].filter(pt=>!(p.pactTried&&p.pactTried[pt])).map(pt=>({pt,s:pactSides(w,pt,p),o:pactOdds(w,pt)})).filter(x=>x.s.mine.length).sort((a,b)=>b.o-a.o)[0];
+  const p=planFor(w),best=['D','R'].filter(pt=>!(p.pactTried&&p.pactTried[pt])).map(pt=>({pt,s:pactSides(w,pt,p),o:pactOdds(w,pt)})).filter(x=>x.s.mine.length&&rivalMood(w,x.pt)!=='hostile').sort((a,b)=>b.o-a.o)[0];
   if(!best)return null;const{pt,s}=best;p.pactTried={...(p.pactTried||{}),[pt]:1};
   return{k:'Alliances',ic:'speech',title:`The ${PNAME[pt]}s offer a stand-down pact`,
    body:`${PNAME[pt]} leaders will stand down for your candidates in <b>${s.mine.map(raceName).join(', ')}</b>${s.theirs.length?`, if you stand down for theirs in <b>${s.theirs.map(raceName).join(', ')}</b>`:''}. Where they stand down, most of their voters would back you.`,choices:[

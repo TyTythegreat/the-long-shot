@@ -271,9 +271,35 @@ budgets and scandals. These move reputation, unity and donors.
 > - Still true: a strong, active party usually wins the presidency by 2040 (five of five simulated runs,
 >   at 36–38% of the vote). R8's tuning is the place to make that harder if it feels too easy.
 
-### R7 — Living rivals
-- The Democrats and Republicans act every month: they adopt your popular issues, move their platforms, and target your strongholds.
-- Optionally, other third parties compete for the same voters.
+### R7 — Living rivals — **done**
+> Shipped:
+> - **Threat and mood:** each major party measures the threat you pose to it (your national support times the
+>   share of your voters who would otherwise vote for it). It ignores a tiny party, grows wary, then turns
+>   hostile. A party whose candidates you have helped through fusion courts you instead. Hostile parties
+>   don't offer stand-down pacts.
+> - **Co-opting:** a threatened party copies one of your popular positions (at most three at a time). Take
+>   the credit (reputation, name recognition) or call it a pale copy (keeps more of the issue's pull, rallies
+>   members). While they hold it the issue is worth less to you, and in a presidential campaign too. If that
+>   party holds the White House plus a chamber (or both chambers) four years later, it becomes law: a policy
+>   win for your party. Otherwise they quietly drop it.
+> - **Triangulating:** each January a threatened party moves its platform part of the way toward yours, on
+>   whichever axis it is losing voters. The vote model, the major parties' bills and their nominees all use
+>   the moved platform, so the ground they win back comes out of your support.
+> - **Targeting:** in an election year a hostile party campaigns against you in your three strongest states.
+>   Chapters there erode each month and your candidates do worse. A **counter-campaign** (a state action)
+>   stops it in that state for the year and rallies the chapter. The State tab warns you, the advisor points
+>   to it, and the map has a "Rival campaigns" view.
+> - **Turmoil:** a major party's infighting gives you six months to court its voters ($1M), or you can stay
+>   above the fray for reputation.
+> - **Rivals tab** at headquarters: a compass showing where each party started and where it stands now, its
+>   mood and the threat you pose, what it has copied from you, the states it is targeting, and its recent
+>   moves.
+> Save schema 10; `tests/rivals.test.js`.
+> Balance: across five simulated parties played to 2040, support ends about two points lower than before R7
+> (about 34% instead of 36%), the 2038 House haul is smaller, and the presidency was won in three of five
+> games instead of five of five.
+> Left out at Tyler's request: rival third parties competing for the same voters. They could be added later
+> as a third entry in `RIV` with its own position and no fusion or pacts.
 
 ### R8 — The long game
 - **Reapportionment** after the 2030 census, which changes electoral votes and House seats from 2032.

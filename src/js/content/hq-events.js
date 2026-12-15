@@ -17,10 +17,6 @@ const HQ_EVENTS=[
   body:'A clip of the party chair dismantling both parties\' talking points on a cable panel has 15 million views.',choices:[
   {t:'Lean in: a national interview tour',h:'Name recognition; some risk',fx:o=>{o.N=clamp(o.N+.04*(1-o.N),0,.97);if(Math.random()<.3){o.reputation-=3;return'More attention, and one interview that goes off the rails.'}o.reputation+=2;return'The tour keeps the momentum going.'}},
   {t:'Stay on message',fx:o=>{o.N=clamp(o.N+.015*(1-o.N),0,.97);return'The moment fades, but nothing goes wrong.'}}]})},
- {id:'copy',make:w=>{const p=pick(['Democrats','Republicans']);return{k:'Rivals',ic:'news',title:`${p} borrow your idea`,
-  body:`${p} in Congress introduce a bill that looks a lot like one of your party's signature proposals.`,choices:[
-  {t:'Welcome it: "Good ideas win"',h:'Reputation',fx:o=>{o.reputation+=3;o.N=clamp(o.N+.01,0,.97);return'Commentators credit your party with setting the agenda.'}},
-  {t:'Call it a cynical copy',h:'Rallies your members',fx:o=>{o.unity+=3;o.reputation-=1;return'Your members love it. Some voters find it petty.'}}]}}},
  {id:'lawsuit',make:w=>{const s=strongCh(w,10);return{k:'Ballot access',ic:'pet',title:`${s.name} tightens ballot rules`,
   body:`The ${s.name} legislature passes a law that raises the signature requirement for new parties.`,choices:[
   {t:'Sue ($1M)',h:'About even odds',fx:(o,w)=>{o.treasury-=1;if(Math.random()<.5){o.reputation+=3;return'A judge blocks the law. Your lawyers are heroes to the base.'}return'The law stands. Petitioning there will be harder.'}},
