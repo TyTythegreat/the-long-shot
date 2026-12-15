@@ -178,7 +178,7 @@ function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=c
   if(r.kind==='president'){if(doPres)pres=autoPresident(y,w,fc);continue}
   const run=!!on[r.id],c=raceCtx(r,w,p,spend);if(r.kind!=='house')c.open=isOpen(r,w,p);
   if(r.kind==='house'){const o=w.offices[r.office],h=houseRace(r,w,p,{fc,ctx:c,noise:true,contest:run});
-   o.split=h.seats;o.control=controlOf(h.seats);
+   o.split=h.seats;o.seats=houseSeats(o.st);o.control=controlOf(h.seats);
    if(run)ours.push({id:r.id,k:'house',st:r.st,t:+h.avg.toFixed(4),best:+h.best.toFixed(4),seats:h.seats.P,of:r.seats,c:c.cand.name,close:h.close});
    continue}
   let sh=worldRaceShares(r,w,p,{fc,ctx:c,noise:true,contest:run});const fz=run&&on[r.id].fuse,fu=fz?fuseShares(sh,fz):null;if(fu)sh=fu.sh;

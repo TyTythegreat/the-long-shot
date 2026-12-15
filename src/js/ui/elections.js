@@ -16,7 +16,7 @@ function hqDeskElections(){const w=W,h=w.hq,p=planFor(w),ld=lastDown(w),pp=presP
  if(p)out+=planHTML(p,w);
  else{const ne=nextElection(w);out+=`<h3>Next election</h3><p class="mute" style="font-size:14px">${ne?`November ${ne.y}: ${esc(raceTally(ne.rs))}. Planning opens in January ${ne.y}; filing closes at the end of June.`:'Nothing scheduled.'} Build chapters and a bench of candidates so you're ready.</p>`}
  if(ld&&!(p&&p.y===ld.year))out+=`<div class="lastel"><div><small>Last election · November ${ld.year}</small><b>${esc(nightHeadline(ld))}</b></div><button class="btn sm" data-night="${ld.year}">See results</button></div>`;
- return out+hqCalPower()}
+ return out+hqCalPower()+eraCard(w)}
 
 function planHTML(p,w){const h=w.hq,o=orgOf(w),rs=planRaces(p,w),fc=forecastFor(p.y,w),cost=planCost(p,w),left=FILING_MONTH-h.m;
  const est=rs.map(r=>({r,e:estRace(r,w,p),on:!!p.races[r.id]})).sort((a,b)=>(b.on-a.on)||((b.e.house?b.e.t-.1+b.e.seats*.02:b.e.lead)-(a.e.house?a.e.t-.1+a.e.seats*.02:a.e.lead)));
@@ -45,19 +45,19 @@ function raceRow({r,e,on},p,w,fc){const bench=w.parties.P.bench.filter(c=>c.st==
   ${fz?'':incP(r,w)?`<small>${esc(incP(r,w).name)} runs again · quality ${incP(r,w).q||5}</small>`:`<select data-pcand="${r.id}" aria-label="Candidate"><option value="">${r.kind==='house'?'Local candidates (quality 3)':'A local volunteer (quality 2)'}</option>${bench.map(c=>`<option value="${c.id}" ${en.cid===c.id?'selected':''}>${esc(c.name)} · quality ${c.q}${c.aim!==r.kind?' (−1, recruited for '+AIMS[c.aim]+')':''}</option>`).join('')}</select>`}</div>`
   :fz?`<div class="rctl"><small>Cross-endorsing the ${PNAME[fz]} candidate on your line</small></div>`:on&&en.cid?`<div class="rctl"><small>${esc((benchById(en.cid,w)||{}).name||'')} · ${PRI[en.pri||2].n} priority</small></div>`:'';
  return`<div class="prace ${on?'on':''}">${p.locked?'':`<input type="checkbox" data-pc="${r.id}" ${on?'checked':''} ${side?'disabled':''} aria-label="Contest ${SM[r.st].name} ${raceLabel(r)}">`}
-  <div class="rn"><b>${SM[r.st].name} · ${raceLabel(r)}${side==='mine'?` <span class="dtag">${PNAME[p.pact.with]}s stand down</span>`:side==='theirs'?' <span class="dtag">Pact: you stand down</span>':fz?' <span class="dtag">Fusion</span>':''}</b><small>${esc(holderTxt(r,w,p))} · Lean ${leanTxt(fc.lean[r.st]||0)}${line||side==='theirs'?'':` · Petition ${money(petitionCost(r.st))}`}</small></div>
+  <div class="rn"><b>${SM[r.st].name} · ${raceLabel(r)}${side==='mine'?` <span class="dtag">${RNAME[p.pact.with]} stand down</span>`:side==='theirs'?' <span class="dtag">Pact: you stand down</span>':fz?' <span class="dtag">Fusion</span>':''}</b><small>${esc(holderTxt(r,w,p))} · Lean ${leanTxt(fc.lean[r.st]||0)}${line||side==='theirs'?'':` · Petition ${money(petitionCost(r.st))}`}</small></div>
   <div class="rs">${res}</div>${ctl}</div>`}
 
 function allianceHTML(p,w){if(!planRaces(p,w).some(r=>r.kind!=='house'))return'';const pa=p.pact;
- if(pa)return`<h4 style="margin-top:12px">Alliances</h4><div class="ally"><b>Stand-down pact with the ${PNAME[pa.with]}s</b><small>They stand down for you in ${esc(pa.mine.map(raceName).join(', '))}.${pa.theirs.length?` You stand down for them in ${esc(pa.theirs.map(raceName).join(', '))}.`:''} Where they stand down, most of their voters back your candidate.</small></div>`;
+ if(pa)return`<h4 style="margin-top:12px">Alliances</h4><div class="ally"><b>Stand-down pact with the ${RNAME[pa.with]}</b><small>They stand down for you in ${esc(pa.mine.map(raceName).join(', '))}.${pa.theirs.length?` You stand down for them in ${esc(pa.theirs.map(raceName).join(', '))}.`:''} Where they stand down, most of their voters back your candidate.</small></div>`;
  if(p.locked)return'';const fz=planRaces(p,w).some(canFuse);
  return`<h4 style="margin-top:12px">Alliances</h4><p class="mute" style="font-size:13px;margin:2px 0 6px">Ask a major party to stand down where it can't win and you can; in return you stand down where it's in a close race. One try per party each election.${fz?' In New York and Connecticut you can also cross-endorse a major-party candidate on your own line (fusion voting): pick it in the race below. Your line keeps its ballot spot at 2%.':''}</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap">${['D','R'].map(pt=>`<button class="btn sm" data-pact="${pt}" ${p.pactTried&&p.pactTried[pt]?'disabled':''}>Propose a pact with the ${PNAME[pt]}s · ${Math.round(pactOdds(w,pt)*100)}% chance</button>`).join('')}</div>`}
+  <div class="row" style="gap:8px;flex-wrap:wrap">${['D','R'].map(pt=>`<button class="btn sm" data-pact="${pt}" ${p.pactTried&&p.pactTried[pt]?'disabled':''}>Propose a pact with the ${RNAME[pt]} · ${Math.round(pactOdds(w,pt)*100)}% chance</button>`).join('')}</div>`}
 function openPact(pt){const w=W,p=planFor(w);if(!p||p.locked||p.pact)return;const s=pactSides(w,pt,p);
- if(!s.mine.length){toast(`No statewide race where the ${PNAME[pt]}s would stand down for you`);return}
- ask({k:'Alliances',ic:'speech',title:`Propose a pact with the ${PNAME[pt]}s?`,
+ if(!s.mine.length){toast(`No statewide race where the ${RNAME[pt]} would stand down for you`);return}
+ ask({k:'Alliances',ic:'speech',title:`Propose a pact with the ${RNAME[pt]}?`,
   body:`You'd ask them to stand down in <b>${esc(s.mine.map(raceName).join(', '))}</b>${s.theirs.length?`, and you'd stand down for them in <b>${esc(s.theirs.map(raceName).join(', '))}</b>`:''}. Chance they agree: about ${Math.round(pactOdds(w,pt)*100)}%. If they refuse, word gets out.`,choices:[
-  {t:'Make the offer',h:'One try this election',fx:()=>{const r=proposePact(w,pt);save();return r.ok?`Deal. ${PNAME[pt]} candidates withdraw in ${s.mine.length} race${s.mine.length>1?'s':''}.`:`The ${PNAME[pt]}s say no.`}},
+  {t:'Make the offer',h:'One try this election',fx:()=>{const r=proposePact(w,pt);save();return r.ok?`Deal. ${PNAME[pt]} candidates withdraw in ${s.mine.length} race${s.mine.length>1?'s':''}.`:`The ${RNAME[pt]} say no.`}},
   {t:'Not now',fx:()=>'No offer made.'}]},()=>renderHQ())}
 
 function hqCalPower(){const w=W,h=w.hq,rows=[];

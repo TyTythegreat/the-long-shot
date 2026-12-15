@@ -122,8 +122,8 @@ function applyPact(w,pt,sides){const p=planFor(w),o=orgOf(w);p.pact={with:pt,...
  for(const id of sides.mine){p.races[id]=p.races[id]||{pri:3,cid:null};p.races[id].pri=3;delete p.races[id].fuse}
  for(const id of sides.theirs)delete p.races[id];
  for(const f of o.factions)f.mood=clamp(f.mood+(FTYPES[f.type].center?6:FTYPES[f.type].reform?-2:4-12*dist(f.t,PARTY[pt])),0,100);
- recordAct(w,`Made a stand-down pact with the ${PNAME[pt]}s for ${p.y}`);
- hqNews(`The ${w.parties.P.name} and the ${PNAME[pt]}s agree to stand down for each other in ${sides.mine.length+sides.theirs.length} races.`,'good',w)}
+ recordAct(w,`Made a stand-down pact with the ${RNAME[pt]} for ${p.y}`);
+ hqNews(`The ${w.parties.P.name} and the ${RNAME[pt]} agree to stand down for each other in ${sides.mine.length+sides.theirs.length} races.`,'good',w)}
 function proposePact(w,pt){const p=planFor(w),o=orgOf(w);if(!p||p.locked||p.pact)return{ok:false,why:'closed'};
  p.pactTried=p.pactTried||{};if(p.pactTried[pt])return{ok:false,why:'tried'};
  const s=pactSides(w,pt,p);if(!s.mine.length)return{ok:false,why:'none'};p.pactTried[pt]=1;
@@ -198,16 +198,16 @@ const PARTY_EVENTS=[
   const join=()=>{if(c.house){x.split[pt]-=n;x.split.P=(x.split.P||0)+n;x.control=controlOf(x.split)}
    else{Object.assign(x.holder,{party:'P',caucus:'P',ap:50,q:x.holder.q||6,defected:pt})}};
   const ch=[{t:'Welcome them into the party',h:'A seat now; some members object',fx:()=>{join();moodFx(1);o.unity-=2;o.reputation+=c.house?0:1;o.N=clamp(o.N+(c.house?.003:.008),0,.97);
-    recordAct(w,`${who} joined the party`);return`${who} ${n>1?'switch':'switches'} parties at a packed news conference. The ${PNAME[pt]}s call it a betrayal.`}}];
+    recordAct(w,`${who} joined the party`);return`${who} ${n>1?'switch':'switches'} parties at a packed news conference. The ${RNAME[pt]} call it a betrayal.`}}];
   if(!c.house)ch.push({t:'Accept them as an independent',h:'They caucus with you, outside the party',fx:()=>{x.holder.party='I';x.holder.caucus='P';x.holder.defected=pt;moodFx(.4);o.N=clamp(o.N+.005,0,.97);
-    recordAct(w,`${who} left the ${PNAME[pt]}s to caucus with you`);return`${x.holder.name} becomes an independent and will caucus with your party.`}});
+    recordAct(w,`${who} left the ${RNAME[pt]} to caucus with you`);return`${x.holder.name} becomes an independent and will caucus with your party.`}});
   ch.push({t:'Turn them away',h:'No career politicians',fx:()=>{o.unity+=3;o.reputation+=1;return'Your members cheer: this is a party of outsiders.'}});
   return{k:'Defection',ic:'news',title:`${who} want${n>1?'':'s'} to switch parties`,
-   body:`Fed up with the ${PNAME[pt]}s, ${c.house?who.charAt(0).toLowerCase()+who.slice(1):who} ${n>1?'are':'is'} ready to join your party. ${c.house?'':`${x.holder.name} is up for election in ${x.holder.next}.`}`,choices:ch}}},
+   body:`Fed up with the ${RNAME[pt]}, ${c.house?who.charAt(0).toLowerCase()+who.slice(1):who} ${n>1?'are':'is'} ready to join your party. ${c.house?'':`${x.holder.name} is up for election in ${x.holder.next}.`}`,choices:ch}}},
  {id:'pactoffer',cool:6,wt:w=>{const p=planFor(w),h=w.hq;return p&&!p.locked&&!p.pact&&h.m>=1&&h.m<=4&&hqStanding(w)>=.16?1.2:0},make:w=>{
   const p=planFor(w),best=['D','R'].filter(pt=>!(p.pactTried&&p.pactTried[pt])).map(pt=>({pt,s:pactSides(w,pt,p),o:pactOdds(w,pt)})).filter(x=>x.s.mine.length&&rivalMood(w,x.pt)!=='hostile').sort((a,b)=>b.o-a.o)[0];
   if(!best)return null;const{pt,s}=best;p.pactTried={...(p.pactTried||{}),[pt]:1};
-  return{k:'Alliances',ic:'speech',title:`The ${PNAME[pt]}s offer a stand-down pact`,
+  return{k:'Alliances',ic:'speech',title:`The ${RNAME[pt]} offer a stand-down pact`,
    body:`${PNAME[pt]} leaders will stand down for your candidates in <b>${s.mine.map(raceName).join(', ')}</b>${s.theirs.length?`, if you stand down for theirs in <b>${s.theirs.map(raceName).join(', ')}</b>`:''}. Where they stand down, most of their voters would back you.`,choices:[
    {t:'Accept the pact',h:'Better odds where you are strong',fx:()=>{applyPact(w,pt,s);return`The pact is announced. ${PNAME[pt]} candidates withdraw in ${s.mine.length} race${s.mine.length>1?'s':''}.`}},
    {t:'Decline',h:'Stay independent',fx:()=>{orgOf(w).unity+=2;return'Your party will run its own race. Members approve.'}}]}}}];

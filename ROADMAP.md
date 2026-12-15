@@ -25,8 +25,8 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | R4 Start options ✅ | Begin by founding a party in 2027, or jump straight into the 2028 campaign |
 | R5 Officeholders ✅ | Your elected officials face votes, budgets and scandals that move your reputation |
 | R6 Party politics ✅ | Factions, internal primaries, defections, alliances and fusion voting |
-| R7 Living rivals | The two major parties respond to you every month; optional other third parties |
-| R8 The long game | Census changes, shifting voter groups, endless mode, legacy score and achievements |
+| R7 Living rivals ✅ | The two major parties respond to you every month (rival third parties left out for now) |
+| R8 The long game ✅ | Census changes, shifting voter groups, endless mode, legacy score and achievements |
 
 ## How every release works
 
@@ -301,11 +301,39 @@ budgets and scandals. These move reputation, unity and donors.
 > Left out at Tyler's request: rival third parties competing for the same voters. They could be added later
 > as a third entry in `RIV` with its own position and no fusion or pacts.
 
-### R8 — The long game
-- **Reapportionment** after the 2030 census, which changes electoral votes and House seats from 2032.
-- **Demographic drift:** voter groups change in size over decades.
-- **Endless mode** through 2040 and beyond.
-- **Legacy score and achievements:** first House seat, first governor, first Senate seat, the White House.
+### R8 — The long game — **done**
+> Shipped:
+> - **The census:** every ten years the states are counted and the 435 House seats reapportioned by
+>   Huntington-Hill. The results arrive in January after the census year and set electoral votes and House
+>   seats for the next elections (2032, 2042, ...). The 2020 apportionment populations reproduce today's seats
+>   exactly. Growth rates from the Census Bureau's Vintage 2025 estimates (January 2026) reproduce the median
+>   2030 projection of the American Redistricting Project, the Brennan Center and Jonathan Cervas: Texas +4,
+>   Florida +3, Georgia, North Carolina, Arizona, Idaho and Utah +1; California −4, New York −2; Illinois,
+>   Minnesota, Oregon, Pennsylvania, Rhode Island and Wisconsin −1. Each count carries a little uncertainty
+>   (saved once drawn), so close calls such as New York's second seat or Michigan can go either way. Later
+>   decades drift toward the national growth rate. Maine and Nebraska keep their seat counts.
+> - **Redistricting:** every state draws new districts after a census, so the districts that took to your party
+>   move. Incumbents keep their edge in the friendliest new seats.
+> - **A changing electorate:** from 2029 the voter groups grow or shrink a little each year. Younger and more
+>   secular groups (progressive left, outsider left, establishment liberals) grow; older ones (traditional
+>   conservatives, blue-collar swing, faith and flag) shrink. That changes which kinds of third party have
+>   room to grow.
+> - **Where you see it:** an announcement when the census lands, a census view on the headquarters map, and a
+>   "changing country" card in the Elections tab (the projection before 2031, then the real count, and the
+>   fastest-growing and shrinking voter groups).
+> - **Legacy:** 24 achievements in three tiers (first House seat, governor and senator; Bigger than Perot;
+>   Bull Moose; Kingmaker; Balance of power; the White House; Four more years; Speaker's gavel; Trifecta; and
+>   more), unlocked as they happen. A legacy score adds achievements, office held over time, policies that
+>   became law and your best presidential run, and ranks the party from "A footnote" to "A political
+>   realignment". The Legacy button in the header shows the score, a timeline of every election, your best
+>   run against the great third-party runs, and the achievements.
+> - **Endless play and retiring:** the game runs on as long as you like (tested to 2060: three more censuses,
+>   eight more presidential elections). "Retire and see your legacy" ends the story with a verdict; the save
+>   stays, so you can keep playing.
+> Save schema 11 (a save already past 2030 takes the 2030 census when it loads); `tests/legacy.test.js`.
+> Balance: the census and the drifting electorate change little in the 2030s. Strong simulated parties take
+>   30 to 60 House seats in the 2034 midterm (no longer the 120 to 170 seen after R5), and about 100 to 180
+>   by the 2050s at 33–35% support.
 
 ### Ongoing, alongside any release
 - Data refreshes: polls, likely nominees, ballot-access law.
@@ -320,4 +348,4 @@ budgets and scandals. These move reputation, unity and donors.
 | House delegations | `HOUSE` in `data/states.js` | Estimated in December 2026; official counts pending |
 | Ballot-access rules | `data/states.js` | Approximated from 2024 law |
 | Ballot-line retention thresholds | `PARTY_RULES` in `world/world.js` | One 5% rule for all states; real thresholds vary |
-| Reapportionment after the 2030 census | `data/states.js` | Changes electoral votes from 2032 (R8) |
+| Census growth rates | `GROW` in `world/era.js` | From the January 2026 estimates; refresh with each year's Census Bureau release |

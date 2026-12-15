@@ -15,18 +15,19 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
  $('#hqhud').innerHTML=`<div class="htop"><div class="pchip"><span class="badge">${icon(P.icon)}</span><div><b>${esc(P.name)}</b><small>Party headquarters</small></div></div>
   <div class="date"><b>${hqMonthName(h)}</b><small>Month ${h.hist.length} at headquarters</small></div>
   <div class="count"><b data-cu="hqs" data-v="${s}" data-f="p0">${pct(s,0)}</b><small>national support</small></div>
-  <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div></div>
+  <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div><button class="hlegacy" id="hqLeg" title="Your party's legacy and achievements"><small>Legacy</small><b>${ico('trophy')}${legacyScore(w).total}</b></button></div>
   <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTallyShort(ne.rs))}</small>`:''}</div>
   <button class="btn me big" id="hqEnd">End month</button></div>`;
  $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me" id="hqEnd2">End month</button>`;
- for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth()}
+ for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth();$('#hqLeg').onclick=()=>openLegacy()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
- const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,base=HQ_MODES.filter(m=>m[0]!=='res'||lr).map(m=>m[0]==='res'?['res',lr.year+' result']:m),riv=w.rivals&&h.m<=ELECTION_MONTH&&RIV.some(p=>w.rivals[p].tgY===h.y&&w.rivals[p].targets.length),modes=[...base,...(pg?[['pres','Presidential polls']]:[]),...(riv?[['riv','Rival campaigns']]:[])];
- if(h.mode==='pres'&&!pg||h.mode==='res'&&!lr||h.mode==='riv'&&!riv)h.mode='ch';
+ const pp=presPlanFor(w),pg=pp&&prCampaign(pp)&&pp.running?G:null,base=HQ_MODES.filter(m=>m[0]!=='res'||lr).map(m=>m[0]==='res'?['res',lr.year+' result']:m),cen=currentCensus(w),riv=w.rivals&&h.m<=ELECTION_MONTH&&RIV.some(p=>w.rivals[p].tgY===h.y&&w.rivals[p].targets.length),modes=[...base,...(pg?[['pres','Presidential polls']]:[]),...(riv?[['riv','Rival campaigns']]:[]),...(cen?[['cen',`${cen.y} census`]]:[])];
+ if(h.mode==='pres'&&!pg||h.mode==='res'&&!lr||h.mode==='riv'&&!riv||h.mode==='cen'&&!cen)h.mode='ch';
  $('#hqmtabs').innerHTML=modes.map(([k,n])=>`<button data-hqmode="${k}" class="${h.mode===k?'on':''}">${n}</button>`).join('');
  paint($('#hqm'),ab=>{if(ab==='DC'&&h.mode!=='res')return['var(--land)',0];
   if(h.mode==='pres')return leadFill(pg.st[ab].poll);
+  if(h.mode==='cen')return censusFill(w,ab);
   if(h.mode==='riv'){const t=targetedBy(w,ab);if(!t.length)return['var(--land)',0];const c=t.length>1?'color-mix(in srgb,var(--dem) 50%,var(--rep))':t[0]==='D'?'var(--dem)':'var(--rep)';return[countered(w,ab)?`color-mix(in srgb,${c} 40%,var(--land))`:c,!countered(w,ab)]}
   if(h.mode==='ch'){const k=o.chapters[ab];return[mixc('var(--me)',k),k>60&&darkMe()]}
   if(h.mode==='res'){const k=lr?clamp(lr.share[ab]/.45,0,1)*100:0;return[mixc('var(--me)',k),k>60&&darkMe()]}
@@ -37,6 +38,7 @@ function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
  $('#hqlegend').innerHTML=h.mode==='ch'?'<span><i style="background:'+mixc('var(--me)',15)+'"></i>Weak chapter</span><span><i style="background:'+mixc('var(--me)',90)+'"></i>Strong chapter</span><span>Click a state to build there or recruit candidates</span>'
   :h.mode==='pres'?`<span>Who leads each state in the ${pg.cycle.year} presidential race</span>`
   :h.mode==='riv'?'<span><i style="background:var(--dem)"></i>Democratic campaign</span><span><i style="background:var(--rep)"></i>Republican campaign</span><span>Faded: stopped. Click a state to answer.</span>'
+  :h.mode==='cen'?`<span><i style="background:${mixc('var(--good)',70)}"></i>Gained House seats</span><span><i style="background:${mixc('var(--bad)',70)}"></i>Lost House seats</span><span>Darker: more seats. Takes effect for ${cen.y+2}.</span>`
   :h.mode==='res'?`<span>Your share of the vote in ${lr?lr.year:'the last election'}</span>`
   :h.mode==='el'?(()=>{const ld=lastDown(w);return ld?`<span>Your best share in November ${ld.year}</span><span><i style="background:${mixc('var(--me)',100)}"></i>Won a seat</span>`:'<span>Your party hasn\'t contested an election yet</span>'})()
   :'<span><i style="background:var(--dem)"></i>Democratic governor</span><span><i style="background:var(--rep)"></i>Republican governor</span>'}
@@ -90,7 +92,7 @@ const benchRow=c=>`<div class="bench"><div><b>${esc(c.name)}</b><small>${SM[c.st
 const OH_ORDER={president:0,governor:1,senate:2};
 const apBar=a=>`<div class="chbar ap"><span>Approval</span><i><s style="width:${a}%" class="${a>=55?'hi':a<40?'lo':''}"></s></i><b>${Math.round(a)}%</b></div>`;
 function hqDeskOffice(w){const P=w.parties.P,hs=myHolders(w).sort((a,c)=>OH_ORDER[a.kind]-OH_ORDER[c.kind]),hp=houseP(w);
- const card=x=>{const h=x.holder;return`<div class="oh"><div><b>${esc(h.name)}</b><small>${officeTitle(x)}${h.next&&x.kind!=='president'?` · up in ${h.next}`:''}${h.termLimited?' · term-limited':''}${h.status&&h.status!=='confirmed'?` · ${h.status}`:''}${h.defected?` · switched from ${PNAME[h.defected]}s`:''}</small></div>${apBar(apOf(h))}</div>`};
+ const card=x=>{const h=x.holder;return`<div class="oh"><div><b>${esc(h.name)}</b><small>${officeTitle(x)}${h.next&&x.kind!=='president'?` · up in ${h.next}`:''}${h.termLimited?' · term-limited':''}${h.status&&h.status!=='confirmed'?` · ${h.status}`:''}${h.defected?` · switched from the ${RNAME[h.defected]}`:''}</small></div>${apBar(apOf(h))}</div>`};
  const hst=Object.values(w.offices).filter(x=>x.kind==='house'&&x.split&&x.split.P>0).sort((a,c)=>c.split.P-a.split.P).map(x=>`${x.st} ${x.split.P}`).join(' · ');
  if(!hs.length&&!hp)return`<h3>In office</h3><p class="mute" style="font-size:14px">Nobody yet. Win a seat from the Elections tab. Your officeholders will then face key votes, budgets and scandals, and how they handle them moves the party's reputation.</p>`;
  const k=chamber(w,'house'),ks=chamber(w,'senate'),pw=(n,c)=>`${n} <b>${c.D}–${c.R}${c.P?'–'+c.P:''}</b>${c.pivotal?' <span class="dtag">you decide the majority</span>':''}`;

@@ -513,3 +513,24 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ally{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--me) 8%,var(--card))}
 .ally b{display:block}.ally small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .fac .fd .btn{white-space:nowrap;flex:none}
+/* ===== The long game (R8): legacy and census ===== */
+.mbox.wide{max-width:900px}
+.hlegacy{background:none;border:1.5px solid color-mix(in srgb,var(--me) 60%,transparent);border-radius:10px;padding:4px 10px 5px;color:inherit;text-align:left;cursor:pointer;line-height:1.1;font:inherit}
+.hlegacy:hover{background:color-mix(in srgb,var(--me) 14%,transparent)}
+.hlegacy small{font-size:12px;display:block}
+.hlegacy b{font:700 23px/1 var(--disp);display:flex;align-items:center;gap:5px;color:var(--me)}
+.hlegacy .ico{width:18px;height:18px}
+.ltiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.ltiles div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ltiles div:first-child{border-color:var(--me);background:color-mix(in srgb,var(--me) 12%,var(--bg))}
+.ltiles small{display:block;font-size:12px;color:var(--mute)}
+.ltiles b{display:block;font:700 30px/1.1 var(--disp)}
+.ltiles span{font-size:12.5px;color:var(--mute)}
+.ltime li{justify-content:flex-start;gap:12px}
+.ltime b{min-width:42px;font-variant-numeric:tabular-nums}
+.ltime li.win b{color:var(--me)}
+.ach small.tier{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
+.good-t{color:var(--good);font-weight:600;white-space:nowrap}
+.bad-t{color:var(--bad);font-weight:600;white-space:nowrap}
+.lmore{margin-top:10px}
+.lmore summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}

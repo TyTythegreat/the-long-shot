@@ -2,7 +2,7 @@
 const randName=()=>pick(FIRST)+' '+pick(LAST);
 function genVPs(home){const types=[...VPT].sort(()=>Math.random()-.5).slice(0,4);const pool=SWINGY.filter(a=>a!==home).sort(()=>Math.random()-.5);
  return types.map((t,i)=>{const s=SM[pool[i]];return{k:t.k,name:randName(),title:t.t(s),home:s.ab,b:t.b,d:t.d}})}
-function newDraft(){syncParty(null);const home=pick(['OH','PA','MI','WI','AZ','GA','NC','CO','TX','FL','NV','MN']);
+function newDraft(){syncParty(null);syncEra(null);const home=pick(['OH','PA','MI','WI','AZ','GA','NC','CO','TX','FL','NV','MN']);
  return{step:0,party:{name:pick(PNAMES),abbr:'',color:0,icon:'star',slogan:pick(SLOGANS),ideo:''},cand:{name:randName(),bg:'gov',home},dna:{...DEFDNA,comm:[],planks:[]},vpOpts:genVPs(home),vpSel:0,vpName:'',sigs:[],core:[],ptab:'econ',plat:{...DEFPLAT},dodge:{},tgt:{e:0,s:0,n:.1},diff:'normal',opp:'real',start:'run'}}
 const abbrOf=p=>(p.abbr||p.name.split(/\s+/).filter(w=>w&&!/^(of|the|and|&)$/i.test(w)).map(w=>w[0]).join('')).toUpperCase().slice(0,5)||'IND';
 function draftG(){const vp=D.vpOpts[D.vpSel];return{dna:D.dna,plat:D.plat,dodge:D.dodge,sigs:D.sigs,core:D.core,diff:D.diff,cand:{bg:D.cand.bg,home:D.cand.home,exp:BG[D.cand.bg].exp+(vp.b.exp||0)},vp,opp:null,sal:coreSal(D),coopt:{}}}

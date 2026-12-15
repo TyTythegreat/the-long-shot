@@ -133,7 +133,7 @@ const OFFICE_EVENTS=[
    const hurt=d=>{if(useH)apMove(caucusOf(w),d/3);else apMove(x.holder,d)};
    return{k:'Scandal',ic:'news',title:`${title} in trouble`,body:`Reporters say ${title} ${what}. Everyone wants to know what your party will do.`,choices:[
     {t:'Demand their resignation',h:useH?'Clean hands; you lose the seat':x.kind==='senate'?'Clean hands; the governor names a replacement':'Clean hands; the lieutenant governor takes over',fx:()=>{o.reputation+=4;o.unity-=3;let out;
-     if(useH){const to=loseHouseSeat(w,x.st);out=`${name} resigns. A special election hands the seat to the ${PNAME[to]}s.`}
+     if(useH){const to=loseHouseSeat(w,x.st);out=`${name} resigns. A special election hands the seat to the ${RNAME[to]}.`}
      else if(x.kind==='senate'){const v=vacateSenate(w,x,'resigns amid a scandal');out=`${name} resigns. Governor ${v.gov?v.gov.name:''} appoints ${x.holder.name} (${v.gp==='P'?'yours':v.gp})${v.y?`, and a special election is set for ${v.y}`:''}.`}
      else{x.holder={...x.holder,name:randName(),ap:48,since:w.hq.y,status:'succeeded'};out=`${name} resigns. Lieutenant Governor ${x.holder.name} takes over.`}
      recordAct(w,`${title}: resigned at the party's demand`);return out+' The party gets credit for acting fast.'}},

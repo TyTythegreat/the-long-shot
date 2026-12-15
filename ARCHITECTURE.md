@@ -40,6 +40,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | world | offices.js | Senate classes, governor cycles, House seats, `seedOffices()`, `racesFor(year)` |
 | world | races.js | Deciding any office: `resolveRace`, voting systems (`RACE_SYSTEMS`), modifiers (`RACE_MODS`) |
 | world | forecast.js | Any year's outlook: `moodFor` (national mood, drawn once into `W.mood`), `baseLean`, `forecastFor(year, W)`; House districts (`districts(ab)`, fixed lean offsets and third-party affinity) and `seedHouse` (the House elected in 2026) |
+| world | era.js | The long game (R8): census populations (`POP20`, `GROW`), Huntington-Hill (`apportion`), `censusCount`, `projectedCensus`, seat changes, `applySeats` (electoral votes, House seats, turnout, the district salt `DSALT`), voter groups drifting (`BLOC_DRIFT`, `applyDrift`), and `syncEra(w)`, which keeps those globals in step with the world being played |
 | world | world.js | The persistent world `W`: parties, offices, history; `recordElection`, `nextCycle` |
 | engine | setup.js | `newDraft()` (setup screen state) and `newGame()` (creates campaign `G`) |
 | engine | actions.js | `ACTIONS` registry: every schedulable campaign action and its effect |
@@ -51,9 +52,11 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | office.js | Officeholders: approval (`apOf`, the `office` step in `ORG_PHASES`, the `approval` race modifier), who controls each chamber (`chamber`), bills (`billFor`, from the major parties' governing positions), the `OFFICE_EVENTS` list and `officeEvent()` (drawn in `hqEndMonth` when the party holds office), resignations (`vacateSenate`, `loseHouseSeat`) and the party's record (`P.record`, `P.wins`) |
 | engine | party.js | Party politics: factions (`ensureFactions`, `FTYPES`, `facDemand`, `grantDemand`, `concede`, the `factions` step in `ORG_PHASES`, the `unity` race modifier), splinter parties (`splitFaction`, `splinterHit`, applied in `hqStanding`), the `PARTY_EVENTS` list and `partyEvent()` (demands, walkouts, statewide and presidential primaries, defections, pact offers; drawn in `hqEndMonth`), fusion voting (`canFuse`, `fuseShares`, `plan.races[id].fuse`) and stand-down pacts (`pactSides`, `proposePact`, `applyPact`, the `pact` race modifier, `plan.pact`) |
 | engine | rivals.js | Living rivals (R7): the major parties' threat and mood (`threatOf`, `rivalMood`), copied issues (`RIVAL_EVENTS` 'coopt', `cooptCands`, the `rivals` step in `ORG_PHASES` that turns them into law or drops them), triangulation (`triangulate`, `syncParty` keeps `PARTY` in step with `W.rivals[p].drift`; `PARTY0` holds the original positions), targeted states (`pickTargets`, the `rivals` race modifier, the `counter` action), turmoil, and what it all costs you (`rivalSqueeze`, `rivalBoost`, read by `hqStanding`) |
+| engine | census.js | The `census` step in `ORG_PHASES` (after the calendar): each January the electorate moves on a year; the January after a census year the count is taken; `censusEvent` announces it |
+| engine | legacy.js | Achievements (`LEGACY_ACH`, `checkLegacy`, the `legacy` step in `ORG_PHASES`), office time (`officeRate`), `legacyScore`, ranks (`LEGACY_RANKS`) |
 | engine | presidential.js | Presidential years from the world (2032 on): the major-party nominees (`majorNominees`), your nominee (`presOptions`, `nomineeOf`), the plan (`presPlanFor`, `setNominee`, `presAuto`), federal funds (`fedFunds`), a campaign built from the world (`campaignFromWorld`), the two ways to run it (`launchPres`: party-run through `botTurn` inside the `campaign` `ORG_PHASES` step, or direct control through `goDirect`), and the way back (`hqReturn`, `orgFromCampaign`) |
 | content | events.js | Random events, endorsements, conventions, debates |
-| ui | modals, map, title, setup, desk, game, night, results, hq, elections, rivals | Screens and widgets (`hq.js`: the headquarters screen, the policy convention and the People tab with officeholders; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `rivals.js`: the Rivals tab; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
+| ui | modals, map, title, setup, desk, game, night, results, hq, elections, rivals, longgame | Screens and widgets (`hq.js`: the headquarters screen, the policy convention and the People tab with officeholders; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `rivals.js`: the Rivals tab; `longgame.js`: the changing-country card, the census map view and the Legacy view with retiring; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign) |
 | app | persistence.js | Save slot, schema and migrations |
 | app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
 
@@ -95,7 +98,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
   `W.parties.P.caucus.ap`. `P.record` lists their recent decisions, `P.wins` the policy wins, and
   `P.partner` the major party the party elected a Speaker with (until `P.partnerUntil`).
 
-Saves hold both: `{schema: 10, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
+Saves hold both: `{schema: 11, W, G}` under `longshot.save.v3` (the key name stays; the schema number moves).
 
 ## Calendar and seasons
 
@@ -176,6 +179,10 @@ save. When the shape of `G` or `W` changes, bump `SAVE_SCHEMA` and add a migrati
   walk out, welcomes a defector, cross-endorses in New York and makes a pact for 2030, runs a statewide
   primary, checks the 2030 results and election night, offers the vice-presidential slot in a 2032 primary,
   reloads, and runs to 2035.
+- `legacy.test.js` checks the census method against today's seats and the 2030 projection, unlocks a first
+  achievement, runs into 2031 for the count (seats, electoral votes, districts, voter groups), shows the
+  announcement, the census map and the Elections card, opens the Legacy view and retires, reloads, loads an
+  older save past 2030, checks a new game resets the map, and runs to the 2032 House on the new seats.
 - `rivals.test.js` makes a party big enough to be noticed, checks threat and mood, shows the Rivals tab, takes
   a copied issue as a "pale copy", runs into 2030 to see the parties triangulate and target states, answers
   with a counter-campaign, lets a copied issue come due, reloads (the parties' moved positions come back),

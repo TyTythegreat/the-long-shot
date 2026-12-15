@@ -39,10 +39,10 @@ const DIST_SPREAD=19;
 const hashU=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%10000)/10000};
 function districtsOf(ab){const n=houseSeats(ab);if(!n)return[];const out=[];
  for(let i=0;i<n;i++){const p=(i+.5)/n,z=n===1?0:Math.log(p/(1-p))*.55;
-  out.push({i,off:z*DIST_SPREAD*(n<4?.6:1),aff:hashU(ab+'#'+i)*2-1})}
+  out.push({i,off:z*DIST_SPREAD*(n<4?.6:1),aff:hashU(ab+'#'+i+DSALT)*2-1})}
  /* Shuffle the order of leans against affinity so a state's friendliest district is not always its most partisan. */
- const sh=[...out].sort((a,b)=>hashU(ab+'s'+a.i)-hashU(ab+'s'+b.i));return out.map((d,k)=>({...d,off:sh[k].off}))}
-const DCACHE={};
+ const sh=[...out].sort((a,b)=>hashU(ab+'s'+a.i+DSALT)-hashU(ab+'s'+b.i+DSALT));return out.map((d,k)=>({...d,off:sh[k].off}))}
+const DCACHE={};let DSALT='';   // DSALT changes with each census's new maps (world/era.js)
 const districts=ab=>DCACHE[ab]||(DCACHE[ab]=districtsOf(ab));
 
 /* Seats by party in each state's delegation for a given national margin, with no third party. */

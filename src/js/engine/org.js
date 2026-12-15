@@ -138,7 +138,7 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
 /* At most one surprise a month. Priority events (a walkout, a new Congress choosing a Speaker) always run;
  otherwise there is an EVENT_P chance of one event, drawn by weight from the office, party, rival and HQ pools. */
 const EVENT_P=.55,HQ_P=.4,HQ_EV_COOL=24;
-function monthEvents(w){const pri=[];if(hasOffice(w)&&officePri(w))pri.push(officeEvent);if(partyPri(w))pri.push(partyEvent);
+function monthEvents(w){const pri=[];if(w.census&&w.census.show)pri.push(censusEvent);if(hasOffice(w)&&officePri(w))pri.push(officeEvent);if(partyPri(w))pri.push(partyEvent);
  if(pri.length||Math.random()>=EVENT_P)return pri;
  const opts=[[HQ_P,hqEvent],[PARTY_P,partyEvent]];if(hasOffice(w))opts.push([OFFICE_P,officeEvent]);const rw=rivalWeight(w);if(rw)opts.push([rw,rivalEvent]);
  let r=Math.random()*sum(opts.map(o=>o[0]));for(const[p,f]of opts)if((r-=p)<0)return[f];return[opts[0][1]]}
