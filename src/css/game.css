@@ -169,7 +169,7 @@ legend{font-weight:600;margin-bottom:8px;padding:0}
 .legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .dchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-top:4px}
 .dchip{border:0;border-radius:6px;padding:3px 8px;font:700 13px var(--disp);cursor:pointer;min-height:30px;background:var(--land)}
-.desk{border:1px solid var(--line);border-radius:18px;padding:14px 16px 18px;position:sticky;top:150px;max-height:calc(100vh - 166px);overflow:auto;background:var(--bg)}
+.desk{border:1px solid var(--line);border-radius:18px;padding:14px 16px 18px;position:sticky;top:calc(var(--hudh,132px) + 18px);max-height:calc(100vh - var(--hudh,132px) - 34px);overflow:auto;background:var(--bg)}
 .review{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;background:var(--panel)}
 .review summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);align-items:baseline;list-style:none}
 .review summary::-webkit-details-marker{display:none}
@@ -319,7 +319,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
  .htop .hstats{grid-column:1/-1;order:5}
  .race{order:6;grid-column:1/3;width:auto}
  .htop #bEnd{order:7;grid-column:3/-1;justify-self:end}
- .desk{top:200px;max-height:calc(100vh - 216px)}
 }
 @media (max-width:980px){
  .ggrid,.lower,.ngrid,.rgrid{grid-template-columns:minmax(0,1fr)}

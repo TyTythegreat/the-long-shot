@@ -64,7 +64,7 @@ function voteEvent(w,ch){const b=billFor(w,ch),k=b.k,o=orgOf(w),sen=myHolders(w)
     return`The ${PNAME[b.sp]} leaders take your amendments. The bill passes, closer to your platform, and the party gets the credit.`}
    o.reputation-=2;o.unity-=1;recordAct(w,`${room}: talks on ${b.name} collapsed`);return'Talks collapse. The bill dies, and both parties blame you.'}});
  ch1.push({t:'Let each member decide',h:'Avoids a fight; looks disorganized',fx:()=>{o.unity-=2;recordAct(w,`${room}: split its votes on ${b.name}`);return'Your members split. Commentators wonder what the party stands for.'}});
- return{k:`Key vote · ${room}`,ic:'speech',title:`${room} vote: ${b.name.replace(/^the /,'The ')}`,
+ return{k:`Key vote · ${room}`,ic:'gavel',title:`${room} vote: ${b.name.replace(/^the /,'The ')}`,
   body:`${esc(b.text)}. ${FIT_TXT[b.fit]} The ${room} is ${k.D} D, ${k.R} R and ${k.P} yours.${k.pivotal?' <b>Neither party has a majority without you: your votes decide it.</b>':' The majority can pass it without you, but how your members vote is on the record.'} How do ${who.charAt(0).toLowerCase()+who.slice(1)} vote?`,choices:ch1}}
 
 /* ===== Governors ===== */
@@ -80,7 +80,7 @@ const OFFICE_EVENTS=[
   make:w=>{const k=chamber(w,'house'),o=orgOf(w),P=w.parties.P,ax=axesOf(P.platform),near=dist(ax,PARTY.D)<dist(ax,PARTY.R)?'D':'R';P.speakerY=w.hq.y;
    const back=p=>()=>{P.partner=p;P.partnerUntil=w.hq.y+2;o.reputation+=1;o.unity+=p===near?1:-5;recordAct(w,`House: elected the ${PNAME[p]} Speaker`);
     return`Your votes elect the ${PNAME[p]} leader Speaker. ${p===near?'Members accept the choice.':'Many members are unhappy to prop up the party furthest from your platform.'} ${PNAME[p]} leaders will deal with you more readily for two years.`};
-   return{k:'The House',ic:'speech',title:'Who will be Speaker?',
+   return{k:'The House',ic:'gavel',title:'Who will be Speaker?',
     body:`The new House is ${k.D} D, ${k.R} R and ${k.P} yours. Nobody reaches 218 without your members, and the House can't open until it elects a Speaker.`,choices:[
     {t:'Back the Democrat',h:'A working partner for two years',fx:back('D')},
     {t:'Back the Republican',h:'A working partner for two years',fx:back('R')},

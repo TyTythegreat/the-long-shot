@@ -79,7 +79,7 @@ ORG_ACTIONS.add({id:'train',ico:'prep',label:'Train a candidate',ap:1,cost:()=>.
  qlabel:q=>{const c=W.parties.P.bench.find(c=>c.id===q.cid);return`Train ${c?c.name:'a candidate'}`},
  run(w,q,rep){const c=w.parties.P.bench.find(c=>c.id===q.cid);if(!c)return;if(c.q<10)c.q++;rep.push(`${c.name} finished candidate training (quality ${c.q}/10).`)}});
 /* The convention happens at once (it opens the platform editor), so it is not queued. */
-ORG_ACTIONS.add({id:'convention',ico:'speech',label:'Policy convention',immediate:true,ap:2,cost:()=>1,
+ORG_ACTIONS.add({id:'convention',ico:'gavel',label:'Policy convention',immediate:true,ap:2,cost:()=>1,
  sub:w=>convReady(w)?'Change up to 3 positions without a flip-flop penalty · $1M':`Next possible in ${12-(hqIndex(w.hq)-w.hq.lastConv)} months`});
 const convReady=(w=W)=>hqIndex(w.hq)-w.hq.lastConv>=12;
 

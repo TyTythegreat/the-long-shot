@@ -34,14 +34,14 @@ function legacyHTML(w,final){const P=w.parties.P,L=ensureLegacy(w),s=legacyScore
  return`<div class="mhead"><span class="evico">${ico('trophy')}</span><p class="kick">${final?'How history remembers you':'Legacy'}</p></div>
   <h2 id="mtitle">${final?`${esc(P.name)}: ${rk[1]}`:rk[1]}</h2>
   <p>${rk[2]} ${final?`The party ran for ${yrs} year${yrs===1?'':'s'} at headquarters${w.hq?`, from ${w.hq.y-yrs} to ${w.hq.y}`:''}.`:''}</p>
-  <div class="ltiles">${LTILE('Legacy score',s.total,nx?`${nx[0]-s.total} to “${nx[1]}”`:'The top rank')}${LTILE('Achievements',s.ach,`${got.length} of ${LEGACY_ACH.length}`)}${LTILE('Time in office',s.office,'Seats held, by the month')}${LTILE('Laws',s.laws,`${(P.wins||[]).length} of your policies`)}${LTILE('Best run',s.best,best?pct(best):'No presidential run yet')}</div>
+  <div class="ltiles">${LTILE('Legacy score',`<span data-count="${s.total}">${s.total}</span>`,nx?`${nx[0]-s.total} to “${nx[1]}”`:'The top rank')}${LTILE('From achievements','+'+s.ach,`${got.length} of ${LEGACY_ACH.length} earned`)}${LTILE('From time in office','+'+s.office,'Seats held, month by month')}${LTILE('From laws','+'+s.laws,`${(P.wins||[]).length} of your policies passed`)}${LTILE('From your best run','+'+s.best,best?`${pct(best)} for president`:'No presidential run yet')}</div>
   <h3 style="margin-top:16px">Timeline</h3>${legacyTimeline(w)}
   ${best?`<h3 style="margin-top:16px">Against the great third-party runs</h3><div style="margin-top:6px">${hist.map(h=>`<div class="hrow ${h.you?'you':''}"><span>${esc(h.n)}</span><i><s style="width:${Math.min(100,h.v/.5*100)}%"></s></i><b>${pct(h.v)}</b></div>`).join('')}</div>`:''}
   <h3 style="margin-top:16px">Achievements · ${got.length} of ${LEGACY_ACH.length}</h3>${got.length?`<div class="ach" style="margin-top:8px">${got.map(achCard(L)).join('')}</div>`:'<p class="mute">None yet. Your first House seat, governor or senator would be a start.</p>'}
   ${left.length?`<details class="lmore"><summary>${left.length} still to earn</summary><div class="ach" style="margin-top:8px">${left.map(achCard(L)).join('')}</div></details>`:''}
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:18px">${final?'<button class="btn" id="lgNew">Start a new party</button><button class="btn me" id="lgClose">Keep playing</button>'
    :`${w.hq?'<button class="btn" id="lgRetire">Retire and see your legacy</button>':''}<button class="btn me" id="lgClose">Close</button>`}</div>`}
-function openLegacy(final){const w=W;if(!w)return;checkLegacy(w,true);openModal(legacyHTML(w,final));const mb=$('#modal .mbox');mb.classList.add('wide');mb.scrollTop=0;
+function openLegacy(final){const w=W;if(!w)return;checkLegacy(w,true);openModal(legacyHTML(w,final));const mb=$('#modal .mbox');mb.classList.add('wide');mb.scrollTop=0;countUp(mb.querySelector('.ltiles'));
  $('#lgClose').onclick=()=>{closeModal();if(SCR==='hq')renderHQ()};
  const n=$('#lgNew');if(n)n.onclick=()=>{closeModal();show('title');renderTitle()};
  const r=$('#lgRetire');if(r)r.onclick=()=>{$('#mbody .row:last-child').outerHTML=`<div class="hqadv" style="margin-top:16px"><b>End your story here?</b> You'll see how history remembers the party. Your save stays, so you can keep playing afterward.

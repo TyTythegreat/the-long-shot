@@ -13,14 +13,14 @@ function startNight(){
  const calls=ENT.map(e=>{const r=G.res.ent[e.id],a=[r.t,r.d,r.r].sort((x,y)=>y-x),m=(a[0]-a[1])*100,c=CLOSE[e.st.ab];
   return{id:e.id,at:c+(m>15?0:m>8?.5:m>4?1.5:m>2?3:5.5)+Math.random()*.3+(e.dist?.4:0),m,win:r.win}}).sort((a,b)=>a.at-b.at);
  NIGHT={clock:18.9,calls,i:0,called:{},speed:1,ev:{t:0,d:0,r:0},winner:null,done:false};
- $('#calls').innerHTML='';renderNight();clearInterval(nightT);nightT=setInterval(nightTick,90)}
+ $('#calls').innerHTML='';$('#evbar').innerHTML='';renderNight();clearInterval(nightT);nightT=setInterval(nightTick,90)}
 const clockTxt=h=>{const hh=Math.floor(h),mm=Math.floor((h-hh)*60),d=hh%24,ap=d>=12?'PM':'AM',h12=d%12||12;return`${h12}:${String(mm).padStart(2,'0')} ${ap} ET${hh>=24?' (Wed)':''}`};
 function nightTick(){
- if(!NIGHT||NIGHT.done)return;NIGHT.clock+=.04*NIGHT.speed;let ch=false;
- while(NIGHT.i<NIGHT.calls.length&&NIGHT.calls[NIGHT.i].at<=NIGHT.clock){callOne(NIGHT.calls[NIGHT.i++]);ch=true}
+ if(!NIGHT||NIGHT.done)return;NIGHT.clock+=.04*NIGHT.speed;let ch=false;const fresh=[];
+ while(NIGHT.i<NIGHT.calls.length&&NIGHT.calls[NIGHT.i].at<=NIGHT.clock){fresh.push(NIGHT.calls[NIGHT.i].id);callOne(NIGHT.calls[NIGHT.i++]);ch=true}
  if(NIGHT.i>=NIGHT.calls.length){NIGHT.done=true;clearInterval(nightT);ch=true}
  $('#clock').textContent=clockTxt(Math.min(NIGHT.clock,NIGHT.calls[NIGHT.calls.length-1].at));
- if(ch)renderNight()}
+ if(ch){renderNight();flashCalled($('#nm'),fresh)}}
 function callOne(c){
  NIGHT.called[c.id]=1;NIGHT.ev[c.win]+=EM[c.id].ev;
  const e=EM[c.id],who=c.win==='t'?G.party.abbr:c.win==='d'?'Democrat':'Republican',col=c.win==='t'?'var(--me)':c.win==='d'?'var(--dem)':'var(--rep)';
@@ -31,10 +31,16 @@ function callOne(c){
 function renderNight(){
  const N=NIGHT,ev=N.ev,col={t:'var(--me)',d:'var(--dem)',r:'var(--rep)'};
  const nm={t:G.cand.name,d:G.opp.D.name,r:G.opp.R.name};
- $('#evbar').innerHTML=`<div class="evnums"><div><span style="color:var(--dem)">${esc(nm.d)} (D)</span><b>${ev.d}</b></div><div><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b>${ev.t}</b></div><div><span style="color:var(--rep)">${esc(nm.r)} (R)</span><b>${ev.r}</b></div></div>
-  <div class="evtrack"><s style="left:0;width:${ev.d/538*100}%;background:var(--dem)"></s><s style="left:${ev.d/538*100}%;width:${ev.t/538*100}%;background:var(--me)"></s><s style="right:0;left:auto;width:${ev.r/538*100}%;background:var(--rep)"></s><span class="mid"></span></div>
-  <small>270 to win · ${538-ev.d-ev.t-ev.r} electoral votes still uncalled</small>
-  ${N.winner?`<div class="banner" style="color:${col[N.winner]}">Projected winner: ${esc(nm[N.winner])}</div>`:N.done?`<div class="banner">No one has 270. The House will decide.</div>`:''}`;
+ const eb=$('#evbar');
+ if(!eb.querySelector('.evnums'))eb.innerHTML=`<div class="evnums"><div><span style="color:var(--dem)">${esc(nm.d)} (D)</span><b data-k="d">0</b></div><div><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b data-k="t">0</b></div><div><span style="color:var(--rep)">${esc(nm.r)} (R)</span><b data-k="r">0</b></div></div>
+  <div class="evtrack"><s data-k="d" style="left:0;width:0;background:var(--dem)"></s><s data-k="t" style="left:0;width:0;background:var(--me)"></s><s data-k="r" style="right:0;left:auto;width:0;background:var(--rep)"></s><span class="mid"></span></div>
+  <small class="evleft"></small><div class="evban"></div>`;
+ for(const k of['d','t','r'])rollNum(eb.querySelector(`b[data-k="${k}"]`),ev[k]);
+ const w=k=>ev[k]/538*100+'%';eb.querySelector('s[data-k="d"]').style.width=w('d');
+ const st=eb.querySelector('s[data-k="t"]');st.style.left=w('d');st.style.width=w('t');eb.querySelector('s[data-k="r"]').style.width=w('r');
+ eb.querySelector('.evleft').textContent=`270 to win · ${538-ev.d-ev.t-ev.r} electoral votes still uncalled`;
+ const ban=N.winner?`<div class="banner" style="color:${col[N.winner]}">Projected winner: ${esc(nm[N.winner])}</div>`:N.done?`<div class="banner">No one has 270. The House will decide.</div>`:'';
+ const bx=eb.querySelector('.evban');if(bx.dataset.h!==ban){bx.dataset.h=ban;bx.innerHTML=ban}
  paint($('#nm'),ab=>{if(!N.called[ab])return['var(--land)',0];const w=G.res.ent[ab].win;return[mixc(col[w],100),w!=='t'||darkMe()]});
  $('#ndchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const c=N.called[id],w=G.res.ent[id].win;return`<span class="dchip" style="background:${c?mixc(col[w],100):'var(--land)'};color:${c&&(w!=='t'||darkMe())?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
  let V=0,t=0,d=0,r=0;for(const e of ENT){if(e.dist||!N.called[e.id])continue;const x=G.res.ent[e.id];V+=e.votes;t+=x.t*e.votes;d+=x.d*e.votes;r+=x.r*e.votes}

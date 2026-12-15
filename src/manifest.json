@@ -1,6 +1,6 @@
 {
  "css": [
-  "css/game.css"
+  "css/game.css", "css/polish.css"
  ],
  "js": [
   "core/util.js",
@@ -43,6 +43,7 @@
   "ui/results.js",
   "ui/hq.js",
   "ui/settings.js",
+  "ui/polish.js",
   "ui/rivals.js",
   "ui/longgame.js",
   "ui/elections.js",

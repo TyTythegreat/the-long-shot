@@ -1,0 +1,46 @@
+/* ===== Final polish ===== */
+
+/* Toasts move to the top while a dialog is open, so they never cover its buttons. */
+body:has(#modal:not([hidden])) .toast{bottom:auto;top:18px}
+body:has(#modal:not([hidden])) .toast:not([hidden]){animation-name:toastDrop}
+@keyframes toastDrop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast.ach{display:flex;align-items:center;gap:8px;background:var(--me);color:var(--meink);padding:11px 20px 11px 14px}
+.toast.ach svg{width:20px;height:20px;flex:none}
+.toast.ach:not([hidden]){animation:achIn .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes achIn{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}60%{opacity:1;transform:translate(-50%,0) scale(1.06)}100%{transform:translate(-50%,0) scale(1)}}
+
+/* Turn and month reports: a dot marks good and bad news. */
+.rep li{position:relative;padding-left:16px}
+.rep li::before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.rep li.good::before{background:var(--good)}
+.rep li.bad::before{background:var(--bad)}
+
+/* Achievements on the results screen: earned ones stand out, the rest step back. */
+.ach div.no{opacity:.62;border-style:dashed}
+.ach div.no b{color:var(--mute)}
+.tick{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--me);color:var(--meink);font:700 12px/1 system-ui,sans-serif;font-style:normal;vertical-align:2px}
+.ach div.got{animation:accIn .4s ease both}
+.ltiles b span{font:inherit;color:inherit}
+
+/* "Top story" badge: pulses a few times to draw the eye, then rests. */
+.hotb{animation-iteration-count:3}
+
+/* End turn / End month: a soft glow once every slot is booked, so the next step is obvious. */
+.btn.me.ready{animation:readyGlow 2.2s ease-in-out infinite}
+@keyframes readyGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--me) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--me) 0%,transparent)}}
+
+/* Title map: states fill in from east to west, the order polls close. */
+.usmap .sweep{animation:tsweep .7s ease-out backwards}
+@keyframes tsweep{from{fill:var(--land);opacity:.35}}
+
+/* Election night: a called state flashes, and the tallies bump as they change. */
+.usmap .callfx{animation:callfx .9s ease-out}
+@keyframes callfx{0%{filter:brightness(1.9) saturate(1.2);stroke:#fff;stroke-width:2.5px}100%{filter:none}}
+.evnums b.bump{animation:evBump .5s ease-out}
+@keyframes evBump{40%{transform:scale(1.08)}}
+.evnums b{transform-origin:left bottom}
+.evnums div:nth-child(2) b{transform-origin:center bottom}
+.evnums div:nth-child(3) b{transform-origin:right bottom}
+.evban .banner{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+
+@media (prefers-reduced-motion:reduce){.btn.me.ready{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--me) 45%,transparent)}}

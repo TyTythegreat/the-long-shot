@@ -180,7 +180,7 @@ legend{font-weight:600;margin-bottom:8px;padding:0}
 .legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .dchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-top:4px}
 .dchip{border:0;border-radius:6px;padding:3px 8px;font:700 13px var(--disp);cursor:pointer;min-height:30px;background:var(--land)}
-.desk{border:1px solid var(--line);border-radius:18px;padding:14px 16px 18px;position:sticky;top:150px;max-height:calc(100vh - 166px);overflow:auto;background:var(--bg)}
+.desk{border:1px solid var(--line);border-radius:18px;padding:14px 16px 18px;position:sticky;top:calc(var(--hudh,132px) + 18px);max-height:calc(100vh - var(--hudh,132px) - 34px);overflow:auto;background:var(--bg)}
 .review{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;background:var(--panel)}
 .review summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);align-items:baseline;list-style:none}
 .review summary::-webkit-details-marker{display:none}
@@ -330,7 +330,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
  .htop .hstats{grid-column:1/-1;order:5}
  .race{order:6;grid-column:1/3;width:auto}
  .htop #bEnd{order:7;grid-column:3/-1;justify-self:end}
- .desk{top:200px;max-height:calc(100vh - 216px)}
 }
 @media (max-width:980px){
  .ggrid,.lower,.ngrid,.rgrid{grid-template-columns:minmax(0,1fr)}
@@ -557,6 +556,52 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .choice.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--me)}
 @media (prefers-reduced-motion:reduce){.hgear:hover{transform:none}}
 @media (max-width:640px){.hgear{width:34px;height:34px;margin-left:0}.hgear svg{width:19px;height:19px}}
+/* ===== Final polish ===== */
+
+/* Toasts move to the top while a dialog is open, so they never cover its buttons. */
+body:has(#modal:not([hidden])) .toast{bottom:auto;top:18px}
+body:has(#modal:not([hidden])) .toast:not([hidden]){animation-name:toastDrop}
+@keyframes toastDrop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast.ach{display:flex;align-items:center;gap:8px;background:var(--me);color:var(--meink);padding:11px 20px 11px 14px}
+.toast.ach svg{width:20px;height:20px;flex:none}
+.toast.ach:not([hidden]){animation:achIn .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes achIn{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}60%{opacity:1;transform:translate(-50%,0) scale(1.06)}100%{transform:translate(-50%,0) scale(1)}}
+
+/* Turn and month reports: a dot marks good and bad news. */
+.rep li{position:relative;padding-left:16px}
+.rep li::before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.rep li.good::before{background:var(--good)}
+.rep li.bad::before{background:var(--bad)}
+
+/* Achievements on the results screen: earned ones stand out, the rest step back. */
+.ach div.no{opacity:.62;border-style:dashed}
+.ach div.no b{color:var(--mute)}
+.tick{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--me);color:var(--meink);font:700 12px/1 system-ui,sans-serif;font-style:normal;vertical-align:2px}
+.ach div.got{animation:accIn .4s ease both}
+.ltiles b span{font:inherit;color:inherit}
+
+/* "Top story" badge: pulses a few times to draw the eye, then rests. */
+.hotb{animation-iteration-count:3}
+
+/* End turn / End month: a soft glow once every slot is booked, so the next step is obvious. */
+.btn.me.ready{animation:readyGlow 2.2s ease-in-out infinite}
+@keyframes readyGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--me) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--me) 0%,transparent)}}
+
+/* Title map: states fill in from east to west, the order polls close. */
+.usmap .sweep{animation:tsweep .7s ease-out backwards}
+@keyframes tsweep{from{fill:var(--land);opacity:.35}}
+
+/* Election night: a called state flashes, and the tallies bump as they change. */
+.usmap .callfx{animation:callfx .9s ease-out}
+@keyframes callfx{0%{filter:brightness(1.9) saturate(1.2);stroke:#fff;stroke-width:2.5px}100%{filter:none}}
+.evnums b.bump{animation:evBump .5s ease-out}
+@keyframes evBump{40%{transform:scale(1.08)}}
+.evnums b{transform-origin:left bottom}
+.evnums div:nth-child(2) b{transform-origin:center bottom}
+.evnums div:nth-child(3) b{transform-origin:right bottom}
+.evban .banner{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+
+@media (prefers-reduced-motion:reduce){.btn.me.ready{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--me) 45%,transparent)}}
 </style>
 </head>
 <body>
@@ -564,9 +609,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <section id="title" class="screen on">
  <div class="band">
   <div class="ttop">
-   <h1>The Long Shot<em>A third-party run for president, 2028</em></h1>
+   <h1>The Long Shot<em>Build a third party, from 2028 on</em></h1>
    <div>
-    <p class="lede">Voters are fed up with both parties. Found a new one, get your name on fifty ballots, fight your way onto the debate stage, and try to break the two-party map on November 7, 2028.</p>
+    <p class="lede">Voters are fed up with both parties. Found a new one, fight for fifty ballot lines and a place on the 2028 debate stage, then run the party for as many elections as it takes to break the two-party map.</p>
     <div class="row"><button id="bNew" class="btn big me">Found a new party</button><button id="bCont" class="btn big" hidden>Continue</button><button id="bHow" class="btn">How it works</button></div>
    </div>
   </div>
@@ -1207,7 +1252,7 @@ const ICONS={
  shield:'<path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="currentColor"/><path d="M11 15l4 4 7-8" stroke="var(--me)" stroke-width="2.6" fill="none"/>',
  sun:'<circle cx="16" cy="16" r="6.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M16 2.5v4M16 25.5v4M2.5 16h4M25.5 16h4M6.5 6.5l2.8 2.8M22.7 22.7l2.8 2.8M6.5 25.5l2.8-2.8M22.7 9.3l2.8-2.8"/></g>'
 };
-const AI={gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',fill:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>',trophy:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',census:'<path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/><path d="M2.5 20h19"/>',rally:'<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',town:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.5 1.4-4.5 3.5-4.5s3.5 2 3.5 4.5"/>',fund:'<circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1.2-1.7-2-3-2-1.7 0-3 1-3 2.5S10.3 12 12 12s3 .9 3 2.5S13.7 17 12 17c-1.4 0-2.6-.8-3-2M12 5.5v13"/>',media:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/>',speech:'<path d="M6 9h12l-1.5 12h-9zM9 9V6h6v3M4 9h16"/>',prep:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>',endorse:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',ads:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 3l3 3 3-3"/>',fo:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',pet:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8 10h8M8 14h8M8 18h5"/>',news:'<rect x="3" y="5" width="15" height="15" rx="1"/><path d="M18 9h3v9a2 2 0 01-4 0M6 9h9M6 13h9M6 16h6"/>',debate:'<path d="M3 5h11v7H8l-3 3v-3H3zM14 9h7v7h-2v3l-3-3h-2"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const AI={gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',fill:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>',trophy:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',census:'<path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/><path d="M2.5 20h19"/>',rally:'<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',town:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.5 1.4-4.5 3.5-4.5s3.5 2 3.5 4.5"/>',fund:'<circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1.2-1.7-2-3-2-1.7 0-3 1-3 2.5S10.3 12 12 12s3 .9 3 2.5S13.7 17 12 17c-1.4 0-2.6-.8-3-2M12 5.5v13"/>',media:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/>',speech:'<path d="M4.5 9l15-3v3.5l-15 3z"/><path d="M12 11v9M7.5 20.5h9M9 3.5h3"/>',gavel:'<path d="M13.5 3.5l6 6-2.5 2.5-6-6z"/><path d="M12.2 7.8L4.6 15.4a1.6 1.6 0 002.3 2.3l7.6-7.6"/><path d="M12 20.5h8.5"/>',prep:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>',endorse:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',ads:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 3l3 3 3-3"/>',fo:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',pet:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8 10h8M8 14h8M8 18h5"/>',news:'<rect x="3" y="5" width="15" height="15" rx="1"/><path d="M18 9h3v9a2 2 0 01-4 0M6 9h9M6 13h9M6 16h6"/>',debate:'<path d="M3 5h11v7H8l-3 3v-3H3zM14 9h7v7h-2v3l-3-3h-2"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${AI[k]||AI.news}</svg>`;
 const icon=k=>`<svg viewBox="0 0 32 32" aria-hidden="true">${ICONS[k]||ICONS.star}</svg>`;
 /* 2028 nominees, drawn with weights from late-2026 primary polling and prediction markets (no major candidate had declared yet). */
@@ -1954,7 +1999,7 @@ function finalize(rep,m0,p0,next){
  openModal(`<p class="kick">${fd(tStart(done))} – ${fd(tEnd(done))}, ${CY()}</p><h2 id="mtitle">${G.phase==='eday'?'The campaign is over':'Turn report'}</h2>
   <div class="big3"><div><span>You</span><b>${pct(G.poll)}</b><span class="${dp>=0?'good':'bad'}">${dp>=0?'+':'−'}${Math.abs(dp*100).toFixed(1)} pts</span></div><div><span>${esc(oppN('D'))}</span><b style="color:var(--dem)">${pct(G.pollD)}</b></div><div><span>${esc(oppN('R'))}</span><b style="color:var(--rep)">${pct(G.pollR)}</b></div></div>
   <p>Funds: ${money(m0)} → <b>${money(G.money)}</b> · Volunteers ${comma(G.vol)} · Name recognition ${pct(G.N,0)}</p>
-  <ul class="rep">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <ul class="rep">${repList(rep)}</ul>
   ${up.length?`<p class="warn">Ballot deadlines next turn: ${up.map(s=>`${esc(s.name)} (${fd(dlDate(s))})`).join(', ')}</p>`:''}
   <div class="row" style="justify-content:flex-end"><button class="btn me big" id="mNext">${G.phase==='eday'?'Go to election night':'Next turn'}</button></div>`);
  $('#mNext').onclick=()=>{closeModal();if(G.phase==='eday')startNight();else{renderGame();scrollTo({top:0,behavior:'smooth'})}next()}}
@@ -2040,7 +2085,7 @@ ORG_ACTIONS.add({id:'train',ico:'prep',label:'Train a candidate',ap:1,cost:()=>.
  qlabel:q=>{const c=W.parties.P.bench.find(c=>c.id===q.cid);return`Train ${c?c.name:'a candidate'}`},
  run(w,q,rep){const c=w.parties.P.bench.find(c=>c.id===q.cid);if(!c)return;if(c.q<10)c.q++;rep.push(`${c.name} finished candidate training (quality ${c.q}/10).`)}});
 /* The convention happens at once (it opens the platform editor), so it is not queued. */
-ORG_ACTIONS.add({id:'convention',ico:'speech',label:'Policy convention',immediate:true,ap:2,cost:()=>1,
+ORG_ACTIONS.add({id:'convention',ico:'gavel',label:'Policy convention',immediate:true,ap:2,cost:()=>1,
  sub:w=>convReady(w)?'Change up to 3 positions without a flip-flop penalty · $1M':`Next possible in ${12-(hqIndex(w.hq)-w.hq.lastConv)} months`});
 const convReady=(w=W)=>hqIndex(w.hq)-w.hq.lastConv>=12;
 
@@ -2921,7 +2966,7 @@ function voteEvent(w,ch){const b=billFor(w,ch),k=b.k,o=orgOf(w),sen=myHolders(w)
     return`The ${PNAME[b.sp]} leaders take your amendments. The bill passes, closer to your platform, and the party gets the credit.`}
    o.reputation-=2;o.unity-=1;recordAct(w,`${room}: talks on ${b.name} collapsed`);return'Talks collapse. The bill dies, and both parties blame you.'}});
  ch1.push({t:'Let each member decide',h:'Avoids a fight; looks disorganized',fx:()=>{o.unity-=2;recordAct(w,`${room}: split its votes on ${b.name}`);return'Your members split. Commentators wonder what the party stands for.'}});
- return{k:`Key vote · ${room}`,ic:'speech',title:`${room} vote: ${b.name.replace(/^the /,'The ')}`,
+ return{k:`Key vote · ${room}`,ic:'gavel',title:`${room} vote: ${b.name.replace(/^the /,'The ')}`,
   body:`${esc(b.text)}. ${FIT_TXT[b.fit]} The ${room} is ${k.D} D, ${k.R} R and ${k.P} yours.${k.pivotal?' <b>Neither party has a majority without you: your votes decide it.</b>':' The majority can pass it without you, but how your members vote is on the record.'} How do ${who.charAt(0).toLowerCase()+who.slice(1)} vote?`,choices:ch1}}
 
 /* ===== Governors ===== */
@@ -2937,7 +2982,7 @@ const OFFICE_EVENTS=[
   make:w=>{const k=chamber(w,'house'),o=orgOf(w),P=w.parties.P,ax=axesOf(P.platform),near=dist(ax,PARTY.D)<dist(ax,PARTY.R)?'D':'R';P.speakerY=w.hq.y;
    const back=p=>()=>{P.partner=p;P.partnerUntil=w.hq.y+2;o.reputation+=1;o.unity+=p===near?1:-5;recordAct(w,`House: elected the ${PNAME[p]} Speaker`);
     return`Your votes elect the ${PNAME[p]} leader Speaker. ${p===near?'Members accept the choice.':'Many members are unhappy to prop up the party furthest from your platform.'} ${PNAME[p]} leaders will deal with you more readily for two years.`};
-   return{k:'The House',ic:'speech',title:'Who will be Speaker?',
+   return{k:'The House',ic:'gavel',title:'Who will be Speaker?',
     body:`The new House is ${k.D} D, ${k.R} R and ${k.P} yours. Nobody reaches 218 without your members, and the House can't open until it elects a Speaker.`,choices:[
     {t:'Back the Democrat',h:'A working partner for two years',fx:back('D')},
     {t:'Back the Republican',h:'A working partner for two years',fx:back('R')},
@@ -3454,10 +3499,12 @@ const legacyRank=s=>[...LEGACY_RANKS].reverse().find(r=>s>=r[0]);
 /* Check every achievement; returns the newly unlocked ones. */
 function checkLegacy(w,quiet){const L=ensureLegacy(w),i=w.hq?hqIndex(w.hq):0,got=[];
  for(const a of LEGACY_ACH)if(L.ach[a.id]==null){let ok=false;try{ok=!!a.chk(w)}catch(e){ok=false}if(ok){L.ach[a.id]=i;got.push(a)}}
- if(!quiet)for(const a of got){hqNews(`Achievement: ${a.n}. ${a.d}.`,'good',w);toast(`Achievement unlocked: ${a.n}`)}
+ if(!quiet)for(const a of got){hqNews(`Achievement: ${a.n}. ${a.d}.`,'good',w);toast(`Achievement unlocked: ${a.n}`,'ach')}
  return got}
 addOrgPhase({id:'legacy',run(w,rep){const L=ensureLegacy(w);L.acc=+(L.acc+officeRate(w)).toFixed(3);
  const got=checkLegacy(w);if(got.length)rep.push(`Achievement${got.length>1?'s':''}: ${got.map(a=>a.n).join(', ')}.`)}},{after:'census'});
+/* What the founding campaign already earned counts from the first month at headquarters. */
+Hooks.on('hq:start',w=>{const got=checkLegacy(w,true);if(got.length)hqNews(`Achievements from the ${w.hq.y-1} campaign: ${got.map(a=>a.n).join(', ')}. Open Legacy to see them.`,'good',w)},{id:'legacy'});
 /* ===== Modals ===== */
 function openModal(html){$('#mbody').innerHTML=html;$('#modal').hidden=false;const f=$('#mbody button');if(f)f.focus({preventScroll:true})}
 function closeModal(){$('#modal').hidden=true;$('#mbody').innerHTML='';$('#modal .mbox').classList.remove('wide')}
@@ -3468,7 +3515,9 @@ function ask(spec,next){
   $('#mbody .choices').outerHTML=`<p class="res">${esc(out||'')}</p><div class="row" style="justify-content:flex-end"><button class="btn me" id="mNext">Continue</button></div>`;
   $('#mNext').onclick=()=>{closeModal();next()};$('#mNext').focus()})}
 let toastT=0,SILENT=false;
-function toast(msg){if(SILENT)return;let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+function toast(msg,kind){if(SILENT)return;let t=$('.toast');if(!t){t=document.createElement('div');t.setAttribute('role','status');document.body.appendChild(t)}
+ t.className='toast'+(kind?' '+kind:'');if(kind==='ach')t.innerHTML=ico('trophy')+`<span>${esc(msg)}</span>`;else t.textContent=msg;
+ t.hidden=true;void t.offsetWidth;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,kind==='ach'?3600:2200)}
 
 /* ===== Map ===== */
 const LOFF={FL:[16,4],MI:[10,22],LA:[-10,0],CA:[-10,10],ID:[0,16],KY:[6,2],VA:[8,4],WV:[-4,6],NC:[10,0],MN:[-6,8],OK:[10,-2],TX:[6,8],NY:[8,6],TN:[2,2],HI:[-14,-10],AK:[0,0],SC:[4,0],MS:[0,4],AL:[0,4]};
@@ -3511,7 +3560,7 @@ let titleT=0;
 function renderTitle(){
  $('#tmap').innerHTML=mapSVG('tm');const svg=$('#tm');const won=new Set();
  const draw=()=>paint(svg,ab=>{const s=SM[ab];if(won.has(ab))return[mixc('var(--me)',100),darkMe()];const r=s.r>s.d;return[mixc(r?'var(--rep)':'var(--dem)',Math.abs(s.r-s.d)<5?45:75),Math.abs(s.r-s.d)>=5]});
- draw();bindMap(svg,()=>{});
+ draw();titleSweep(svg);bindMap(svg,()=>{});
  const order=['ME','AK','UT','ID','KS','NV','MT','WY','MN','OR','AZ','WA','CO'];let i=0;clearInterval(titleT);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){order.slice(0,6).forEach(a=>won.add(a));draw();return}
  titleT=setInterval(()=>{if(!$('#title').classList.contains('on')){clearInterval(titleT);return}if(i<order.length){won.add(order[i++]);draw()}else{won.clear();i=0;draw()}},900);
@@ -3783,6 +3832,7 @@ function raceBars(){return`<div class="race" aria-label="National polls">
  <div class="rb" style="--c:var(--me)"><span>${esc(G.party.abbr)}</span><i class="thr"><s data-bk="t" data-bw="${Math.min(100,G.poll/.6*100)}"></s></i><b data-cu="pt" data-v="${G.poll}" data-f="p">${pct(G.poll)}</b></div>
  <div class="rb" style="--c:var(--dem)"><span>Democrat</span><i><s data-bk="d" data-bw="${Math.min(100,G.pollD/.6*100)}"></s></i><b data-cu="pd" data-v="${G.pollD}" data-f="p">${pct(G.pollD)}</b></div>
  <div class="rb" style="--c:var(--rep)"><span>Republican</span><i><s data-bk="r" data-bw="${Math.min(100,G.pollR/.6*100)}"></s></i><b data-cu="pr" data-v="${G.pollR}" data-f="p">${pct(G.pollR)}</b></div></div>`}
+const schedFull=()=>slotUsed('c')>=slotMax('c')&&slotUsed('v')>=slotMax('v');
 const pips=k=>`<span class="pips" aria-label="${slotUsed(k)} of ${slotMax(k)} used">${Array.from({length:slotMax(k)},(_,i)=>`<i class="${i<slotUsed(k)?'on':''}"></i>`).join('')}</span>`;
 function renderHUD(){
  const t=G.turn,MILES=milestones(),dts=debateTurns(),dueNow=STATES.filter(s=>G.st[s.ab].status==='pending'&&dlTurn(s)===t&&!qualified(G.st[s.ab],s));
@@ -3791,9 +3841,9 @@ function renderHUD(){
   <div class="count"><b>${daysLeft(t)}</b><small>days to go</small></div>
   <div class="hstats"><div><small>Funds</small><b class="${G.money<0?'bad':''}" data-cu="money" data-v="${G.money}" data-f="money">${money(G.money)}</b></div><div><small>Volunteers</small><b data-cu="vol" data-v="${G.vol}" data-f="comma">${comma(G.vol)}</b></div><div><small>Know your name</small><b data-cu="N" data-v="${G.N}" data-f="p0">${pct(G.N,0)}</b></div><div><small>On the ballot</small><b>${onBallot(G)}/51</b></div>${dueNow.length?`<div class="alert">${dueNow.length} ballot deadline${dueNow.length>1?'s':''} this turn</div>`:''}</div>
   ${raceBars()}
-  <button class="btn me big" id="bEnd">End turn</button></div>
+  <button class="btn me big${schedFull()?' ready':''}" id="bEnd">End turn</button></div>
   <div class="tl" aria-label="Campaign calendar">${Array.from({length:TURNS},(_,i)=>`<span class="tls ${i<t?'past':i===t?'now':''}" title="${fd(tStart(i))}${MILES[i]?' · '+MILES[i]:''}">${i===t?`<em>Now${MILES[i]?' · '+MILES[i]:''}</em>`:MILES[i]&&!(dts.includes(i)&&i!==dts[0])?`<em>${MILES[i]}${i===dts[0]&&dts.length>1?'s':''}</em>`:''}</span>`).join('')}</div>`;
- $('#endbar').innerHTML=`<span><b>${money(G.money)}</b> · You ${pips('c')} Mate ${pips('v')}</span><button class="btn me" id="bEnd2">End turn</button>`;
+ $('#endbar').innerHTML=`<span><b>${money(G.money)}</b> · You ${pips('c')} Mate ${pips('v')}</span><button class="btn me${schedFull()?' ready':''}" id="bEnd2">End turn</button>`;
  $('#bEnd').onclick=endTurn;$('#bEnd2').onclick=endTurn;$('#bSet').onclick=()=>openSettings();animNums($('#hud'))}
 const MODES=[['proj','Polls'],['fc',CY()+' forecast'],['you','Your support'],['ballot','Ballot access'],['aware','Name recognition']];
 function renderMap(){
@@ -3930,14 +3980,14 @@ function startNight(){
  const calls=ENT.map(e=>{const r=G.res.ent[e.id],a=[r.t,r.d,r.r].sort((x,y)=>y-x),m=(a[0]-a[1])*100,c=CLOSE[e.st.ab];
   return{id:e.id,at:c+(m>15?0:m>8?.5:m>4?1.5:m>2?3:5.5)+Math.random()*.3+(e.dist?.4:0),m,win:r.win}}).sort((a,b)=>a.at-b.at);
  NIGHT={clock:18.9,calls,i:0,called:{},speed:1,ev:{t:0,d:0,r:0},winner:null,done:false};
- $('#calls').innerHTML='';renderNight();clearInterval(nightT);nightT=setInterval(nightTick,90)}
+ $('#calls').innerHTML='';$('#evbar').innerHTML='';renderNight();clearInterval(nightT);nightT=setInterval(nightTick,90)}
 const clockTxt=h=>{const hh=Math.floor(h),mm=Math.floor((h-hh)*60),d=hh%24,ap=d>=12?'PM':'AM',h12=d%12||12;return`${h12}:${String(mm).padStart(2,'0')} ${ap} ET${hh>=24?' (Wed)':''}`};
 function nightTick(){
- if(!NIGHT||NIGHT.done)return;NIGHT.clock+=.04*NIGHT.speed;let ch=false;
- while(NIGHT.i<NIGHT.calls.length&&NIGHT.calls[NIGHT.i].at<=NIGHT.clock){callOne(NIGHT.calls[NIGHT.i++]);ch=true}
+ if(!NIGHT||NIGHT.done)return;NIGHT.clock+=.04*NIGHT.speed;let ch=false;const fresh=[];
+ while(NIGHT.i<NIGHT.calls.length&&NIGHT.calls[NIGHT.i].at<=NIGHT.clock){fresh.push(NIGHT.calls[NIGHT.i].id);callOne(NIGHT.calls[NIGHT.i++]);ch=true}
  if(NIGHT.i>=NIGHT.calls.length){NIGHT.done=true;clearInterval(nightT);ch=true}
  $('#clock').textContent=clockTxt(Math.min(NIGHT.clock,NIGHT.calls[NIGHT.calls.length-1].at));
- if(ch)renderNight()}
+ if(ch){renderNight();flashCalled($('#nm'),fresh)}}
 function callOne(c){
  NIGHT.called[c.id]=1;NIGHT.ev[c.win]+=EM[c.id].ev;
  const e=EM[c.id],who=c.win==='t'?G.party.abbr:c.win==='d'?'Democrat':'Republican',col=c.win==='t'?'var(--me)':c.win==='d'?'var(--dem)':'var(--rep)';
@@ -3948,10 +3998,16 @@ function callOne(c){
 function renderNight(){
  const N=NIGHT,ev=N.ev,col={t:'var(--me)',d:'var(--dem)',r:'var(--rep)'};
  const nm={t:G.cand.name,d:G.opp.D.name,r:G.opp.R.name};
- $('#evbar').innerHTML=`<div class="evnums"><div><span style="color:var(--dem)">${esc(nm.d)} (D)</span><b>${ev.d}</b></div><div><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b>${ev.t}</b></div><div><span style="color:var(--rep)">${esc(nm.r)} (R)</span><b>${ev.r}</b></div></div>
-  <div class="evtrack"><s style="left:0;width:${ev.d/538*100}%;background:var(--dem)"></s><s style="left:${ev.d/538*100}%;width:${ev.t/538*100}%;background:var(--me)"></s><s style="right:0;left:auto;width:${ev.r/538*100}%;background:var(--rep)"></s><span class="mid"></span></div>
-  <small>270 to win · ${538-ev.d-ev.t-ev.r} electoral votes still uncalled</small>
-  ${N.winner?`<div class="banner" style="color:${col[N.winner]}">Projected winner: ${esc(nm[N.winner])}</div>`:N.done?`<div class="banner">No one has 270. The House will decide.</div>`:''}`;
+ const eb=$('#evbar');
+ if(!eb.querySelector('.evnums'))eb.innerHTML=`<div class="evnums"><div><span style="color:var(--dem)">${esc(nm.d)} (D)</span><b data-k="d">0</b></div><div><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b data-k="t">0</b></div><div><span style="color:var(--rep)">${esc(nm.r)} (R)</span><b data-k="r">0</b></div></div>
+  <div class="evtrack"><s data-k="d" style="left:0;width:0;background:var(--dem)"></s><s data-k="t" style="left:0;width:0;background:var(--me)"></s><s data-k="r" style="right:0;left:auto;width:0;background:var(--rep)"></s><span class="mid"></span></div>
+  <small class="evleft"></small><div class="evban"></div>`;
+ for(const k of['d','t','r'])rollNum(eb.querySelector(`b[data-k="${k}"]`),ev[k]);
+ const w=k=>ev[k]/538*100+'%';eb.querySelector('s[data-k="d"]').style.width=w('d');
+ const st=eb.querySelector('s[data-k="t"]');st.style.left=w('d');st.style.width=w('t');eb.querySelector('s[data-k="r"]').style.width=w('r');
+ eb.querySelector('.evleft').textContent=`270 to win · ${538-ev.d-ev.t-ev.r} electoral votes still uncalled`;
+ const ban=N.winner?`<div class="banner" style="color:${col[N.winner]}">Projected winner: ${esc(nm[N.winner])}</div>`:N.done?`<div class="banner">No one has 270. The House will decide.</div>`:'';
+ const bx=eb.querySelector('.evban');if(bx.dataset.h!==ban){bx.dataset.h=ban;bx.innerHTML=ban}
  paint($('#nm'),ab=>{if(!N.called[ab])return['var(--land)',0];const w=G.res.ent[ab].win;return[mixc(col[w],100),w!=='t'||darkMe()]});
  $('#ndchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const c=N.called[id],w=G.res.ent[id].win;return`<span class="dchip" style="background:${c?mixc(col[w],100):'var(--land)'};color:${c&&(w!=='t'||darkMe())?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
  let V=0,t=0,d=0,r=0;for(const e of ENT){if(e.dist||!N.called[e.id])continue;const x=G.res.ent[e.id];V+=e.votes;t+=x.t*e.votes;d+=x.d*e.votes;r+=x.r*e.votes}
@@ -3989,15 +4045,15 @@ function showResults(){
  const rows=[...ENT].sort((a,b)=>r.ent[b.id].t-r.ent[a.id].t);
  $('#rbody').innerHTML=`<div class="res-top"><p class="kick">${longDate(SEASON.eday)}, ${CY()} · Final results</p><h1>${head}</h1><p class="lede">${sub}</p>
   ${(()=>{const go=goalOf(G),[ok,tx]=go.chk(G,r,winner);return`<div class="goalr ${ok?'ok':'no'}"><span>${ok?'Goal achieved':'Goal missed'}</span><b>${go.n}</b> ${tx}</div>`})()}
-  <div class="big3" style="max-width:760px"><div><span>${esc(nm.d)} (D)</span><b style="color:var(--dem)">${ev.d}</b><span>${pct(pv.d)} of the vote</span></div><div style="border:3px solid var(--me)"><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b>${ev.t}</b><span>${pct(pv.t)} of the vote</span></div><div><span>${esc(nm.r)} (R)</span><b style="color:var(--rep)">${ev.r}</b><span>${pct(pv.r)} of the vote</span></div></div>
+  <div class="big3" style="max-width:760px"><div><span>${esc(nm.d)} (D)</span><b style="color:var(--dem)" data-count="${ev.d}">${ev.d}</b><span>${pct(pv.d)} of the vote</span></div><div style="border:3px solid var(--me)"><span>${esc(nm.t)} (${esc(G.party.abbr)})</span><b data-count="${ev.t}">${ev.t}</b><span>${pct(pv.t)} of the vote</span></div><div><span>${esc(nm.r)} (R)</span><b style="color:var(--rep)" data-count="${ev.r}">${ev.r}</b><span>${pct(pv.r)} of the vote</span></div></div>
   <p class="mute">${comma(r.V*1e6*pv.t)} votes for the ${esc(G.party.name)} · ${stW.length} state${stW.length===1?'':'s'} won${distW.length?` plus ${distW.map(d=>EM[d[0]].short).join(', ')}`:''}${stW.length?`: ${stW.map(s=>s.name).join(', ')}`:''}.</p>${builtHTML()}</div>
   <div class="rgrid"><div><div id="rmap"></div><div class="dchips" id="rdchips"></div>
    <h3 style="margin-top:16px">State by state</h3><small>Sorted by your share of the vote</small><div class="scroll" style="max-height:560px;overflow-y:auto;border-top:1px solid var(--line);margin-top:6px"><table class="stack"><thead><tr><th>State</th><th class="n">EV</th><th class="n">You</th><th class="n">Dem</th><th class="n">Rep</th><th>Winner</th></tr></thead><tbody>${rows.map(e=>{const x=r.ent[e.id];return`<tr><td>${esc(e.name)}</td><td class="n">${e.ev}</td><td class="n" style="font-weight:${x.win==='t'?700:400}">${pct(x.t)}</td><td class="n">${pct(x.d)}</td><td class="n">${pct(x.r)}</td><td>${x.win==='t'?esc(G.party.abbr):x.win==='d'?'Dem':'Rep'}</td></tr>`}).join('')}</tbody></table></div></div>
-  <div><h3>Achievements</h3><div class="ach" style="margin-top:8px">${ACH.map(a=>`<div class="${a[3]?'got':''}"><b>${a[3]?'Earned: ':''}${a[1]}</b>${a[2]}</div>`).join('')}</div>
+  <div><h3>Achievements</h3><div class="ach" style="margin-top:8px">${ACH.map(a=>`<div class="${a[3]?'got':'no'}"><b>${a[3]?'<i class="tick" aria-label="Earned">✓</i>':''}${a[1]}</b>${a[2]}</div>`).join('')}</div>
    <h3 style="margin-top:20px">Best third-party runs in history</h3><small>Share of the national popular vote; electoral votes in brackets</small>
    <div style="margin-top:6px">${hist.map(h=>`<div class="hrow ${h.you?'you':''}"><span>${esc(h.n)}</span><i><s style="width:${h.v/.45*100}%"></s></i><b class="nw">${pct(h.v)} [${h.ev}]</b></div>`).join('')}</div>
-   <div class="row" style="margin-top:20px"><button class="btn me big" id="rNew">Found a new party</button><button class="btn" id="rNight">Replay election night</button></div></div></div>`;
- show('results');scrollTo(0,0);
+   <div class="row" style="margin-top:20px"><button class="btn" id="rNew">Found a new party</button><button class="btn" id="rNight">Replay election night</button></div></div></div>`;
+ show('results');scrollTo(0,0);countUp($('#rbody .big3'));
  $('#rmap').innerHTML=mapSVG('rm');const col={t:'var(--me)',d:'var(--dem)',r:'var(--rep)'};
  paint($('#rm'),ab=>{const w=r.ent[ab].win;return[mixc(col[w],100),w!=='t'||darkMe()]});bindMap($('#rm'),()=>{});
  $('#rdchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const w=r.ent[id].win;return`<span class="dchip" style="background:${mixc(col[w],100)};color:${w!=='t'||darkMe()?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
@@ -4032,8 +4088,8 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
   <div class="count"><b data-cu="hqs" data-v="${s}" data-f="p0">${pct(s,0)}</b><small>national support</small></div>
   <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div><button class="hlegacy" id="hqLeg" title="Your party's legacy and achievements"><small>Legacy</small><b>${ico('trophy')}${legacyScore(w).total}</b></button><button class="hgear" id="hqSet" title="Settings: difficulty" aria-label="Settings">${ico('gear')}</button></div>
   <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTallyShort(ne.rs))}</small>`:''}</div>
-  <button class="btn me big" id="hqEnd">End month</button></div>`;
- $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me" id="hqEnd2">End month</button>`;
+  <button class="btn me big${apUsed()>=HQ_AP?' ready':''}" id="hqEnd">End month</button></div>`;
+ $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me${apUsed()>=HQ_AP?' ready':''}" id="hqEnd2">End month</button>`;
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth();$('#hqLeg').onclick=()=>openLegacy();$('#hqSet').onclick=()=>openSettings()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
@@ -4071,7 +4127,7 @@ function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month${h.queue.lengt
 const signed=(v,f)=>`${v>0?'+':v<0?'−':'±'}${f(Math.abs(v))}`;
 function reviewHTML(h){const r=h.review;if(!r)return'';const pts=Math.abs(r.ds)<.0005?0:r.ds;
  return`<details class="review"><summary><b>${esc(r.label)}</b><span class="${pts>0?'good':pts<0?'bad':''}">Support ${signed(pts,x=>(x*100).toFixed(1)+' pts')}</span><span>Members ${signed(r.dm,comma)}</span><span>Treasury ${signed(r.dt,money)}</span></summary>
-  <ul class="rep">${r.rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}
+  <ul class="rep">${repList(r.rep)}</ul></details>`}
 /* One suggestion for what to do next, in the order a new player needs them. */
 function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan.done?h.plan:null,pp=presPlanFor(w);
  if(o.treasury<.5)return['Money is short. A party fundraiser costs nothing and refills the treasury.','act'];
@@ -4197,6 +4253,49 @@ function openSettings(){
  for(const b of $$('#mbody [data-sdiff]'))b.onclick=()=>{const was=diffKey();setDifficulty(b.dataset.sdiff);if(was!==diffKey())toast(`Difficulty: ${DIFF[diffKey()].n}${camp?'. It shows in the polls from the next turn':''}`);openSettings()};
  const t=$('#sTeam');if(t)t.onclick=()=>{assistOf(G).ballot=!assistOf(G).ballot;save();openSettings()};
  $('#sDone').onclick=()=>{closeModal();if(G&&G.phase==='campaign')renderGame();else if(W&&W.stage==='hq')renderHQ()}}
+/* ===== Final polish: small touches shared by several screens ===== */
+
+/* The side panels stick just below whichever header is showing. The headers change height with the window
+ and their content, so each screen carries its header's height in --hudh (used by .desk in game.css). */
+(()=>{if(typeof ResizeObserver==='undefined')return;
+ const ro=new ResizeObserver(es=>{for(const e of es){const s=e.target.closest('.screen');if(s)s.style.setProperty('--hudh',Math.ceil(e.target.offsetHeight)+'px')}});
+ for(const id of['#hud','#hqhud']){const h=$(id);if(h)ro.observe(h)}})();
+
+/* Turn and month reports: one line for each kind of news rather than one per state, and a mark for good
+ and bad news. */
+const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const REP_MERGE=[
+ {re:/^Field office opened in (.+)\.$/,f:m=>`Field office${m.length>1?'s':''} opened in ${andList(m.map(x=>x[1]))}.`},
+ {re:/^Filing fee paid in (.+)\.$/,f:m=>`Filing fee${m.length>1?'s':''} paid in ${andList(m.map(x=>x[1]))}.`},
+ {re:/^On the ballot in (.+) \((\d+) EV\)\.$/,f:m=>m.length>1?`On the ballot in ${andList(m.map(x=>x[1]))} (${sum(m.map(x=>+x[2]))} EV).`:m[0][0]},
+ {re:/^Fundraiser in (.+) brought in \$([\d.]+)([MK])\.$/,f:m=>m.length>1?`Fundraisers in ${andList(m.map(x=>x[1]))} brought in ${money(sum(m.map(x=>+x[2]*(x[3]==='K'?.001:1))))}.`:m[0][0]}];
+function tidyReport(rep){const out=[],seen=new Map();
+ for(const line of rep){const g=REP_MERGE.find(r=>r.re.test(line));if(!g){out.push(line);continue}
+  if(!seen.has(g)){seen.set(g,{at:out.length,m:[]});out.push(null)}seen.get(g).m.push(line.match(g.re))}
+ for(const[g,v]of seen)out[v.at]=g.f(v.m);return out}
+const REP_BAD=/^Missed|attacking you|co-opted|could not afford|no position on|off the ballot|in debt|scandal|walk(ed)? out/i;
+const REP_GOOD=/^On the ballot|^Endorsement|brought in|opened in|^Your ballot team filed|^You made the case|moved toward you|warms? to it|Achievement/i;
+const repLi=r=>`<li class="${REP_BAD.test(r)?'bad':REP_GOOD.test(r)?'good':''}">${esc(r)}</li>`;
+const repList=rep=>tidyReport(rep).map(repLi).join('');
+
+/* Count a number up from zero once, when a screen first shows it (results, legacy). */
+function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(const el of root.querySelectorAll('[data-count]')){const to=+el.dataset.count,suf=el.dataset.suf||'',dec=+(el.dataset.dec||0),t0=performance.now(),D=900;
+  const step=n=>{const q=Math.min(1,(n-t0)/D),e=1-Math.pow(1-q,3);el.textContent=(to*e).toFixed(dec)+suf;if(q<1)requestAnimationFrame(step)};el.textContent=(0).toFixed(dec)+suf;requestAnimationFrame(step)}}
+
+/* The title map: on load the states fill in from east to west, the order polls close on election night. */
+function titleSweep(svg){if(!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const els=[...svg.querySelectorAll('path.st,.co rect')],xs=els.map(e=>{const b=e.getBBox();return b.x+b.width/2}),lo=Math.min(...xs),hi=Math.max(...xs);
+ els.forEach((e,i)=>{e.style.animationDelay=((hi-xs[i])/(hi-lo||1)*1.1+(i*37%10)/80).toFixed(2)+'s';e.classList.add('sweep')})}
+
+/* Election night: the state just called flashes on the map. */
+function flashCalled(svg,ids){if(!svg)return;for(const id of ids)for(const p of svg.querySelectorAll(`[data-s="${id}"]`)){p.classList.remove('callfx');void p.getBBox();p.classList.add('callfx')}}
+
+/* Roll a number from what it shows now to a new value (election night tallies). */
+function rollNum(el,to){if(!el)return;const from=+el.textContent||0;if(from===to)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}
+ const t0=performance.now(),D=500;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+ const step=n=>{const q=Math.min(1,(n-t0)/D);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* ===== Headquarters: the Rivals tab (roadmap R7, engine/rivals.js) ===== */
 const MOOD_WHY={quiet:'Your party is too small for them to worry about yet.',
  wary:'They\'re watching you, and they\'ll copy your popular ideas.',
@@ -4267,14 +4366,14 @@ function legacyHTML(w,final){const P=w.parties.P,L=ensureLegacy(w),s=legacyScore
  return`<div class="mhead"><span class="evico">${ico('trophy')}</span><p class="kick">${final?'How history remembers you':'Legacy'}</p></div>
   <h2 id="mtitle">${final?`${esc(P.name)}: ${rk[1]}`:rk[1]}</h2>
   <p>${rk[2]} ${final?`The party ran for ${yrs} year${yrs===1?'':'s'} at headquarters${w.hq?`, from ${w.hq.y-yrs} to ${w.hq.y}`:''}.`:''}</p>
-  <div class="ltiles">${LTILE('Legacy score',s.total,nx?`${nx[0]-s.total} to “${nx[1]}”`:'The top rank')}${LTILE('Achievements',s.ach,`${got.length} of ${LEGACY_ACH.length}`)}${LTILE('Time in office',s.office,'Seats held, by the month')}${LTILE('Laws',s.laws,`${(P.wins||[]).length} of your policies`)}${LTILE('Best run',s.best,best?pct(best):'No presidential run yet')}</div>
+  <div class="ltiles">${LTILE('Legacy score',`<span data-count="${s.total}">${s.total}</span>`,nx?`${nx[0]-s.total} to “${nx[1]}”`:'The top rank')}${LTILE('From achievements','+'+s.ach,`${got.length} of ${LEGACY_ACH.length} earned`)}${LTILE('From time in office','+'+s.office,'Seats held, month by month')}${LTILE('From laws','+'+s.laws,`${(P.wins||[]).length} of your policies passed`)}${LTILE('From your best run','+'+s.best,best?`${pct(best)} for president`:'No presidential run yet')}</div>
   <h3 style="margin-top:16px">Timeline</h3>${legacyTimeline(w)}
   ${best?`<h3 style="margin-top:16px">Against the great third-party runs</h3><div style="margin-top:6px">${hist.map(h=>`<div class="hrow ${h.you?'you':''}"><span>${esc(h.n)}</span><i><s style="width:${Math.min(100,h.v/.5*100)}%"></s></i><b>${pct(h.v)}</b></div>`).join('')}</div>`:''}
   <h3 style="margin-top:16px">Achievements · ${got.length} of ${LEGACY_ACH.length}</h3>${got.length?`<div class="ach" style="margin-top:8px">${got.map(achCard(L)).join('')}</div>`:'<p class="mute">None yet. Your first House seat, governor or senator would be a start.</p>'}
   ${left.length?`<details class="lmore"><summary>${left.length} still to earn</summary><div class="ach" style="margin-top:8px">${left.map(achCard(L)).join('')}</div></details>`:''}
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:18px">${final?'<button class="btn" id="lgNew">Start a new party</button><button class="btn me" id="lgClose">Keep playing</button>'
    :`${w.hq?'<button class="btn" id="lgRetire">Retire and see your legacy</button>':''}<button class="btn me" id="lgClose">Close</button>`}</div>`}
-function openLegacy(final){const w=W;if(!w)return;checkLegacy(w,true);openModal(legacyHTML(w,final));const mb=$('#modal .mbox');mb.classList.add('wide');mb.scrollTop=0;
+function openLegacy(final){const w=W;if(!w)return;checkLegacy(w,true);openModal(legacyHTML(w,final));const mb=$('#modal .mbox');mb.classList.add('wide');mb.scrollTop=0;countUp(mb.querySelector('.ltiles'));
  $('#lgClose').onclick=()=>{closeModal();if(SCR==='hq')renderHQ()};
  const n=$('#lgNew');if(n)n.onclick=()=>{closeModal();show('title');renderTitle()};
  const r=$('#lgRetire');if(r)r.onclick=()=>{$('#mbody .row:last-child').outerHTML=`<div class="hqadv" style="margin-top:16px"><b>End your story here?</b> You'll see how history remembers the party. Your save stays, so you can keep playing afterward.

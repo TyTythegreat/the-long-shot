@@ -8,5 +8,7 @@ function ask(spec,next){
   $('#mbody .choices').outerHTML=`<p class="res">${esc(out||'')}</p><div class="row" style="justify-content:flex-end"><button class="btn me" id="mNext">Continue</button></div>`;
   $('#mNext').onclick=()=>{closeModal();next()};$('#mNext').focus()})}
 let toastT=0,SILENT=false;
-function toast(msg){if(SILENT)return;let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+function toast(msg,kind){if(SILENT)return;let t=$('.toast');if(!t){t=document.createElement('div');t.setAttribute('role','status');document.body.appendChild(t)}
+ t.className='toast'+(kind?' '+kind:'');if(kind==='ach')t.innerHTML=ico('trophy')+`<span>${esc(msg)}</span>`;else t.textContent=msg;
+ t.hidden=true;void t.offsetWidth;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,kind==='ach'?3600:2200)}
 

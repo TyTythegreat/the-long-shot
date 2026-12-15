@@ -17,8 +17,8 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
   <div class="count"><b data-cu="hqs" data-v="${s}" data-f="p0">${pct(s,0)}</b><small>national support</small></div>
   <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div><button class="hlegacy" id="hqLeg" title="Your party's legacy and achievements"><small>Legacy</small><b>${ico('trophy')}${legacyScore(w).total}</b></button><button class="hgear" id="hqSet" title="Settings: difficulty" aria-label="Settings">${ico('gear')}</button></div>
   <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTallyShort(ne.rs))}</small>`:''}</div>
-  <button class="btn me big" id="hqEnd">End month</button></div>`;
- $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me" id="hqEnd2">End month</button>`;
+  <button class="btn me big${apUsed()>=HQ_AP?' ready':''}" id="hqEnd">End month</button></div>`;
+ $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me${apUsed()>=HQ_AP?' ready':''}" id="hqEnd2">End month</button>`;
  for(const id of['#hqEnd','#hqEnd2'])$(id).onclick=()=>hqEndMonth();$('#hqLeg').onclick=()=>openLegacy();$('#hqSet').onclick=()=>openSettings()}
 function lastResult(w=W){for(let i=w.history.length-1;i>=0;i--)if(w.history[i].share)return w.history[i];return null}
 function renderHQMap(){const w=W,h=w.hq,o=orgOf(w),lr=lastResult(w);
@@ -56,7 +56,7 @@ function renderHQDesk(){const w=W,h=w.hq,tabs=[['act',`This month${h.queue.lengt
 const signed=(v,f)=>`${v>0?'+':v<0?'−':'±'}${f(Math.abs(v))}`;
 function reviewHTML(h){const r=h.review;if(!r)return'';const pts=Math.abs(r.ds)<.0005?0:r.ds;
  return`<details class="review"><summary><b>${esc(r.label)}</b><span class="${pts>0?'good':pts<0?'bad':''}">Support ${signed(pts,x=>(x*100).toFixed(1)+' pts')}</span><span>Members ${signed(r.dm,comma)}</span><span>Treasury ${signed(r.dt,money)}</span></summary>
-  <ul class="rep">${r.rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}
+  <ul class="rep">${repList(r.rep)}</ul></details>`}
 /* One suggestion for what to do next, in the order a new player needs them. */
 function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan.done?h.plan:null,pp=presPlanFor(w);
  if(o.treasury<.5)return['Money is short. A party fundraiser costs nothing and refills the treasury.','act'];

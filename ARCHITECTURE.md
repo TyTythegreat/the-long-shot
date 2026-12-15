@@ -10,7 +10,8 @@ For the planned releases built on this code, see [ROADMAP.md](ROADMAP.md).
 src/
   index.template.html   page shell: <head>, screen markup, /*@CSS*/ and /*@JS*/ markers
   manifest.json         the CSS and JS files, in load order
-  css/game.css
+  css/game.css          the main stylesheet
+  css/polish.css        finishing touches: toasts, report markers, achievement cards, map and election-night animations
   js/…                  modules (below)
 map-data.json           state outlines, inlined where __MAP__ appears
 build.js                concatenates everything into index.html
@@ -57,7 +58,7 @@ page loads.** Add a new module by creating the file and listing it in the manife
 | engine | legacy.js | Achievements (`LEGACY_ACH`, `checkLegacy`, the `legacy` step in `ORG_PHASES`), office time (`officeRate`), `legacyScore`, ranks (`LEGACY_RANKS`) |
 | engine | presidential.js | Presidential years from the world (2032 on): the major-party nominees (`majorNominees`), your nominee (`presOptions`, `nomineeOf`), the plan (`presPlanFor`, `setNominee`, `presAuto`), federal funds (`fedFunds`), a campaign built from the world (`campaignFromWorld`), the two ways to run it (`launchPres`: party-run through `botTurn` inside the `campaign` `ORG_PHASES` step, or direct control through `goDirect`), and the way back (`hqReturn`, `orgFromCampaign`) |
 | content | events.js | Random events, endorsements, conventions, debates |
-| ui | modals, map, title, setup, desk, game, night, results, hq, settings, elections, rivals, longgame | Screens and widgets (`hq.js`: the headquarters screen, the policy convention and the People tab with officeholders; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `rivals.js`: the Rivals tab; `longgame.js`: the changing-country card, the census map view and the Legacy view with retiring; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign); `settings.js`: the gear button's difficulty and help window, `setDifficulty`) |
+| ui | modals, map, title, setup, desk, game, night, results, hq, settings, polish, elections, rivals, longgame | Screens and widgets (`hq.js`: the headquarters screen, the policy convention and the People tab with officeholders; `elections.js`: the Elections tab and the election-night summary; `presidential.js`: the presidential section of the Elections tab; `rivals.js`: the Rivals tab; `longgame.js`: the changing-country card, the census map view and the Legacy view with retiring; `results.js`: `finalOutcome(g)` decides the winner, including a House contingent election, for any campaign); `settings.js`: the gear button's difficulty and help window, `setDifficulty`; `polish.js`: shared touches: the header height behind sticky side panels, merged turn and month reports with good and bad markers (`repList`), count-ups (`countUp`, `rollNum`), the title-map sweep and election-night call flashes) |
 | app | persistence.js | Save slot, schema and migrations |
 | app | boot.js | Event wiring, resume, test hooks (`window.__LS`) |
 

@@ -16,6 +16,7 @@ function raceBars(){return`<div class="race" aria-label="National polls">
  <div class="rb" style="--c:var(--me)"><span>${esc(G.party.abbr)}</span><i class="thr"><s data-bk="t" data-bw="${Math.min(100,G.poll/.6*100)}"></s></i><b data-cu="pt" data-v="${G.poll}" data-f="p">${pct(G.poll)}</b></div>
  <div class="rb" style="--c:var(--dem)"><span>Democrat</span><i><s data-bk="d" data-bw="${Math.min(100,G.pollD/.6*100)}"></s></i><b data-cu="pd" data-v="${G.pollD}" data-f="p">${pct(G.pollD)}</b></div>
  <div class="rb" style="--c:var(--rep)"><span>Republican</span><i><s data-bk="r" data-bw="${Math.min(100,G.pollR/.6*100)}"></s></i><b data-cu="pr" data-v="${G.pollR}" data-f="p">${pct(G.pollR)}</b></div></div>`}
+const schedFull=()=>slotUsed('c')>=slotMax('c')&&slotUsed('v')>=slotMax('v');
 const pips=k=>`<span class="pips" aria-label="${slotUsed(k)} of ${slotMax(k)} used">${Array.from({length:slotMax(k)},(_,i)=>`<i class="${i<slotUsed(k)?'on':''}"></i>`).join('')}</span>`;
 function renderHUD(){
  const t=G.turn,MILES=milestones(),dts=debateTurns(),dueNow=STATES.filter(s=>G.st[s.ab].status==='pending'&&dlTurn(s)===t&&!qualified(G.st[s.ab],s));
@@ -24,9 +25,9 @@ function renderHUD(){
   <div class="count"><b>${daysLeft(t)}</b><small>days to go</small></div>
   <div class="hstats"><div><small>Funds</small><b class="${G.money<0?'bad':''}" data-cu="money" data-v="${G.money}" data-f="money">${money(G.money)}</b></div><div><small>Volunteers</small><b data-cu="vol" data-v="${G.vol}" data-f="comma">${comma(G.vol)}</b></div><div><small>Know your name</small><b data-cu="N" data-v="${G.N}" data-f="p0">${pct(G.N,0)}</b></div><div><small>On the ballot</small><b>${onBallot(G)}/51</b></div>${dueNow.length?`<div class="alert">${dueNow.length} ballot deadline${dueNow.length>1?'s':''} this turn</div>`:''}</div>
   ${raceBars()}
-  <button class="btn me big" id="bEnd">End turn</button></div>
+  <button class="btn me big${schedFull()?' ready':''}" id="bEnd">End turn</button></div>
   <div class="tl" aria-label="Campaign calendar">${Array.from({length:TURNS},(_,i)=>`<span class="tls ${i<t?'past':i===t?'now':''}" title="${fd(tStart(i))}${MILES[i]?' · '+MILES[i]:''}">${i===t?`<em>Now${MILES[i]?' · '+MILES[i]:''}</em>`:MILES[i]&&!(dts.includes(i)&&i!==dts[0])?`<em>${MILES[i]}${i===dts[0]&&dts.length>1?'s':''}</em>`:''}</span>`).join('')}</div>`;
- $('#endbar').innerHTML=`<span><b>${money(G.money)}</b> · You ${pips('c')} Mate ${pips('v')}</span><button class="btn me" id="bEnd2">End turn</button>`;
+ $('#endbar').innerHTML=`<span><b>${money(G.money)}</b> · You ${pips('c')} Mate ${pips('v')}</span><button class="btn me${schedFull()?' ready':''}" id="bEnd2">End turn</button>`;
  $('#bEnd').onclick=endTurn;$('#bEnd2').onclick=endTurn;$('#bSet').onclick=()=>openSettings();animNums($('#hud'))}
 const MODES=[['proj','Polls'],['fc',CY()+' forecast'],['you','Your support'],['ballot','Ballot access'],['aware','Name recognition']];
 function renderMap(){

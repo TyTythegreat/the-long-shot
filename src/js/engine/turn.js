@@ -98,7 +98,7 @@ function finalize(rep,m0,p0,next){
  openModal(`<p class="kick">${fd(tStart(done))} – ${fd(tEnd(done))}, ${CY()}</p><h2 id="mtitle">${G.phase==='eday'?'The campaign is over':'Turn report'}</h2>
   <div class="big3"><div><span>You</span><b>${pct(G.poll)}</b><span class="${dp>=0?'good':'bad'}">${dp>=0?'+':'−'}${Math.abs(dp*100).toFixed(1)} pts</span></div><div><span>${esc(oppN('D'))}</span><b style="color:var(--dem)">${pct(G.pollD)}</b></div><div><span>${esc(oppN('R'))}</span><b style="color:var(--rep)">${pct(G.pollR)}</b></div></div>
   <p>Funds: ${money(m0)} → <b>${money(G.money)}</b> · Volunteers ${comma(G.vol)} · Name recognition ${pct(G.N,0)}</p>
-  <ul class="rep">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <ul class="rep">${repList(rep)}</ul>
   ${up.length?`<p class="warn">Ballot deadlines next turn: ${up.map(s=>`${esc(s.name)} (${fd(dlDate(s))})`).join(', ')}</p>`:''}
   <div class="row" style="justify-content:flex-end"><button class="btn me big" id="mNext">${G.phase==='eday'?'Go to election night':'Next turn'}</button></div>`);
  $('#mNext').onclick=()=>{closeModal();if(G.phase==='eday')startNight();else{renderGame();scrollTo({top:0,behavior:'smooth'})}next()}}

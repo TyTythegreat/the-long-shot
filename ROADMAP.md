@@ -371,7 +371,7 @@ budgets and scandals. These move reputation, unity and donors.
 ### Ongoing, alongside any release
 - Data refreshes: polls, likely nominees, ballot-access law.
 - Difficulty tuning across multiple cycles.
-- UI polish.
+- UI polish. A first full pass shipped after R9: tidier reports, a sticky panel that follows the header, achievement toasts, an end-turn glow once the schedule is full, and animated election night, title map, results and legacy numbers.
 
 ## Data that will need updating
 

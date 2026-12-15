@@ -49,7 +49,9 @@ const legacyRank=s=>[...LEGACY_RANKS].reverse().find(r=>s>=r[0]);
 /* Check every achievement; returns the newly unlocked ones. */
 function checkLegacy(w,quiet){const L=ensureLegacy(w),i=w.hq?hqIndex(w.hq):0,got=[];
  for(const a of LEGACY_ACH)if(L.ach[a.id]==null){let ok=false;try{ok=!!a.chk(w)}catch(e){ok=false}if(ok){L.ach[a.id]=i;got.push(a)}}
- if(!quiet)for(const a of got){hqNews(`Achievement: ${a.n}. ${a.d}.`,'good',w);toast(`Achievement unlocked: ${a.n}`)}
+ if(!quiet)for(const a of got){hqNews(`Achievement: ${a.n}. ${a.d}.`,'good',w);toast(`Achievement unlocked: ${a.n}`,'ach')}
  return got}
 addOrgPhase({id:'legacy',run(w,rep){const L=ensureLegacy(w);L.acc=+(L.acc+officeRate(w)).toFixed(3);
  const got=checkLegacy(w);if(got.length)rep.push(`Achievement${got.length>1?'s':''}: ${got.map(a=>a.n).join(', ')}.`)}},{after:'census'});
+/* What the founding campaign already earned counts from the first month at headquarters. */
+Hooks.on('hq:start',w=>{const got=checkLegacy(w,true);if(got.length)hqNews(`Achievements from the ${w.hq.y-1} campaign: ${got.map(a=>a.n).join(', ')}. Open Legacy to see them.`,'good',w)},{id:'legacy'});
