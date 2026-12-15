@@ -4,10 +4,10 @@
 const {open}=require('./lib');
 const RUNS=+process.argv[2]||4;
 const ARCHIVE='archive/v1-2028-campaign/index.html';
-const NEW_KEYS=['cycle','wid','recorded'];   // fields the current build adds to G; ignored in the comparison
+const NEW_KEYS=['cycle','wid','recorded','assist'];   // fields the current build adds to G; ignored in the comparison
 function play(cfg){
   const L=window.__LS;L.AUTO=true;
-  const D=L.newDraft();Object.assign(D,{diff:cfg.diff});D.cand.bg=cfg.bg;D.cand.home=cfg.home;
+  const D=L.newDraft();Object.assign(D,{diff:cfg.diff,assist:{ballot:false}});D.cand.bg=cfg.bg;D.cand.home=cfg.home;
   const G=L.newGame(),S=L.STATES,snaps=[];
   const strip=g=>JSON.stringify(g,(k,v)=>NEW.includes(k)?undefined:v);
   const NEW=cfg.NEW;

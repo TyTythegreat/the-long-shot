@@ -1,6 +1,8 @@
 // Party headquarters (roadmap R1): from the 2028 results into the monthly loop, through the UI and in bulk.
 const {open,shot}=require('./lib');
-async function finishCampaign(p){await p.evaluate(()=>{const L=__LS;L.AUTO=true;L.newDraft();L.newGame();for(let t=0;t<18;t++)L.endTurn();L.computeFinal();L.AUTO=false;L.showResults()})}
+// A passive 2028 run as a shortcut to headquarters; the ballot team stays off so the money it would spend on
+// petitions reaches the party treasury, as these checks assume.
+async function finishCampaign(p){await p.evaluate(()=>{const L=__LS;L.AUTO=true;L.newDraft().assist={ballot:false};L.newGame();for(let t=0;t<18;t++)L.endTurn();L.computeFinal();L.AUTO=false;L.showResults()})}
 (async()=>{
   const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
   const {b,p,errs}=await open({seed:42,viewport:{width:1360,height:900}});

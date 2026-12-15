@@ -5,9 +5,11 @@ function pickHot(g){const pool=ISSUES.filter(is=>is.id!==g.hot);let t=pool.reduc
 /* ===== Advisor: one useful suggestion a turn ===== */
 function advice(){const g=G,t=g.turn,su=slotUsed('c'),sm=slotMax('c');
  const due=STATES.filter(s=>g.st[s.ab].status==='pending'&&dlTurn(s)<=t+1&&!qualified(g.st[s.ab],s)&&!g.queue.some(q=>(q.a==='pet'||q.a==='fee')&&q.s===s.ab));
- if(due.length)return{t:`${due.length} ballot deadline${due.length>1?'s close':' closes'} within two weeks (${due.slice(0,4).map(s=>s.ab).join(', ')}${due.length>4?'…':''}). Queue petitions in the Ballot access tab.`,tab:'ballot'};
+ const team=assistOf(g).ballot,need=team?sum(petitionPlan(g,1).map(o=>o.q.cost)):0;
+ if(due.length&&!team)return{t:`${due.length} ballot deadline${due.length>1?'s close':' closes'} within two weeks (${due.slice(0,4).map(s=>s.ab).join(', ')}${due.length>4?'…':''}). Queue petitions in the Ballot tab, or turn on the ballot team there to have it done for you.`,tab:'ballot'};
+ if(due.length&&need>g.money-.5)return{t:`Your ballot team needs about ${money(need)} for ${due.slice(0,4).map(s=>s.ab).join(', ')} this turn and you have ${money(g.money)}. Hold a fundraiser or cut spending, or you lose those states.`,tab:'state'};
  if(g.money<2.5)return{t:'Money is running low. Book a fundraiser in a wealthy state such as CA, NY or TX.',tab:'state'};
- if(t<=2&&onBallot(g)===0&&!g.queue.some(q=>q.a==='pet'))return{t:'Texas closes May 13 and California needs about 219,000 signatures. Start petitioning early; it is the slowest part of a third-party run.',tab:'ballot'};
+ if(t<=2&&!team&&onBallot(g)===0&&!g.queue.some(q=>q.a==='pet'))return{t:'Texas closes May 13 and California needs about 219,000 signatures. Start petitioning early; it is the slowest part of a third-party run.',tab:'ballot'};
  if(t>=6&&t<=13&&(g.poll||0)<.15)return{t:`The debates need 15% nationally, and you're at ${pct(g.poll||0)}. Media tours, national ads and rallies in big states raise your profile fastest.`,tab:'camp'};
  if(t>=6&&t<=13&&ballotEV(g)<270)return{t:`The debates also need ballot access worth 270 electoral votes. You can still reach ${ballotEV(g)}.`,tab:'ballot'};
  const hs=mySup(g,g.hot||'econ');
@@ -16,7 +18,7 @@ function advice(){const g=G,t=g.turn,su=slotUsed('c'),sm=slotMax('c');
  if(adv&&t>=1&&su<sm&&!g.queue.some(q=>q.a==='speech'))return{t:`Your core issue, ${IM[adv].n.toLowerCase()}, has ${Math.round(mySup(g,adv))}% support. Make the case: each speech wins people over and pulls nearby voter groups toward you.`,tab:'camp'};
  if(gapsOf(g).length&&!g.gapAd&&g.money>8&&t>=3)return{t:`You keep ${gapsOf(g).length} promise${gapsOf(g).length>1?'s':''} the major parties broke. Broken-promise ads (National tab) double that appeal for three turns.`,tab:'camp'};
  if(t>=8&&!STATES.some(s=>g.st[s.ab].fo))return{t:'Field offices build support every turn and turn out your voters on Election Day. Open some in your best states.',tab:'state'};
- if(su<sm)return{t:`Your candidate has ${sm-su} open slot${sm-su>1?'s':''} this turn. Click a state on the map to hold a rally or town hall there.`,tab:'state'};
+ if(su<sm)return{t:`Your candidate has ${sm-su} open slot${sm-su>1?'s':''} this turn. Click a state on the map to hold a rally or town hall there, or press Fill my schedule.`,tab:'state'};
  return{t:'Ready when you are. End the turn to see how your plan plays out.',tab:null}}
 /* ===== Platform tab and mid-campaign revisions ===== */
 function deskPlat(){const g=G,ax=axesOf(g),gp=gapsOf(g),can=g.revTurn!==g.turn;

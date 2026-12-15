@@ -27,6 +27,7 @@ described in [ARCHITECTURE.md](ARCHITECTURE.md).
 | R6 Party politics ✅ | Factions, internal primaries, defections, alliances and fusion voting |
 | R7 Living rivals ✅ | The two major parties respond to you every month (rival third parties left out for now) |
 | R8 The long game ✅ | Census changes, shifting voter groups, endless mode, legacy score and achievements |
+| R9 Difficulty pass ✅ | A ballot team that files petitions, Fill my schedule, and difficulty you can change any time, also after 2028 |
 
 ## How every release works
 
@@ -334,6 +335,38 @@ budgets and scandals. These move reputation, unity and donors.
 > Balance: the census and the drifting electorate change little in the 2030s. Strong simulated parties take
 >   30 to 60 House seats in the 2034 midterm (no longer the 120 to 170 seen after R5), and about 100 to 180
 >   by the 2050s at 33–35% support.
+
+### R9 — Difficulty pass — **done**
+> Why: a simulated first-time player (rallies in big states, a fundraiser when money runs low, petitions only
+> when warned, nothing else) took about 10% of the vote and no states on Realistic: it missed a third of the
+> ballots, never made the debates, and had no way to learn why.
+> Shipped:
+> - **The ballot team:** files petitions for each state about a month before its deadline, when you end the
+>   turn. It saves for deadlines that are close and, short of money, files with a thinner cushion. On for new
+>   campaigns (a choice in setup, the Ballot tab and settings); a save from before R9 starts with it off and the
+>   advisor offers it.
+> - **Fill my schedule:** one button books every open slot the way a steady campaign would: a fundraiser
+>   when money runs low, debate prep when a debate is near and you can make the stage, the top story when
+>   your stance is popular, media tours, then rallies and town halls in your best states; the running mate
+>   rallies or raises money; with money to spare, light ads in up to two states and up to three field
+>   offices a turn. It leaves room for petitions that are due and books nothing a second time. It does not
+>   make the case for unpopular positions or plan the debates: that is the player's craft.
+> - **Difficulty any time:** a gear button in the campaign and at headquarters. The setting now also shapes
+>   the years after the first campaign: Perot moment (your candidates ×1.07, income ×1.25, rival threat ×0.8),
+>   Realistic (unchanged), Duopoly (×0.94, ×0.85, ×1.15). Later campaigns take the world's setting.
+>   Perot moment is labelled as the best choice for a first game.
+> No save schema change (both new fields default sensibly when missing); `tests/assist.test.js`.
+> Balance (6 simulated 2028 campaigns per line):
+>
+> | Simulated first-time player | Perot moment | Realistic | Duopoly |
+> |---|---|---|---|
+> | No help (before R9) | 12–20%, rarely a state | 6–11%, no states, up to a third of ballots missed | ~7% |
+> | Ballot team only | 21–25%, a state or two | 11–13%, on every ballot, no states | ~7% |
+> | Ballot team + Fill my schedule every turn | ~34%, 140–150 EV | ~30%, 50–70 EV, all three debates | ~15%, no states |
+>
+> A skilled player still does better on Realistic (about 30–32% and 105–140 EV). Over several elections
+> (two simulated parties per setting, steady but unspectacular play at headquarters) the first White House
+> win came in 2032 on Perot moment, 2036–2040 on Realistic, and not by 2040 on Duopoly.
 
 ### Ongoing, alongside any release
 - Data refreshes: polls, likely nominees, ballot-access law.

@@ -8,7 +8,7 @@ const RUNS = +process.argv[2] || 6;
   const out = await p.evaluate(([RUNS,MODE,SPEECH,CF,DNA]) => {
     const L = window.__LS; L.AUTO = true; if(window.__NP)window.persuade=()=>({s0:50,s1:50,moved:[],a:'e'});
     function play(diff, bg, home, skill) {
-      const D = L.newDraft(); D.diff = diff; D.cand.bg = bg; D.cand.home = home; if(MODE){fillFrom(D,MODE)} if(DNA){Object.assign(D.dna,JSON.parse(JSON.stringify(DNA)))} L.newGame();
+      const D = L.newDraft(); D.diff = diff; D.assist = { ballot: false }; D.cand.bg = bg; D.cand.home = home; if(MODE){fillFrom(D,MODE)} if(DNA){Object.assign(D.dna,JSON.parse(JSON.stringify(DNA)))} L.newGame();
       const G = L.G; const S = L.STATES;
       const target = () => S.filter(s => G.st[s.ab].status !== 'off').map(s => ({ s, v: (G.st[s.ab].poll.t) * (1 + s.ev / 20) })).sort((a, b) => b.v - a.v).map(o => o.s);
       for (let t = 0; t < 18; t++) {

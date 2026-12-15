@@ -52,6 +52,7 @@ function renderSetup(){
  if(D.step===4)f.innerHTML=dnaHTML();
  if(D.step===5)f.innerHTML=`<h3 style="font-size:30px;margin-bottom:14px">Set the odds</h3>
   <div class="picks">${Object.entries(DIFF).map(([k,v])=>`<button class="card-pick ${k===D.diff?'on':''}" data-diff="${k}"><b>${v.n}</b><p>${v.d}</p></button>`).join('')}</div>
+  <h4>Help</h4><div class="picks"><button class="card-pick ${!D.assist||D.assist.ballot?'on':''}" data-bteam="1"><b>Ballot team ${!D.assist||D.assist.ballot?'on':'off'}</b><p>Files ballot petitions before each state's deadline so you never lose a state to paperwork. Turn it off to manage petitions yourself. You can change this, and the difficulty, any time from the gear button.</p></button></div>
   <h4>Your opponents</h4><div class="picks"><button class="card-pick ${D.opp==='real'?'on':''}" data-opp="real"><b>Likely 2028 field</b><p>Nominees drawn at random from leading contenders in each party, such as JD Vance or Marco Rubio and Gavin Newsom or Josh Shapiro.</p></button><button class="card-pick ${D.opp==='generic'?'on':''}" data-opp="generic"><b>Generic nominees</b><p>"The Democratic nominee" versus "the Republican nominee."</p></button></div>
   ${fd0?`<div class="panel" style="margin-top:14px"><b>Ground rules</b><p class="mute" style="margin:4px 0 0">Headquarters runs month by month from January 2027, three actions a month. Filing for the November 2027 races (Kentucky, Louisiana and Mississippi governors and a Minnesota Senate special) closes at the end of June. Petitions for the 2028 ballot open in July 2027, and the party picks its presidential ticket by the end of February 2028. The 2028 campaign then runs from March, from a December 2026 forecast that moves with the national mood.</p></div>
   <div class="row" style="margin-top:16px"><button class="btn me big" id="fLaunch">Found the party</button></div>`:`<div class="panel" style="margin-top:14px"><b>Ground rules</b><p class="mute" style="margin:4px 0 0">The campaign runs in ${TURNS} two-week turns from ${longDate(tStart(0))} to Election Day, ${longDate(SEASON.eday)}, ${CY()}. The map starts from a December 2026 forecast (2024 results shifted about 4.5 points toward Democrats after their 2026 midterm wave, with extra movement where 2026 swung hardest), state ballot-access rules and deadlines are approximated from 2024 law, and Maine and Nebraska split their electoral votes by district.</p></div>
@@ -157,6 +158,7 @@ function setupClick(e){
  else if(ds.pkadd){const ax=axesOf(D),near=[...BLOCS].sort((a,b)=>dist(ax,a)-dist(ax,b));D.dna.planks.push({t:'',fans:[near[0].id],foe:'',lv:'bold'});bump();renderSetup();const ins=$$('[data-pkt]');if(ins.length)ins[ins.length-1].focus()}
  else if(ds.pkdel!=null){D.dna.planks.splice(+ds.pkdel,1);bump();renderSetup()}
  else if(ds.diff){D.diff=ds.diff;renderSetup()}
+ else if(ds.bteam){D.assist={ballot:!(!D.assist||D.assist.ballot)};renderSetup()}
  else if(ds.opp){D.opp=ds.opp;renderSetup()}
  else if(b.id==='fReroll'){D.vpOpts=genVPs(D.cand.home);D.vpSel=0;D.vpName='';renderSetup()}
  else if(b.id==='fLaunch')launch()}

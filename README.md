@@ -5,7 +5,8 @@ or by jumping into the 2028 presidential campaign, then run the party month by m
 keep its factions together, strike alliances, answer the Democrats and Republicans as they copy your ideas
 and campaign against you, and contest off-year races, midterms and every presidential
 election after, through censuses that redraw the map, as far as you want to go, and see how history
-remembers the party.
+remembers the party. New to it? Pick Perot moment, keep the ballot team on, and use Fill my schedule
+until you find your feet; the gear button changes difficulty at any time.
 
 - **Play:** open `index.html` in a browser (it is the published artifact).
 - **Build:** `node build.js` stitches `src/` into `index.html`.

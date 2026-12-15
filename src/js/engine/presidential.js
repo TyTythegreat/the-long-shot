@@ -56,7 +56,7 @@ function fedFunds(w=W){const lp=lastPres(w);return w.parties.P.org.fedFunding&&l
 const houseControl=w=>Object.fromEntries(STATES.filter(s=>s.ab!=='DC').map(s=>{const o=w.offices['house-'+s.ab];return[s.ab,(o&&o.control)||HOUSE[s.ab]]}));
 
 /* ===== Building a campaign from the world ===== */
-function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,prev=G,n=nomineeOf(pp,w),vp=pp.vpOpts[pp.vp]||pp.vpOpts[0],first=!lastPres(w),diff=(prev&&prev.diff)||w.diff||'normal';
+function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,prev=G,n=nomineeOf(pp,w),vp=pp.vpOpts[pp.vp]||pp.vpOpts[0],first=!lastPres(w),diff=w.diff||(prev&&prev.diff)||'normal';
  setSeason(makeSeason(y,'presidential'));
  const bg=BG[n.bg],A=archOf({dna:P.dna}),Y=styleOf({dna:P.dna}),st={};
  for(const s of STATES){const ch=o.chapters[s.ab]||0;st[s.ab]={lc:ch/100*.12,pers:0,att:0,fo:ch>=60,sig:0,status:hasLine(s.ab,y,w)?'on':'pending',poll:null,visits:0,feePaid:false};if(st[s.ab].status==='pending')st[s.ab].sig=petHave(w,s.ab,y)}
@@ -65,7 +65,7 @@ function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,
  const g={v:1,phase:'campaign',dna:JSON.parse(JSON.stringify(P.dna||DEFDNA)),pk:{},party:{name:P.name,abbr:P.abbr,color:P.color,icon:P.icon,slogan:P.slogan,ideo:P.ideo},
   cand:{name:n.name,bg:bg.id,home:n.home,cha:n.cha,exp:Math.min(10,n.exp+(vp.b.exp||0)),med:n.med,fund:n.fund+(vp.b.fund||0)},
   vp:{name:vp.name,title:vp.title,home:vp.home,b:vp.b,k:vp.k},plat:{...pf.plat},dodge:{...(pf.dodge||{})},pv:2,sigs:JSON.parse(JSON.stringify(pf.sigs||[])),core:[...(pf.core||[])],
-  diff,opp,turn:0,money:+(pp.budget+fed+bg.money*(first?.5*(DIFF[diff]||DIFF.normal).money:.25)+(vp.b.money||0)).toFixed(2),self:(n.prev||n.lead)&&prev&&prev.cand.name===n.name?prev.self||0:0,
+  diff,assist:{ballot:prev&&prev.assist?!!prev.assist.ballot:true},opp,turn:0,money:+(pp.budget+fed+bg.money*(first?.5*(DIFF[diff]||DIFF.normal).money:.25)+(vp.b.money||0)).toFixed(2),self:(n.prev||n.lead)&&prev&&prev.cand.name===n.name?prev.self||0:0,
   vol:Math.round(o.volunteers*.6+400+(vp.b.vol||0)),eth:0,N:n.N,st,dp:{},env:(opp.R.str-opp.D.str)*.8+gauss()*.8,bounce:{D:0,R:0},coopt:rivalCoopt(w),staff:{},queue:[],hist:[],news:[],
   mods:{cons:(A.cons||0)+(Y.cons||0)+winsBonus(w)+(n.inc?(apOf(w.offices.pres.holder)-50)*.0008:0),viab:0},prep:0,endorse:[],flags:{},evUsed:{},bank:{},bankN:0,tab:'state',mode:'proj',sel:n.home,debated:[],
   wid:w.id,cycle:{year:y,kind:'presidential'},lean:forecastFor(y,w).lean,house:houseControl(w),fed,nom:pp.nom};

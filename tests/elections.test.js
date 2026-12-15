@@ -18,9 +18,10 @@ async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(120);i
   await p.check('[data-pc="gov-VA@2029"]');await p.waitForTimeout(150);
   await p.selectOption('[data-pp="gov-VA@2029"]','3');await p.waitForTimeout(100);
   await p.click('[data-msg="ground"]');await p.waitForTimeout(100);
-  await p.$eval('#plB',e=>{e.value='2';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(150);
+  // the budget the party can afford depends on what the 2028 campaign left (its ballot team spends on petitions)
+  const want=await p.$eval('#plB',e=>{const v=Math.min(2,+e.max);e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return +(+e.value).toFixed(1)});await p.waitForTimeout(150);
   const plan=await p.evaluate(()=>{const x=__LS.planFor();return{races:Object.keys(x.races),pri:x.races['gov-VA@2029'].pri,msg:x.msg,budget:x.budget}});
-  ok(plan.races.includes('gov-VA@2029')&&plan.pri===3&&plan.msg==='ground'&&plan.budget===2,'plan edited through the UI '+JSON.stringify(plan));
+  ok(plan.races.includes('gov-VA@2029')&&plan.pri===3&&plan.msg==='ground'&&Math.abs(plan.budget-want)<1e-9&&want>0,'plan edited through the UI '+JSON.stringify(plan));
   await p.screenshot({path:shot('el-plan.png')});
   // Run to filing (end of June) without modals, then check the lock
   await p.evaluate(()=>{const L=__LS;L.AUTO=true;for(let i=0;i<6;i++)L.hqEndMonth();L.AUTO=false;L.showHQ()});

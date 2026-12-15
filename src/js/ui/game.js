@@ -19,7 +19,7 @@ function raceBars(){return`<div class="race" aria-label="National polls">
 const pips=k=>`<span class="pips" aria-label="${slotUsed(k)} of ${slotMax(k)} used">${Array.from({length:slotMax(k)},(_,i)=>`<i class="${i<slotUsed(k)?'on':''}"></i>`).join('')}</span>`;
 function renderHUD(){
  const t=G.turn,MILES=milestones(),dts=debateTurns(),dueNow=STATES.filter(s=>G.st[s.ab].status==='pending'&&dlTurn(s)===t&&!qualified(G.st[s.ab],s));
- $('#hud').innerHTML=`<div class="htop"><div class="pchip"><span class="badge">${icon(G.party.icon)}</span><div><b>${esc(G.party.name)}</b><small>${esc(G.cand.name)} / ${esc(G.vp.name)}</small></div></div>
+ $('#hud').innerHTML=`<div class="htop"><div class="pchip"><span class="badge">${icon(G.party.icon)}</span><div><b>${esc(G.party.name)}</b><small>${esc(G.cand.name)} / ${esc(G.vp.name)}</small></div><button class="hgear" id="bSet" title="Settings: difficulty and help" aria-label="Settings">${ico('gear')}</button></div>
   <div class="date"><b>${fd(tStart(t))} – ${fd(tEnd(t))}, ${CY()}</b><small>Turn ${t+1} of ${TURNS}</small></div>
   <div class="count"><b>${daysLeft(t)}</b><small>days to go</small></div>
   <div class="hstats"><div><small>Funds</small><b class="${G.money<0?'bad':''}" data-cu="money" data-v="${G.money}" data-f="money">${money(G.money)}</b></div><div><small>Volunteers</small><b data-cu="vol" data-v="${G.vol}" data-f="comma">${comma(G.vol)}</b></div><div><small>Know your name</small><b data-cu="N" data-v="${G.N}" data-f="p0">${pct(G.N,0)}</b></div><div><small>On the ballot</small><b>${onBallot(G)}/51</b></div>${dueNow.length?`<div class="alert">${dueNow.length} ballot deadline${dueNow.length>1?'s':''} this turn</div>`:''}</div>
@@ -27,7 +27,7 @@ function renderHUD(){
   <button class="btn me big" id="bEnd">End turn</button></div>
   <div class="tl" aria-label="Campaign calendar">${Array.from({length:TURNS},(_,i)=>`<span class="tls ${i<t?'past':i===t?'now':''}" title="${fd(tStart(i))}${MILES[i]?' · '+MILES[i]:''}">${i===t?`<em>Now${MILES[i]?' · '+MILES[i]:''}</em>`:MILES[i]&&!(dts.includes(i)&&i!==dts[0])?`<em>${MILES[i]}${i===dts[0]&&dts.length>1?'s':''}</em>`:''}</span>`).join('')}</div>`;
  $('#endbar').innerHTML=`<span><b>${money(G.money)}</b> · You ${pips('c')} Mate ${pips('v')}</span><button class="btn me" id="bEnd2">End turn</button>`;
- $('#bEnd').onclick=endTurn;$('#bEnd2').onclick=endTurn;animNums($('#hud'))}
+ $('#bEnd').onclick=endTurn;$('#bEnd2').onclick=endTurn;$('#bSet').onclick=()=>openSettings();animNums($('#hud'))}
 const MODES=[['proj','Polls'],['fc',CY()+' forecast'],['you','Your support'],['ballot','Ballot access'],['aware','Name recognition']];
 function renderMap(){
  $('#mtabs').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}" class="${G.mode===k?'on':''}">${k==='fc'?CY()+' forecast':n}</button>`).join('');
@@ -48,7 +48,8 @@ function renderMap(){
  $('#dchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const p=G.dp[id],f=leadFill(p);return`<button class="dchip" data-s2="${id.slice(0,2)}" style="background:${f[0]};color:${f[1]?'#fff':'var(--ink)'}" title="${EM[id].name}: You ${pct(p.t)}, D ${pct(p.d)}, R ${pct(p.r)}">${EM[id].short}</button>`}).join('')}
 function renderDesk(){
  $('#dtabs').innerHTML=[['state','State'],['camp','National'],['plat','Platform'],['ballot','Ballot'],['plan',`This turn (${G.queue.length})`]].map(([k,n])=>`<button data-tab="${k}" class="${G.tab===k?'on':''}">${n}</button>`).join('');
- const slots=`<div class="slots"><span>Candidate <b>${slotUsed('c')}/${slotMax('c')}</b></span><span>Running mate <b>${slotUsed('v')}/1</b></span><span>Funds <b>${money(G.money)}</b></span></div>`;
+ const open=slotUsed('c')<slotMax('c')||slotUsed('v')<slotMax('v');
+ const slots=`<div class="slots"><span>Candidate <b>${slotUsed('c')}/${slotMax('c')}</b></span><span>Running mate <b>${slotUsed('v')}/1</b></span><span>Funds <b>${money(G.money)}</b></span>${open?`<button class="btn sm fillb" data-fill="1" title="Book every open slot with a sensible plan. You can remove anything in the This turn tab.">${ico('fill')}Fill my schedule</button>`:''}</div>`;
  const adv=advice(),hv=G.hot&&natSup(optOf(G,G.hot));
  const top=`<div class="topline">${G.hot?`<div class="hotl"><span class="hotb">Top story</span> <b>${IM[G.hot].n}</b> <span class="mute">· your stance ${G.dodge&&G.dodge[G.hot]?'none':Math.round(hv)+'%'}</span></div>`:''}<div class="advt"><b>Advisor</b> <span>${esc(adv.t)}</span>${adv.tab&&adv.tab!==G.tab?` <button class="lnk" data-tab="${adv.tab}">Go</button>`:''}</div></div>`;
  const b=$('#dbody');b.innerHTML=slots+top+({state:deskState,camp:deskCamp,plat:deskPlat,ballot:deskBallot,plan:deskPlan}[G.tab])();
@@ -96,6 +97,7 @@ function deskBallot(){
  const queued=ab=>sum(G.queue.filter(q=>q.a==='pet'&&q.s===ab).map(q=>q.n));
  const allCost=sum(pend.map(s=>Math.max(0,s.sig*1.25-G.st[s.ab].sig-queued(s.ab))*cps(s)));
  return`<h3>Ballot access</h3><p>On the ballot in <b>${onBallot(G)}</b> of 51. States on or still possible: <b>${ballotEV(G)}</b> electoral votes. The debates require ballot access worth at least 270.</p>
+  <div class="bteam ${assistOf(G).ballot?'on':''}"><div><b>Ballot team ${assistOf(G).ballot?'on':'off'}</b><small>${assistOf(G).ballot?`Files petitions for each state about a month before its deadline, when you end the turn.${(()=>{const c=sum(petitionPlan(G,1).map(o=>o.q.cost));return c>.001?` Due now: about ${money(c)}.`:''})()}`:'Turn it on and your team files petitions before each deadline, so no state is lost to paperwork.'}</small></div><button class="btn sm ${assistOf(G).ballot?'':'me'}" data-bteam="1">${assistOf(G).ballot?'Turn off':'Turn on'}</button></div>
   <p class="mute">Petitioners cost about $11 per valid signature ($14 in the largest states). Volunteers also gather signatures every turn. Signatures arrive at the end of the turn.</p>
   ${allCost>.001?`<button class="btn" data-allpet="1">Hire petitioners everywhere still short · ${money(allCost)}</button>`:''}
   <div class="scroll" style="margin-top:8px"><table><thead><tr><th>State</th><th class="n">EV</th><th>Deadline</th><th class="n">Progress</th><th>Status</th></tr></thead><tbody>
@@ -116,6 +118,8 @@ function deskClick(e){
  if(ds.ads!=null){setAds(s.ab,+ds.ads);return}
  if(ds.staff){G.staff[ds.staff]=!G.staff[ds.staff];if(!G.staff.mgr){while(slotUsed('c')>slotMax('c')){const i=G.queue.map(q=>q.slot).lastIndexOf('c');dequeue(i)}}renderGame();return}
  if(ds.self){const a=+ds.self;if(G.self>=a){G.self-=a;G.money+=a;G.mods.cons-=.0005*a/10;news(`${G.cand.name} puts another ${money(a)} of personal money into the campaign.`);renderGame()}return}
+ if(ds.fill){const b=fillSchedule();renderGame();fillToast(b);return}
+ if(ds.bteam){assistOf(G).ballot=!assistOf(G).ballot;save();renderDesk();toast(G.assist.ballot?'Your ballot team will file petitions before each deadline':'Ballot team off. Petitions are up to you');return}
  if(ds.allpet){for(const x of STATES){const y=G.st[x.ab];if(y.status!=='pending'||FEE[x.ab])continue;const q=sum(G.queue.filter(q=>q.a==='pet'&&q.s===x.ab).map(q=>q.n));const n=Math.ceil(x.sig*1.25-y.sig-q);if(n>0){const c=n*cps(x);if(c>G.money){toast('Ran out of money partway through');break}G.money-=c;G.queue.push({a:'pet',s:x.ab,n,cost:c})}}renderGame();return}
  const a=ds.act;if(!a)return;
  if(a==='rally'||a==='town'||a==='fund')enqueue({a,s:s.ab,slot:ds.slot});

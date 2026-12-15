@@ -30,7 +30,7 @@ function rivalLog(w,p,x,k='info'){const r=w.rivals[p];r.log.unshift({i:hqIndex(w
 /* Share of your voters who would otherwise vote for party p (from the parties' original positions, so a party
  moving toward you doesn't feed on itself). */
 function fromOf(w,p){const ax=axesOf(w.parties.P.platform),dD=dist(ax,PARTY0.D),dR=dist(ax,PARTY0.R),fR=clamp(dD/(dD+dR+.01),.15,.85);return p==='R'?fR:1-fR}
-const threatOf=(w,p)=>clamp(clamp((hqStanding(w)-.06)/.24,0,1)*(.35+1.3*fromOf(w,p)),0,1);
+const threatOf=(w,p)=>clamp(clamp((hqStanding(w)-.06)/.24,0,1)*(.35+1.3*fromOf(w,p))*diffHQ(w).threat,0,1);
 function rivalMood(w,p){const t=threatOf(w,p);if(favorOf(w,p)>=3&&t<.8)return'court';return t>=.45?'hostile':t>=.15?'wary':'quiet'}
 const MOOD_TXT={hostile:'Hostile',wary:'Wary',quiet:'Ignoring you',court:'Courting you'};
 const holdsPower=(w,p)=>{const pr=w.offices.pres&&w.offices.pres.holder,h=chamber(w,'house').ctl,s=chamber(w,'senate').ctl;return pr&&pr.party===p?h===p||s===p:h===p&&s===p};

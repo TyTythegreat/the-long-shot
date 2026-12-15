@@ -27,6 +27,8 @@ RACE_MODS.add({id:'chapter',t:(r,c)=>.6+c.ch*.008});
 RACE_MODS.add({id:'candidate',t:(r,c)=>.72+c.q*.055});
 RACE_MODS.add({id:'spending',t:(r,c)=>.7+.6*(1-Math.exp(-c.spend/c.need))});
 RACE_MODS.add({id:'reputation',t:(r,c)=>.8+c.rep/250});
+/* The difficulty setting, once the party runs its own races. */
+RACE_MODS.add({id:'difficulty',t:(r,c,w)=>diffHQ(w).race});
 RACE_MODS.add({id:'message',t:(r,c,w)=>MSG[c.msg]?MSG[c.msg].mult(r,w,c):1});
 /* If the party holds the White House, the midterm curse falls on it. */
 RACE_MODS.add({id:'presParty',t:(r,c)=>c.presP&&electionKind(r.year)!=='presidential'?.72+(c.presAp??50)/400:1});

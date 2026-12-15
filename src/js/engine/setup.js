@@ -16,7 +16,7 @@ function newGame(){
  const A=archOf(D),Y=styleOf(D);
  G={v:1,phase:'campaign',dna:JSON.parse(JSON.stringify({...DEFDNA,...D.dna,region:dnaRegion(D),planks:planksOf(D)})),pk:{},party:{name:D.party.name.trim()||'Independent Party',abbr:abbrOf(D.party),color:D.party.color,icon:D.party.icon,slogan:D.party.slogan.trim(),ideo:(D.party.ideo||'').trim()||ideoName(axesOf(D))},
   cand:{name:D.cand.name.trim()||'Your candidate',bg:bg.id,home:D.cand.home,cha:Math.min(10,bg.cha+(A.cha||0)),exp:bg.exp+(vp.b.exp||0),med:Math.min(10,bg.med+(A.med||0)),fund:bg.fund+(vp.b.fund||0)},
-  vp:{name:D.vpName.trim()||vp.name,title:vp.title,home:vp.home,b:vp.b,k:vp.k},plat:{...D.plat},dodge:{...D.dodge},pv:2,sigs:D.sigs.filter(x=>x.t.trim()).map(x=>({...x,t:x.t.trim()})),core:[...D.core],diff:D.diff,opp,turn:0,
+  vp:{name:D.vpName.trim()||vp.name,title:vp.title,home:vp.home,b:vp.b,k:vp.k},plat:{...D.plat},dodge:{...D.dodge},pv:2,sigs:D.sigs.filter(x=>x.t.trim()).map(x=>({...x,t:x.t.trim()})),core:[...D.core],diff:D.diff,assist:{ballot:D.assist?!!D.assist.ballot:true},opp,turn:0,
   money:(bg.money*df.money+(vp.b.money||0))*(A.money||1)+(A.money0||0),self:bg.self,vol:Math.round((400*(bg.volM||1)+(vp.b.vol||0))*(A.vol||1)),eth:0,N:clamp(bg.N+(A.N||0)+(Y.N||0),.03,.6),st,dp:{},
   env:(opp.R.str-opp.D.str)*.8+gauss()*.8,bounce:{D:0,R:0},sal:coreSal(D),coopt:{},staff:{},queue:[],hist:[],news:[],mods:{cons:(A.cons||0)+(Y.cons||0),viab:0},
   prep:0,endorse:[],flags:{},evUsed:{},bank:{},bankN:0,tab:'state',mode:'proj',sel:D.cand.home,debated:[]};

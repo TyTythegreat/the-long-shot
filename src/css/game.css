@@ -534,3 +534,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .bad-t{color:var(--bad);font-weight:600;white-space:nowrap}
 .lmore{margin-top:10px}
 .lmore summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}
+/* R9: settings and help for new players */
+.hgear{background:none;border:1.5px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:inherit;cursor:pointer;flex:none;margin-left:4px;transition:background .15s,transform .25s}
+.hgear:hover{background:color-mix(in srgb,currentColor 12%,transparent);transform:rotate(35deg)}
+.hgear svg{width:21px;height:21px}
+.fillb{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
+.fillb svg{width:16px;height:16px}
+.bteam{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.bteam.on{border-style:solid;border-color:color-mix(in srgb,var(--me) 55%,transparent);background:color-mix(in srgb,var(--me) 7%,transparent)}
+.bteam small{display:block;color:var(--mute);margin-top:2px}
+.choice.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--me)}
+@media (prefers-reduced-motion:reduce){.hgear:hover{transform:none}}
+@media (max-width:640px){.hgear{width:34px;height:34px;margin-left:0}.hgear svg{width:19px;height:19px}}

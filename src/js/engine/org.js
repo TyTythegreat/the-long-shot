@@ -21,7 +21,7 @@ function initialBench(g,o){const b=[Object.assign(newCandidate(g.cand.home,{aim:
  for(const s of top)b.push(newCandidate(s.ab,{aim:'house',q:3+o.chapters[s.ab]/25+rnd(-1,1)}));return b}
 
 /* ===== Starting the party's first year from the campaign result ===== */
-function hqStart(g=G){const w=ensureWorld(g);if(w.hq){w.stage='hq';return w}
+function hqStart(g=G){const w=ensureWorld(g);w.diff=w.diff||g.diff||'normal';if(w.hq){w.stage='hq';return w}
  const r=g.res,pv=r.pv.t,P=w.parties.P,o=P.org,rec=w.history.find(h=>h.year===g.cycle.year),met=!!(rec&&rec.goal&&rec.goal.met);
  Object.assign(o,{treasury:+Math.max(.5,g.money*.5+1).toFixed(2),members:Math.round(15000+pv*1.6e6*(.6+g.N*.6)),
   donors:Math.round(4000+pv*4e5*(.5+g.N)),volunteers:Math.round(g.vol*.35),N:clamp(g.N*.85,.05,.9),
@@ -101,8 +101,8 @@ const ORG_PHASES=[
   o.members=Math.max(500,Math.round(o.members*(1+.006*(o.N-.3)+.004*(o.reputation-50)/50-.006)+chapterAvg(o)*60));
   o.donors=Math.max(100,Math.round(o.donors*(.995+.004*(o.reputation-50)/50)));
   o.volunteers=Math.round(o.volunteers*.95+o.members*.0015)}},
- {id:'money',run(w,rep){const o=orgOf(w),inc=o.members*.5e-6+o.donors*1.2e-6,cost=.03+.09*Math.min(1,o.members/150000)+o.members*.2e-6+sum(Object.values(o.chapters))/100*.005;
-  o.treasury+=inc-cost;rep.push(`Dues and small donors brought in ${money(inc)}; staff and chapters cost ${money(cost)}.`);
+ {id:'money',run(w,rep){const o=orgOf(w);let inc=o.members*.5e-6+o.donors*1.2e-6;const cost=.03+.09*Math.min(1,o.members/150000)+o.members*.2e-6+sum(Object.values(o.chapters))/100*.005;
+  inc*=diffHQ(w).inc;o.treasury+=inc-cost;rep.push(`Dues and small donors brought in ${money(inc)}; staff and chapters cost ${money(cost)}.`);
   if(o.treasury<0)rep.push('The party is in debt. Hold a fundraiser before spending more.')}},
  {id:'drift',run(w){const o=orgOf(w);o.N=clamp(o.N+(.12-o.N)*.015,0,.97);
   o.reputation=clamp(o.reputation+(50-o.reputation)*.02,0,100);o.unity=clamp(o.unity+(75-o.unity)*.04,0,100)}},
