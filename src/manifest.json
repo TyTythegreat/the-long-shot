@@ -32,7 +32,7 @@
   "engine/party.js",
   "engine/rivals.js",
   "engine/census.js",
-  "engine/legacy.js",
+  "engine/legacy.js", "engine/goals.js",
   "ui/modals.js",
   "ui/map.js",
   "ui/title.js",
@@ -46,7 +46,7 @@
   "ui/polish.js",
   "ui/rivals.js",
   "ui/longgame.js",
-  "ui/elections.js",
+  "ui/elections.js", "ui/hqnight.js",
   "ui/presidential.js",
   "app/persistence.js",
   "app/boot.js"

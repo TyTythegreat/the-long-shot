@@ -94,6 +94,7 @@ function shares(e,g,mode){
  }
  if(x.status==='writein')T*=.06;else if(x.status==='off')T=0;
  T=clamp(T,0,.88);
+ if(g.cap)T=softCap(T,strengthCap(g,s.ab));
  const fo=Math.min(O0*.6,T),rest=T-fo;
  const fR=clamp(poolOf(e,g).fr+.5*laneShift(g)+gapTilt(g),.06,.94);
  /* Partisan floor: roughly half of each party's voters are loyalists who will not leave it for anyone,
@@ -104,6 +105,11 @@ function shares(e,g,mode){
  return{t:T,d:D0-tD,r:R0-tR,o:O0-fo,fr:tR,fd:tD,raw}}
 /* How much of each party's coalition sits near you: the more of it you reach, the more of its voters you can win. */
 function partyReach(g){const c=cacheOf(g);if(c._rc)return c._rc;const K=blocK(g),nw=natBW();let r=0,rw=0,d=0,dw=0;BLOCS.forEach((b,i)=>{const a=K[i].a,v=K[i].v;r+=nw[i]*(1-b.pd)*v*a;rw+=nw[i]*(1-b.pd)*v;d+=nw[i]*b.pd*v*a;dw+=nw[i]*b.pd*v});return c._rc={R:r/rw,D:d/dw}}
+/* A campaign launched by a party you built is held under a ceiling in each state: the party's national
+ standing, lifted by its chapter there (and the nominee's home state). Campaigning moves you toward the
+ ceiling; only building the party raises it. Campaigns started straight in 2028 have no ceiling. */
+const capFactor=ch=>.45+1.05*(ch||0)/100;
+const strengthCap=(g,ab)=>g.cap.n*capFactor(g.cap.ch[ab])*(ab===g.cand.home?1.3:1);
 const softCap=(w,c)=>c<=0?0:w/Math.pow(1+Math.pow(w/c,4),1/4);
 /* "Stop them" effect: once you lead the national race, both parties' voters consolidate against you. */
 const consolidate=g=>{const p=g.poll||0,lead=p-Math.max(g.pollD||0,g.pollR||0);return lead>-.04?clamp(1-.9*Math.max(0,p-.25),.78,1):1};

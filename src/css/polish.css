@@ -44,3 +44,21 @@ body:has(#modal:not([hidden])) .toast:not([hidden]){animation-name:toastDrop}
 .evban .banner{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
 
 @media (prefers-reduced-motion:reduce){.btn.me.ready{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--me) 45%,transparent)}}
+
+/* Election night at headquarters */
+.hnk{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.hnwon{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-radius:12px;background:var(--panel);box-shadow:inset 4px 0 0 var(--me)}
+.hnwon b{font:700 34px/1 var(--disp)}
+.hnwon span{font-size:14px;color:var(--mute)}
+
+/* Party strength on the This month tab */
+.strength{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 12px;background:var(--panel)}
+.sth{display:flex;align-items:baseline;gap:8px}.sth h3{margin:0;flex:1}.sth b{font:700 30px/1 var(--disp)}.sth small{color:var(--mute);font-size:12px}
+.stbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:8px 0 6px}
+.stbar s{display:block;height:100%;transition:width .5s ease}
+.stleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}
+.stleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.stnote{font-size:13px;margin:8px 0 0;color:var(--mute)}.stnote b{color:var(--ink)}
+.goal{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.gtx small{display:block;font-size:12px;color:var(--mute)}.gtx b{font:700 19px/1.15 var(--disp)}.gtx span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.gbar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.gbar s{display:block;height:100%;background:var(--me);border-radius:4px;transition:width .6s ease}

@@ -15,7 +15,7 @@ function renderHQHud(){const w=W,h=w.hq,o=orgOf(w),P=hqParty(),s=hqStanding(w),n
  $('#hqhud').innerHTML=`<div class="htop"><div class="pchip"><span class="badge">${icon(P.icon)}</span><div><b>${esc(P.name)}</b><small>Party headquarters</small></div></div>
   <div class="date"><b>${hqMonthName(h)}</b><small>Month ${h.hist.length} at headquarters</small></div>
   <div class="count"><b data-cu="hqs" data-v="${s}" data-f="p0">${pct(s,0)}</b><small>national support</small></div>
-  <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Members</small><b data-cu="hqm" data-v="${o.members}" data-f="comma">${comma(o.members)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><div><small>Unity</small><b>${Math.round(o.unity)}</b></div><button class="hlegacy" id="hqLeg" title="Your party's legacy and achievements"><small>Legacy</small><b>${ico('trophy')}${legacyScore(w).total}</b></button><button class="hgear" id="hqSet" title="Settings: difficulty" aria-label="Settings">${ico('gear')}</button></div>
+  <div class="hstats"><div><small>Treasury</small><b class="${o.treasury<0?'bad':''}" data-cu="hqt" data-v="${o.treasury}" data-f="money">${money(o.treasury)}</b></div><div><small>Know your name</small><b data-cu="hqn" data-v="${o.N}" data-f="p0">${pct(o.N,0)}</b></div><div><small>Reputation</small><b>${Math.round(o.reputation)}</b></div><button class="hlegacy" id="hqLeg" title="Your party's legacy and achievements"><small>Legacy</small><b>${ico('trophy')}${legacyScore(w).total}</b></button><button class="hgear" id="hqSet" title="Settings: difficulty" aria-label="Settings">${ico('gear')}</button></div>
   <div class="nextel">${ne?`<small>Next election</small><b>Nov ${ne.y}</b><small>${esc(raceTallyShort(ne.rs))}</small>`:''}</div>
   <button class="btn me big${apUsed()>=HQ_AP?' ready':''}" id="hqEnd">End month</button></div>`;
  $('#hqend').innerHTML=`<span><b>${money(o.treasury)}</b> · HQ actions ${hqPips()}</span><button class="btn me${apUsed()>=HQ_AP?' ready':''}" id="hqEnd2">End month</button>`;
@@ -57,6 +57,15 @@ const signed=(v,f)=>`${v>0?'+':v<0?'−':'±'}${f(Math.abs(v))}`;
 function reviewHTML(h){const r=h.review;if(!r)return'';const pts=Math.abs(r.ds)<.0005?0:r.ds;
  return`<details class="review"><summary><b>${esc(r.label)}</b><span class="${pts>0?'good':pts<0?'bad':''}">Support ${signed(pts,x=>(x*100).toFixed(1)+' pts')}</span><span>Members ${signed(r.dm,comma)}</span><span>Treasury ${signed(r.dt,money)}</span></summary>
   <ul class="rep">${repList(r.rep)}</ul></details>`}
+/* What national support is made of, what it would mean in a presidential race today, and the next goal. */
+const ST_SEG=[['name','Name recognition','var(--me)'],['ground','Chapters','#2f9e8f'],['office','Officeholders','var(--good)'],['base','Loyal core','var(--mute)']];
+function strengthHTML(w=W){const sp=standingParts(w),pc=presCeiling(w),g=nextGoal(w),tot=sp.total,o=orgOf(w);
+ const seg=ST_SEG.filter(([k])=>sp[k]>.0005);
+ return`<div class="strength"><div class="sth"><h3>Party strength</h3><b>${pct(tot)}</b><small>national support</small></div>
+  <div class="stbar">${seg.map(([k,n,c])=>`<s style="width:${sp[k]/tot*100}%;background:${c}" title="${n}: ${(sp[k]*100).toFixed(1)} points"></s>`).join('')}</div>
+  <div class="stleg">${seg.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n} ${(sp[k]*100).toFixed(1)}</span>`).join('')}</div>
+  <p class="stnote">A presidential run today could reach about <b>${pct(pc.nat,0)}</b>, and more where your chapters are strong: ${pc.top.map(([ab,k])=>`${SM[ab].name} ${pct(k,0)}`).join(', ')}. Members ${comma(o.members)} · unity ${Math.round(o.unity)}.</p>
+  ${g?`<div class="goal"><div class="gtx"><small>Next goal</small><b>${esc(g.n)}</b><span>${esc(g.d)}. Reward: ${esc(g.r)}.</span></div><div class="gbar"><s style="width:${Math.round(clamp(g.p(w),0,1)*100)}%"></s></div></div>`:''}</div>`}
 /* One suggestion for what to do next, in the order a new player needs them. */
 function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan.done?h.plan:null,pp=presPlanFor(w);
  if(o.treasury<.5)return['Money is short. A party fundraiser costs nothing and refills the treasury.','act'];
@@ -71,7 +80,7 @@ function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan
  if(!w.parties.P.bench.length)return['You have no candidates yet. Click a state and recruit one.','state'];
  return null}
 function hqDeskAct(){const h=W.hq,adv=hqAdvice();
- return`${adv?`<div class="hqadv"><span>${esc(adv[0])}</span>${adv[1]!=='act'?`<button class="btn sm" data-hqtab="${adv[1]}" ${adv[2]?`data-hqsel="${adv[2]}"`:''}>Go</button>`:''}</div>`:''}<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
+ return`${strengthHTML()}${adv?`<div class="hqadv"><span>${esc(adv[0])}</span>${adv[1]!=='act'?`<button class="btn sm" data-hqtab="${adv[1]}" ${adv[2]?`data-hqsel="${adv[2]}"`:''}>Go</button>`:''}</div>`:''}<h3>National actions</h3><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${hqTile('drive')}${hqTile('fund')}${hqTile('media')}${hqTile('convention')}</div>
   <p class="mute" style="font-size:13px">Build chapters and recruit candidates from the State tab: click a state on the map.</p>
   <h3 style="margin-top:14px">Scheduled this month</h3>${h.queue.length?`<ul class="qlist">${h.queue.map((q,i)=>`<li><span>${esc(ORG_ACTIONS.get(q.a).qlabel(q))}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><b class="nw">${q.cost?money(q.cost):''}</b><button class="btn sm" data-hqdeq="${i}">Remove</button></span></li>`).join('')}</ul>`:'<p>Nothing scheduled yet.</p>'}
   <button class="btn me big" id="hqEnd3" style="width:100%;margin-top:10px">End month</button>`}

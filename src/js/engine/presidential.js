@@ -69,13 +69,17 @@ function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,
   vol:Math.round(o.volunteers*.6+400+(vp.b.vol||0)),eth:0,N:n.N,st,dp:{},env:(opp.R.str-opp.D.str)*.8+gauss()*.8,bounce:{D:0,R:0},coopt:rivalCoopt(w),staff:{},queue:[],hist:[],news:[],
   mods:{cons:(A.cons||0)+(Y.cons||0)+winsBonus(w)+(n.inc?(apOf(w.offices.pres.holder)-50)*.0008:0),viab:0},prep:0,endorse:[],flags:{},evUsed:{},bank:{},bankN:0,tab:'state',mode:'proj',sel:n.home,debated:[],
   wid:w.id,cycle:{year:y,kind:'presidential'},lean:forecastFor(y,w).lean,house:houseControl(w),fed,nom:pp.nom};
- G=g;useLeans(g);g.sal=coreSal(g);g.eth=ethBase(g);g.hot=pickHot(g);g.shift={};g.bm={};g.lyd=A.lyd||0;
+ g.cap=partyCap(w);G=g;useLeans(g);g.sal=coreSal(g);g.eth=ethBase(g);g.hot=pickHot(g);g.shift={};g.bm={};g.lyd=A.lyd||0;
  if(g.dna.arch==='region')for(const s of STATES)if(s.region===g.dna.region)st[s.ab].lc+=.08*(1-st[s.ab].lc);
  bump();computePolls(g);computePolls(g);g.hist.push({t:g.poll,d:g.pollD,r:g.pollR});
  const lines=STATES.filter(s=>st[s.ab].status==='on').length;
  news(`${opp.D.name}${opp.D.inc?' (the incumbent)':''} and ${opp.R.name}${opp.R.inc?' (the incumbent)':''} lead the major-party fields.`);
  news(`The ${P.name} nominates ${n.name} for president, with ${vp.name} as running mate.${lines?` The party starts on the ballot in ${lines} state${lines>1?'s':''}.`:''}${fed?` Federal funding: ${money(fed)}.`:''}`,'good');
  Hooks.emit('game:new',g);return g}
+
+/* The national ceiling: a little more than twice the party's standing for a small party, closer to its
+ standing as it grows (a presidential run brings exposure, but third parties fade by Election Day). */
+function partyCap(w){const S=hqStanding(w),o=orgOf(w);return{n:+(.02+S*1.55).toFixed(4),ch:{...o.chapters}}}
 
 /* ===== Launching, running and taking over ===== */
 function launchPres(mode,w=W,rep=[]){const pp=presPlanFor(w);if(!pp||pp.launched||pp.sit)return null;const o=orgOf(w);
@@ -118,6 +122,7 @@ function botTurn(g,pp){const S=STATES,t=g.turn,tset=new Set(pp.targets||[]);
 /* Run the party's campaign up to the end of this month; in November, count the votes. */
 function runPartyCampaign(w,rep){const h=w.hq,pp=h.pres;if(!pp||!pp.running||!G||G.cycle.year!==h.y)return;
  const until=new Date(h.y,h.m+1,1),a=AUTO,s=SILENT,d0=G.debated.length,p0=G.poll,t0=G.turn;AUTO=true;SILENT=true;
+ G.cap=partyCap(w);
  try{let guard=0;while(G.phase==='campaign'&&tStart(G.turn)<until&&guard++<20){botTurn(G,pp);endTurn()}}finally{AUTO=a;SILENT=s}
  if(G.turn>t0){const nd=G.debated.length-d0,dl=nd?` ${G.cand.name} was on the debate stage${nd>1?` ${nd} times`:''} this month.`:'';
   const line=`Campaign: ${G.cand.name} polls ${pct(G.poll)} (${pct(G.pollD)} D, ${pct(G.pollR)} R)${p0!=null?`, ${G.poll>=p0?'up':'down'} ${Math.abs((G.poll-p0)*100).toFixed(1)} pts`:''}.${dl}`;
@@ -135,9 +140,9 @@ function presDeadline(w,rep){const pp=presPlanFor(w);if(!pp||pp.launched||pp.sit
 function orgFromCampaign(w,g){const o=orgOf(w),r=g.res,pv=r?r.pv.t:g.poll||0,ps=w.history.filter(h=>h.pv&&!h.down&&!h.auto),prev=ps.length>1?ps[ps.length-2].pv.t:pv;
  o.treasury+=Math.max(0,g.money)*.5;
  o.members=Math.max(o.members,Math.round(15000+pv*1.6e6*(.6+g.N*.6)));o.donors=Math.max(o.donors,Math.round(4000+pv*4e5*(.5+g.N)));
- o.volunteers=Math.max(o.volunteers,Math.round(g.vol*.35));o.N=Math.max(o.N,clamp(g.N*.85,.05,.9));
+ o.volunteers=Math.max(o.volunteers,Math.round(g.vol*.35*clamp(pv/.2,.25,1)));o.N=Math.max(o.N,o.N+(clamp(g.N*.85,.05,.9)-o.N)*clamp(pv/.25,.3,1));
  o.reputation=clamp(o.reputation+(pv-prev)*40,5,95);
- if(r)for(const s of STATES){const x=r.ent[s.ab].t;o.chapters[s.ab]=Math.max(o.chapters[s.ab]||0,Math.round(clamp(x*160+(g.st[s.ab].fo?12:0),2,85)))}
+ if(r)for(const s of STATES){const x=r.ent[s.ab].t;o.chapters[s.ab]=Math.max(o.chapters[s.ab]||0,Math.round(clamp(x*110+(g.st[s.ab].fo?8:0),2,80)))}
  /* The nominee: remembered as a past nominee, or off the bench if now in the White House. */
  const P=w.parties.P,c=g.nom&&g.nom.startsWith('b:')?P.bench.find(b=>b.id===g.nom.slice(2)):null;
  const stats={cha:g.cand.cha,exp:g.cand.exp,med:g.cand.med,fund:g.cand.fund,N:g.N};

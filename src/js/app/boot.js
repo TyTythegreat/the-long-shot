@@ -28,8 +28,8 @@ addEventListener('resize',()=>{if(SCR==='hq')drawHQChart()});
 $('#dbody').addEventListener('click',deskClick);$('#dbody').addEventListener('change',e=>{if(e.target.id==='jump'){G.sel=e.target.value;renderGame()}});$('#dtabs').addEventListener('click',deskClick);
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){G.mode=b.dataset.mode;renderMap()}});
 $('#dchips').addEventListener('click',e=>{const b=e.target.closest('[data-s2]');if(b){G.sel=b.dataset.s2;G.tab='state';renderGame()}});
-$('#nSpeed').onclick=()=>{if(!NIGHT)return;NIGHT.speed=NIGHT.speed>=4?1:NIGHT.speed*2;$('#nSpeed').textContent=NIGHT.speed>=4?'Normal speed':'Faster'};
-$('#nSkip').onclick=()=>{if(!NIGHT)return;while(NIGHT.i<NIGHT.calls.length)callOne(NIGHT.calls[NIGHT.i++]);NIGHT.done=true;clearInterval(nightT);$('#clock').textContent=clockTxt(NIGHT.calls[NIGHT.calls.length-1].at);renderNight()};
+$('#nSpeed').onclick=()=>{if(HN){hnSpeed();return}if(!NIGHT)return;NIGHT.speed=NIGHT.speed>=4?1:NIGHT.speed*2;$('#nSpeed').textContent=NIGHT.speed>=4?'Normal speed':'Faster'};
+$('#nSkip').onclick=()=>{if(HN){hnSkip();return}if(!NIGHT)return;while(NIGHT.i<NIGHT.calls.length)callOne(NIGHT.calls[NIGHT.i++]);NIGHT.done=true;clearInterval(nightT);$('#clock').textContent=clockTxt(NIGHT.calls[NIGHT.calls.length-1].at);renderNight()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&$('#mNext')&&$('#mbody .choice')===null)$('#mNext').click()});
 
 window.claude?.hot?.snapshot?.(()=>({G,W,D,SCR}));

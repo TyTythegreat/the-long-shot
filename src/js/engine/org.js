@@ -8,6 +8,8 @@ const orgOf=(w=W)=>w.parties.P.org;
 const hqIndex=h=>h.y*12+h.m;
 const hqMonthName=(h=W.hq)=>MONTHS[h.m]+' '+h.y;
 const chapterAvg=o=>{const v=Object.values(o.chapters);return v.length?sum(v)/v.length:0};
+/* The ground game nationally: chapter strength weighted by each state's electoral votes, so Texas counts for more than Wyoming. */
+const chapterReach=o=>{let t=0,v=0;for(const s of STATES){t+=(o.chapters[s.ab]||0)*s.ev;v+=s.ev}return v?t/v:0};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const AIMS={house:'U.S. House',senate:'U.S. Senate',governor:'Governor',president:'President'};
 function hqNews(x,k='info',w=W){const h=w.hq;h.news.unshift({i:hqIndex(h),x,k});h.news.length=Math.min(h.news.length,60)}
@@ -34,10 +36,18 @@ function hqStart(g=G){const w=ensureWorld(g);w.diff=w.diff||g.diff||'normal';if(
  w.hq.hist.push(hqSnap(w));Hooks.emit('hq:start',w);return w}
 
 /* National support the party would get in a poll today: name recognition, reputation, platform appeal, organisation. */
-function hqStanding(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
+function standingParts(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
  const app=iss.length?sum(iss.map(is=>natSup(optOf(pf,is.id))))/iss.length/50:1;
- const raw=(.015+.3*o.N*(.4+o.reputation/125)*app+chapterAvg(o)/100*.06+officeBonus(w))*(1-splinterHit(w))*(1-rivalSqueeze(w))*(1+rivalBoost(w));
- return clamp(raw>.33?.33+(raw-.33)*.5:raw,.01,.45)}   // above a third of the country, each point is harder to win
+ /* Being known only counts in full once there is an organization behind the name. */
+ const reach=chapterReach(o),p={base:.012,name:.24*o.N*(.4+o.reputation/125)*app*(.65+.35*Math.min(1,reach/30)),ground:reach/100*.14,office:officeBonus(w)};
+ const raw0=p.base+p.name+p.ground+p.office,raw=raw0*(1-splinterHit(w))*(1-rivalSqueeze(w))*(1+rivalBoost(w));
+ const total=clamp(raw>.33?.33+(raw-.33)*.5:raw,.01,.45),k=total/raw0;   // above a third of the country, each point is harder to win
+ return{base:p.base*k,name:p.name*k,ground:p.ground*k,office:p.office*k,total,app}}
+function hqStanding(w=W){return standingParts(w).total}
+/* The best a presidential run could do if the election were today: the ceiling in every state, weighted by votes. */
+function presCeiling(w=W){const c=partyCap(w);let t=0,v=0;const by=[];
+ for(const s of STATES){const k=c.n*capFactor(c.ch[s.ab]);t+=k*s.votes;v+=s.votes;by.push([s.ab,k])}
+ by.sort((a,b)=>b[1]-a[1]);return{nat:t/v,top:by.slice(0,3)}}
 /* Holding office makes a party look real: a little national support for each seat. */
 function officeBonus(w){let b=0;for(const x of Object.values(w.offices)){if(x.kind==='house'){b+=((x.split&&x.split.P)||0)*.0007;continue}
  if((x.kind==='senate'||x.kind==='governor')&&x.holder&&x.holder.party==='P')b+=.003}
@@ -49,7 +59,7 @@ const hqSnap=w=>{const o=orgOf(w);return{i:hqIndex(w.hq),s:+hqStanding(w).toFixe
 const apUsed=(h=W.hq)=>h.apSpent+sum(h.queue.map(q=>(ORG_ACTIONS.get(q.a)||{}).ap||1));
 const chapterCost=ab=>+(.25+SM[ab].ev*.025).toFixed(2);
 /* o.seed: a founded party's first donors are its leader's network, until its first presidential run. */
-const fundEst=w=>{const o=orgOf(w);return(.25+o.donors/300000+(o.seed&&!lastPres(w)?o.seed:0))*(.5+o.N)*(o.reputation/60)};
+const fundEst=w=>{const o=orgOf(w);return(.25+o.donors/300000+hqStanding(w)*3+(o.seed&&!lastPres(w)?o.seed:0))*(.5+o.N)*(o.reputation/60)};
 ORG_ACTIONS.add({id:'chapter',ico:'fo',label:'Build the chapter',state:true,ap:1,cost:q=>chapterCost(q.s),
  sub:(w,ab)=>`Strength ${Math.round(orgOf(w).chapters[ab])}/100 · ${money(chapterCost(ab))}`,
  qlabel:q=>`Build the ${SM[q.s].name} chapter`,
@@ -65,7 +75,7 @@ ORG_ACTIONS.add({id:'fund',ico:'fund',label:'Party fundraiser',ap:1,cost:()=>0,s
  run(w,q,rep){const a=fundEst(w)*rnd(.75,1.25);orgOf(w).treasury+=a;rep.push(`The fundraiser raised ${money(a)}.`)}});
 ORG_ACTIONS.add({id:'media',ico:'media',label:'Media push',ap:1,cost:()=>1,sub:()=>'Name recognition · $1M',
  qlabel:()=>'National media push',
- run(w,q,rep){const o=orgOf(w);o.N=clamp(o.N+.045*(1-o.N)*rnd(.7,1.3),0,.97);
+ run(w,q,rep){const o=orgOf(w);o.N=clamp(o.N+.04*(1-o.N)*rnd(.7,1.3),0,.97);
   if(Math.random()<.15){o.reputation-=4;rep.push('Media push: a spokesperson\'s interview went badly, and reputation took a hit.')}
   else{o.reputation+=1.5;rep.push('The media push raised the party\'s profile.')}}});
 ORG_ACTIONS.add({id:'recruit',ico:'endorse',label:'Recruit a candidate',state:true,ap:1,cost:()=>.25,
@@ -101,7 +111,7 @@ const ORG_PHASES=[
   o.members=Math.max(500,Math.round(o.members*(1+.006*(o.N-.3)+.004*(o.reputation-50)/50-.006)+chapterAvg(o)*60));
   o.donors=Math.max(100,Math.round(o.donors*(.995+.004*(o.reputation-50)/50)));
   o.volunteers=Math.round(o.volunteers*.95+o.members*.0015)}},
- {id:'money',run(w,rep){const o=orgOf(w);let inc=o.members*.5e-6+o.donors*1.2e-6;const cost=.03+.09*Math.min(1,o.members/150000)+o.members*.2e-6+sum(Object.values(o.chapters))/100*.005;
+ {id:'money',run(w,rep){const o=orgOf(w);let inc=o.members*.5e-6+o.donors*1.2e-6+sum(Object.values(o.chapters))/100*.008;const cost=.03+.09*Math.min(1,o.members/150000)+o.members*.2e-6+sum(Object.values(o.chapters))/100*.005;
   inc*=diffHQ(w).inc;o.treasury+=inc-cost;rep.push(`Dues and small donors brought in ${money(inc)}; staff and chapters cost ${money(cost)}.`);
   if(o.treasury<0)rep.push('The party is in debt. Hold a fundraiser before spending more.')}},
  {id:'drift',run(w){const o=orgOf(w);o.N=clamp(o.N+(.12-o.N)*.015,0,.97);
@@ -132,7 +142,7 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
  const before={t:o.treasury+sum(h.queue.map(q=>q.cost||0)),m:o.members,s:hqStanding(w),r:o.reputation};
  Hooks.emit('hq:month:start',w,rep);
  for(const ph of ORG_PHASES)ph.run(w,rep);
- const seq=[];if(h.nightPending){const y=h.nightPending;h.nightPending=0;const rec=w.history.find(x=>x.down&&x.hq&&x.year===y);if(rec)seq.push(n=>openNight(rec,n))}
+ const seq=[];if(h.nightPending){const y=h.nightPending;h.nightPending=0;const rec=w.history.find(x=>x.down&&x.hq&&x.year===y);if(rec)seq.push(n=>hqLiveNight(rec,n))}
  for(const f of monthEvents(w))seq.push(n=>f(n));
  seq.push(n=>hqFinish(rep,before,label,n));hqRun(seq)}
 /* At most one surprise a month. Priority events (a walkout, a new Congress choosing a Speaker) always run;

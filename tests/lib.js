@@ -15,4 +15,7 @@ async function open(opts={}){
   await p.goto(url(opts.file));
   return {b,ctx,p,errs};
 }
-module.exports={open,url,shot,ROOT,seedScript};
+/* Headquarters elections play a live night first: skip to the end and go back to headquarters. */
+async function passNight(p){if(!(await p.$('#night.on')))return false;
+ await p.click('#nSkip').catch(()=>{});await p.waitForTimeout(150);const r=await p.$('#nRes');if(r){await r.click();await p.waitForTimeout(300)}return true}
+module.exports={open,url,shot,ROOT,seedScript,passNight};

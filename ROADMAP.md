@@ -368,6 +368,36 @@ budgets and scandals. These move reputation, unity and donors.
 > (two simulated parties per setting, steady but unspectacular play at headquarters) the first White House
 > win came in 2032 on Perot moment, 2036–2040 on Realistic, and not by 2040 on Duopoly.
 
+### Party strength pass — **done**
+> Why: playtesting found it far too easy and too dull. A year of building chapters in a few states, then
+> letting the party run the 2028 campaign, replaced the Republican Party (34%, 194 EV, a 63-seat Senate
+> bloc). The party-run campaign played like an expert no matter what the party had built, so the
+> elections, not the party, decided the game. And headquarters was a month of clicks with no sense of
+> where you stood, and the live election night was gone.
+> Shipped:
+> - **Results come from what you built.** `hqStanding` is now split into name recognition (which needs
+>   chapters behind it), chapters weighted by electoral votes, officeholders and a small loyal core. A
+>   campaign built from the world takes that strength as a soft ceiling in every state, higher where the
+>   party has a strong chapter and in the nominee's home state. Media alone tops out quickly.
+> - **Party strength card** on the "This month" tab: one number, what it is made of, what a presidential
+>   run could reach today and where, and the next goal on a ladder (organize, 5%, a chapter network, a
+>   first seat, 10%, 50 chapters, 15%, a bloc in Congress, 25%, power), each with a small reward.
+> - **Live election night is back** for every headquarters election: states are called in poll-closing
+>   order with the tallies rolling, and presidential years use the full 2028-style night.
+> - **Fill my schedule** no longer books ads, field offices, speeches or debate prep; those stay the
+>   player's calls. The headquarters header drops Members and Unity (both live in the strength card).
+> Balance (founded in 2027, Realistic, three simulated parties per line):
+>
+> | How the party is run | 2028 | 2032 | 2036 | 2040 |
+> |---|---|---|---|---|
+> | Builds chapters, money, candidates and runs races sensibly | 6–8% | 20–22% | 27–31%, 0–44 EV | 32–36%, one White House win in three |
+> | Media only | ~8% | 15–16% | | |
+> | Chapters in three states only | ~4% | 5–7% | | |
+> | Does nothing | ~3% | ~4% | | |
+>
+> Jumping straight into the 2028 campaign (V1 mode) is unchanged except for Fill: a first-time player using
+> it now gets about 26% and 0–57 EV on Realistic (was ~30%, 50–70 EV).
+
 ### Ongoing, alongside any release
 - Data refreshes: polls, likely nominees, ballot-access law.
 - Difficulty tuning across multiple cycles.

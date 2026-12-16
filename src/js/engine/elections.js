@@ -169,7 +169,7 @@ function powerCount(w=W){const off=Object.values(w.offices),c={senate:{D:0,R:0,P
 
 /* Decide every race in year y. contest=false decides them without the party (used to catch up 2027 and 2028). */
 function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=contest&&w.hq.plan&&w.hq.plan.y===y?w.hq.plan:null,on=p&&p.locked?p.races:{};
- const before=powerCount(w),ours=[],flips=[],P=w.parties.P;let pres=null;
+ const before=powerCount(w),ours=[],flips=[],calls=[],P=w.parties.P;let pres=null;
  /* Your nominee already ran: no automatic race, and the down-ballot follows the presidential result. */
  const pc=presRecord(w,y);
  if(pc){doPres=false;pres={campaign:true,win:pc.winner,ev:{P:pc.ev.t,D:pc.ev.d,R:pc.ev.r},name:pc.winner==='P'?pc.cand:pc.opp[pc.winner],pv:pc.pv.t,cand:pc.cand};
@@ -180,18 +180,20 @@ function resolveElections(y,w=W,{contest=true,fc,pres:doPres=true}={}){const p=c
   if(r.kind==='president'){if(doPres)pres=autoPresident(y,w,fc);continue}
   const run=!!on[r.id],c=raceCtx(r,w,p,spend);if(r.kind!=='house')c.open=isOpen(r,w,p);
   if(r.kind==='house'){const o=w.offices[r.office],h=houseRace(r,w,p,{fc,ctx:c,noise:true,contest:run});
-   o.split=h.seats;o.seats=houseSeats(o.st);o.control=controlOf(h.seats);
+   o.split=h.seats;o.seats=houseSeats(o.st);o.control=controlOf(h.seats);calls.push({k:'house',st:r.st,s:{...h.seats},ours:run?1:0});
    if(run)ours.push({id:r.id,k:'house',st:r.st,t:+h.avg.toFixed(4),best:+h.best.toFixed(4),seats:h.seats.P,of:r.seats,c:c.cand.name,close:h.close});
    continue}
   let sh=worldRaceShares(r,w,p,{fc,ctx:c,noise:true,contest:run});const fz=run&&on[r.id].fuse,fu=fz?fuseShares(sh,fz):null;if(fu)sh=fu.sh;
   const dec=RACE_SYSTEMS.get(systemFor(r)).decide(sh);
   const party=PKEY[dec.win],hd=seatWon(r,party,c.cand,y,w,c.open);if(fu&&party===fz)hd.ally='P';
   if(hd.flip)flips.push({id:r.id,k:r.kind,st:r.st,from:hd.flip,to:party,name:hd.name});
+  calls.push({k:r.kind,st:r.st,w:party,n:hd.name,t:+sh.t.toFixed(3),d:+sh.d.toFixed(3),r:+sh.r.toFixed(3),sp:r.special?1:0,ours:run?1:0,fl:hd.flip?1:0});
   if(run)ours.push({id:r.id,k:r.kind,st:r.st,t:+(fu?fu.line:sh.t).toFixed(4),d:+sh.d.toFixed(4),r:+sh.r.toFixed(4),win:party,c:fu?hd.name:c.cand.name||hd.name,cid:fu?undefined:c.cand.id,special:!!r.special,runoff:!!dec.runoff,
    ...(fu?{fuse:fz,decisive:party===fz&&fu.line>Math.abs(sh.d-sh.r)}:{})})}
  const after=powerCount(w);
  const won={senate:ours.filter(x=>x.k==='senate'&&x.win==='P').length,governor:ours.filter(x=>x.k==='governor'&&x.win==='P').length,house:sum(ours.filter(x=>x.k==='house').map(x=>x.seats)),ally:ours.filter(x=>x.fuse&&x.win===x.fuse).length};
- const rec={year:y,kind:electionKind(y),down:true,hq:contest,ours,flips,won,before,after,pres,msg:p&&p.msg};
+ const rec={year:y,kind:electionKind(y),down:true,hq:contest,ours,flips,won,before,after,pres,msg:p&&p.msg,calls};
+ for(const h of w.history)delete h.calls;   // only the latest night is kept for replay
  if(contest){applyResults(rec,w);if(p)p.done=true}
  w.history.push(rec);if(contest)P.history.push(y);Hooks.emit('election:world',w,rec);return rec}
 

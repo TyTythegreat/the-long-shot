@@ -1,7 +1,7 @@
 // Start options (roadmap R4): found a party in 2027 through the setup screens, run 2027 from headquarters,
 // bank ballot petitions, nominate the founder in 2028, play the campaign, and come back for 2029.
 const {open,shot}=require('./lib');
-async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);if(await p.$eval('#modal',m=>m.hidden))return;
+async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);if(await require('./lib').passNight(p))continue;if(await p.$eval('#modal',m=>m.hidden))return;
   const c=await p.$('#mbody .choice');if(c){await c.click();continue}for(const id of['#nContinue','#mNext']){const n=await p.$(id);if(n){await n.click();break}}}}
 const months=(p,n,act)=>p.evaluate(([n,act])=>{const L=__LS,W=L.W;L.AUTO=true;
   for(let i=0;i<n;i++){if(act==='pet'&&L.petYear(W)){const S=L.STATES.filter(s=>L.petN(W,s.ab)>0).sort((a,b)=>b.ev/b.sig-a.ev/a.sig);

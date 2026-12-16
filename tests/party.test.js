@@ -1,7 +1,7 @@
 // Party politics (roadmap R6): factions, a walkout and split, demands, a defection, a statewide primary,
 // fusion voting in New York, a stand-down pact, the 2030 election with both, and a presidential primary in 2032.
 const {open,shot}=require('./lib');
-async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);if(await p.$eval('#modal',m=>m.hidden))return;
+async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);if(await require('./lib').passNight(p))continue;if(await p.$eval('#modal',m=>m.hidden))return;
   const c=await p.$('#mbody .choice');if(c){await c.click();continue}for(const id of['#nContinue','#mNext']){const n=await p.$(id);if(n){await n.click();break}}}}
 async function choose(p,label){const bs=await p.$$('#mbody .choice');for(const b of bs){if((await b.textContent()).includes(label)){await b.click();await p.waitForTimeout(120);
   const res=await p.textContent('#mbody .res');await p.click('#mNext');await p.waitForTimeout(150);return res}}return null}

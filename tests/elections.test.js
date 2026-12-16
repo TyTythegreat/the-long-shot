@@ -1,7 +1,7 @@
 // Elections from strategy (roadmap R2): the plan screen, filing, election night, and several cycles in bulk.
 const {open,shot}=require('./lib');
 async function finishCampaign(p){await p.evaluate(()=>{const L=__LS;L.AUTO=true;L.newDraft();L.newGame();for(let t=0;t<18;t++)L.endTurn();L.computeFinal();L.AUTO=false;L.showResults()})}
-async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(120);if(await p.$eval('#modal',m=>m.hidden))return;
+async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(120);if(await require('./lib').passNight(p))continue;if(await p.$eval('#modal',m=>m.hidden))return;
   const c=await p.$('#mbody .choice');if(c){await c.click();continue}for(const id of['#nContinue','#mNext']){const n=await p.$(id);if(n){await n.click();break}}}}
 (async()=>{
   const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
@@ -29,7 +29,11 @@ async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(120);i
   ok(lk.locked&&lk.m===6&&lk.spend>=1,'plan locked at filing '+JSON.stringify(lk));
   // Through October in bulk, then November with the UI: election night appears
   await p.evaluate(()=>{const L=__LS;L.AUTO=true;for(let i=0;i<4;i++)L.hqEndMonth();L.AUTO=false;L.showHQ()});
-  await p.click('#hqEnd');await p.waitForTimeout(250);
+  await p.click('#hqEnd');await p.waitForTimeout(500);
+  const live=await p.evaluate(()=>({on:document.querySelector('#night').classList.contains('on'),bar:!!document.querySelector('#evbar .evnums'),calls:document.querySelectorAll('#calls li').length}));
+  ok(live.on&&live.bar,'the 2029 results come in live '+JSON.stringify(live));
+  await p.screenshot({path:shot('el-live.png')});
+  await require('./lib').passNight(p);await p.waitForTimeout(250);
   const night=await p.evaluate(()=>({t:document.querySelector('#mtitle')&&document.querySelector('#mtitle').textContent,map:!!document.querySelector('#elm')}));
   ok(/won|No wins|sat this/i.test(night.t||'')&&night.map,'election night shown '+JSON.stringify(night));
   await p.screenshot({path:shot('el-night.png')});

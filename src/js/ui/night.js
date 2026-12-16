@@ -7,12 +7,12 @@ function computeFinal(){
  for(const e of ENT){const x=shares(e,g,'final');const win=x.t>x.d&&x.t>x.r?'t':x.d>x.r?'d':'r';ent[e.id]={t:x.t,d:x.d,r:x.r,o:x.o,win};ev[win]+=e.ev;
   if(!e.dist){V+=e.votes;pv.t+=x.t*e.votes;pv.d+=x.d*e.votes;pv.r+=x.r*e.votes;pv.o+=x.o*e.votes}}
  for(const k in pv)pv[k]/=V;g.res={ent,ev,pv,V};delete g.fin;Hooks.emit('election:computed',g)}
-function startNight(){
- if(!G.res)computeFinal();G.phase='night';save();show('night');
+function startNight(opts={}){
+ if(!G.res)computeFinal();if(!opts.onDone){G.phase='night';save()}show('night');
  $('#nmap').innerHTML=mapSVG('nm');bindMap($('#nm'),()=>{});
  const calls=ENT.map(e=>{const r=G.res.ent[e.id],a=[r.t,r.d,r.r].sort((x,y)=>y-x),m=(a[0]-a[1])*100,c=CLOSE[e.st.ab];
   return{id:e.id,at:c+(m>15?0:m>8?.5:m>4?1.5:m>2?3:5.5)+Math.random()*.3+(e.dist?.4:0),m,win:r.win}}).sort((a,b)=>a.at-b.at);
- NIGHT={clock:18.9,calls,i:0,called:{},speed:1,ev:{t:0,d:0,r:0},winner:null,done:false};
+ NIGHT={clock:18.9,calls,i:0,called:{},speed:1,ev:{t:0,d:0,r:0},winner:null,done:false,onDone:opts.onDone||null};HN=null;$('#nSpeed').textContent='Faster';
  $('#calls').innerHTML='';$('#evbar').innerHTML='';renderNight();clearInterval(nightT);nightT=setInterval(nightTick,90)}
 const clockTxt=h=>{const hh=Math.floor(h),mm=Math.floor((h-hh)*60),d=hh%24,ap=d>=12?'PM':'AM',h12=d%12||12;return`${h12}:${String(mm).padStart(2,'0')} ${ap} ET${hh>=24?' (Wed)':''}`};
 function nightTick(){
@@ -45,6 +45,6 @@ function renderNight(){
  $('#ndchips').innerHTML=`<small>Split electoral votes:</small>`+DISTS.map(([id])=>{const c=N.called[id],w=G.res.ent[id].win;return`<span class="dchip" style="background:${c?mixc(col[w],100):'var(--land)'};color:${c&&(w!=='t'||darkMe())?'#fff':'var(--ink)'}">${EM[id].short}</span>`}).join('');
  let V=0,t=0,d=0,r=0;for(const e of ENT){if(e.dist||!N.called[e.id])continue;const x=G.res.ent[e.id];V+=e.votes;t+=x.t*e.votes;d+=x.d*e.votes;r+=x.r*e.votes}
  $('#nside').innerHTML=`<h3>Popular vote</h3><small>${V?`${comma(V*1e6)} votes counted in called states`:'Polls closing'}</small>${pbar(esc(G.party.abbr),V?t/V:0,'var(--me)')}${pbar('Democrat',V?d/V:0,'var(--dem)')}${pbar('Republican',V?r/V:0,'var(--rep)')}
-  ${N.done?`<button class="btn me big" id="nRes" style="width:100%;margin:10px 0">See the results</button>`:''}<h3 style="margin-top:10px">Race calls</h3>`;
- if(N.done)$('#nRes').onclick=showResults}
+  ${N.done?`<button class="btn me big" id="nRes" style="width:100%;margin:10px 0">${N.onDone?'Back to headquarters':'See the results'}</button>`:''}<h3 style="margin-top:10px">Race calls</h3>`;
+ if(N.done)$('#nRes').onclick=N.onDone||showResults}
 

@@ -45,20 +45,15 @@ function fillSchedule(){
  const has=a=>G.queue.some(q=>q.a===a);
  const tg=STATES.filter(s=>G.st[s.ab].status!=='off').map(s=>({s,v:((G.st[s.ab].poll||{}).t||0)*(1+fullEV(s.ab)/20)})).sort((a,b)=>b.v-a.v).map(o=>o.s);
  const rich=[...STATES].sort((a,b)=>b.w-a.w).slice(0,4);
- const stage=(G.poll||0)>=.12&&ballotEV(G)>=270,debSoon=debateTurns().some(d=>d>=t&&d<=t+3);
  let i=0,r=0,guard=0;
  while(slotUsed('c')<slotMax('c')&&guard++<10){let q;
   if(G.money-res<4&&!booked.some(b=>b.a==='fund'&&b.slot==='c'))q={a:'fund',s:rich[i%rich.length].ab,slot:'c'};
-  else if(debSoon&&stage&&G.prep<3&&!has('prep'))q={a:'prep',slot:'c'};
-  else if(!has('speech')&&G.hot&&!(G.dodge&&G.dodge[G.hot])&&mySup(G,G.hot)>=56)q={a:'speech',slot:'c',i:G.hot};
   else if(t%2===0&&!has('media'))q={a:'media',slot:'c'};
   else if(t%3===1&&!has('endorse')&&endorsable())q={a:'endorse',slot:'c'};
   else{const s=tg[r%Math.min(6,tg.length)];q={a:r%2?'town':'rally',s:s.ab,slot:'c'};r++}
   put(q);i++}
  if(slotUsed('v')<slotMax('v'))put(G.money-res<6?{a:'fund',s:(rich[1]||rich[0]).ab,slot:'v'}:{a:'rally',s:(tg[1]||tg[0]).ab,slot:'v'});
- let na=G.queue.filter(q=>q.a==='ads').length,nf=G.queue.filter(q=>q.a==='fo').length;
- if(G.money-res>12)for(const s of tg.slice(0,6)){if(na>=2||G.queue.some(q=>q.a==='ads'&&q.s===s.ab))continue;const c=adCost(s)*2;if(c<(G.money-res)*.15&&put({a:'ads',s:s.ab,l:2,cost:c}))na++}
- if(G.money-res>8&&t<12)for(const s of tg.slice(0,10))if(nf<3&&!G.st[s.ab].fo&&!G.queue.some(q=>q.a==='fo'&&q.s===s.ab)){const c=foCost(s);if(c<(G.money-res)*.1&&put({a:'fo',s:s.ab,cost:c}))nf++}
+ /* Ads, field offices, speeches and debate prep are left to you: they are where a campaign is won. */
  booked.spent=m0-G.money;return booked}
 const endorsable=()=>ENDS.some(e=>!G.endorse.includes(e[0]));
 function fillToast(b){if(!b.length){toast('Your schedule is already full');return}

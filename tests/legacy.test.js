@@ -2,7 +2,7 @@
 // voter groups drifting, achievements and the legacy score, retiring, saves (including an older save past 2030
 // that takes the census on load), and a new game putting everything back.
 const {open,shot}=require('./lib');
-async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);if(await p.$eval('#modal',m=>m.hidden))return;
+async function clearModals(p){for(let i=0;i<8;i++){await p.waitForTimeout(150);if(await require('./lib').passNight(p))continue;if(await p.$eval('#modal',m=>m.hidden))return;
   const c=await p.$('#mbody .choice');if(c){await c.click();continue}for(const id of['#nContinue','#mNext','#lgClose']){const n=await p.$(id);if(n){await n.click();break}}}}
 const runTo=(p,y,m)=>p.evaluate(([y,m])=>{const L=__LS,W=L.W;L.AUTO=true;W.hq.autoPlan=true;let n=0;
   while((W.hq.y<y||W.hq.y===y&&W.hq.m<m)&&n++<80){L.hqEnqueue({a:'fund'});L.hqEndMonth()}
