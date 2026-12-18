@@ -58,13 +58,18 @@ function reviewHTML(h){const r=h.review;if(!r)return'';const pts=Math.abs(r.ds)<
  return`<details class="review"><summary><b>${esc(r.label)}</b><span class="${pts>0?'good':pts<0?'bad':''}">Support ${signed(pts,x=>(x*100).toFixed(1)+' pts')}</span><span>Members ${signed(r.dm,comma)}</span><span>Treasury ${signed(r.dt,money)}</span></summary>
   <ul class="rep">${repList(r.rep)}</ul></details>`}
 /* What national support is made of, what it would mean in a presidential race today, and the next goal. */
-const ST_SEG=[['name','Name recognition','var(--me)'],['ground','Chapters','#2f9e8f'],['office','Officeholders','var(--good)'],['base','Loyal core','var(--mute)']];
+const ST_SEG=[['name','Name recognition','var(--me)'],['ground','Chapters','#2f9e8f'],['office','Officeholders','var(--good)'],['realign','Switchers from a major party','#8f6bd6'],['base','Loyal core','var(--mute)']];
+/* The race against the weaker major party: the one realistic road to the top for a new party. */
+function rlLineHTML(w=W){const q=natPoll(w),rl=realignOf(w);if(q.P<.08)return'';
+ const gone=RIV.filter(p=>rl[p].gone);if(gone.length)return`<p class="stnote">The ${gone.map(p=>RNAME[p]).join(' and ')} broke apart in ${rl[gone[0]].gone}. National poll: you ${pct(q.P,0)}, Democrats ${pct(q.D,0)}, Republicans ${pct(q.R,0)}.</p>`;
+ const p=rl.D.e>rl.R.e?'D':rl.R.e>rl.D.e?'R':q.D<q.R?'D':'R',r=rl[p],nm=RNAME[p];
+ return`<p class="stnote">National poll: you ${pct(q.P,0)}, Democrats ${pct(q.D,0)}, Republicans ${pct(q.R,0)}. ${q.P>q[p]?`You are ahead of the ${nm}: their coalition is <b>${Math.round(r.e*100)}%</b> of the way to breaking apart. Stay ahead, and beat them in November.`:`You trail the ${nm} by ${Math.max(1,Math.round((q[p]-q.P)*100))} point${Math.round((q[p]-q.P)*100)>1?'s':''}. Pass them and their own voters start to give up on them${r.e>.02?` (their coalition is already ${Math.round(r.e*100)}% of the way to breaking apart)`:''}.`}</p>`}
 function strengthHTML(w=W){const sp=standingParts(w),pc=presCeiling(w),g=nextGoal(w),tot=sp.total,o=orgOf(w);
  const seg=ST_SEG.filter(([k])=>sp[k]>.0005);
  return`<div class="strength"><div class="sth"><h3>Party strength</h3><b>${pct(tot)}</b><small>national support</small></div>
   <div class="stbar">${seg.map(([k,n,c])=>`<s style="width:${sp[k]/tot*100}%;background:${c}" title="${n}: ${(sp[k]*100).toFixed(1)} points"></s>`).join('')}</div>
   <div class="stleg">${seg.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n} ${(sp[k]*100).toFixed(1)}</span>`).join('')}</div>
-  <p class="stnote">A presidential run today could reach about <b>${pct(pc.nat,0)}</b>, and more where your chapters are strong: ${pc.top.map(([ab,k])=>`${SM[ab].name} ${pct(k,0)}`).join(', ')}. Members ${comma(o.members)} · unity ${Math.round(o.unity)}.</p>
+  <p class="stnote">A presidential run today could reach about <b>${pct(pc.nat,0)}</b>, and more where your chapters are strong: ${pc.top.map(([ab,k])=>`${SM[ab].name} ${pct(k,0)}`).join(', ')}. Members ${comma(o.members)} · unity ${Math.round(o.unity)}.</p>${rlLineHTML(w)}
   ${g?`<div class="goal"><div class="gtx"><small>Next goal</small><b>${esc(g.n)}</b><span>${esc(g.d)}. Reward: ${esc(g.r)}.</span></div><div class="gbar"><s style="width:${Math.round(clamp(g.p(w),0,1)*100)}%"></s></div></div>`:''}</div>`}
 /* One suggestion for what to do next, in the order a new player needs them. */
 function hqAdvice(w=W){const h=w.hq,o=orgOf(w),p=h.plan&&h.plan.y===h.y&&!h.plan.done?h.plan:null,pp=presPlanFor(w);

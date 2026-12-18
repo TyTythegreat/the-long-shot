@@ -398,6 +398,38 @@ budgets and scandals. These move reputation, unity and donors.
 > Jumping straight into the 2028 campaign (V1 mode) is unchanged except for Fill: a first-time player using
 > it now gets about 26% and 0–57 EV on Realistic (was ~30%, 50–70 EV).
 
+### Realignment pass — **done**
+> Why: playtesting found that any party that wasn't centrist stalled near 30% for decades. It split the major
+> party it drew from, and the other one won every presidential election (a 500-EV landslide each time). Two
+> causes: strategic voting only ever punished the new party, never a major party running third; and each
+> result was recorded as a permanent swing away from the party you drew from, so the other side won every
+> election from 2028 on, even against a tiny third party.
+> Shipped:
+> - **Realignment** (`engine/realign.js`): outpoll the weaker major party and its coalition starts to come
+>   apart; beat it in November and it comes apart faster. At the end it collapses, in a one-off event where
+>   its officeholders in your strong states can join you. The party you replace stops holding its loyalists,
+>   you inherit part of its base, and the ceiling on national support rises. Once one party is gone, you and
+>   the other are the new two-party system.
+> - **Two-way strategic voting:** in any race where a major party runs third behind you, some of its voters
+>   move to the leaders, mostly to whichever is closer to them.
+> - **Results no longer ratchet:** a result's two-party margin is recorded as if your voters went back where
+>   they came from.
+> - **Time for a change:** after two terms in the White House a party pays for it at the next presidential
+>   election, your own included.
+> - The strength card shows the national poll and how close you are to passing the weaker party; the Rivals
+>   tab shows how far each party's coalition has come apart. Two new goals (Overtake a major party,
+>   Realignment) and an achievement. `tests/realign.test.js`.
+> Balance (founded in 2027, Realistic, the simulated player that builds steadily):
+>
+> | Ideology | Before | Now |
+> |---|---|---|
+> | National conservative | ~30% for 20 years; Democrats win every election with 500+ EV | Passes the Republicans in 2040, they collapse by 2043, close races with the Democrats after (wins about half) |
+> | Progressive | ~30%; Republicans win every election | Passes the Democrats in 2040, wins 2044 and after, with fatigue each third term |
+> | Blue-collar populist | ~30%; Democrats win | Realigns by 2044–48, then wins most races |
+> | Centrist | 33–37%, wins some elections from 2044 | Wins from about 2048; one of the two parties weakens |
+>
+> A party that never passes either major party (chapters in a few states, or only media) still stays small.
+
 ### Ongoing, alongside any release
 - Data refreshes: polls, likely nominees, ballot-access law.
 - Difficulty tuning across multiple cycles.

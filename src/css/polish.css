@@ -62,3 +62,4 @@ body:has(#modal:not([hidden])) .toast:not([hidden]){animation-name:toastDrop}
 .goal{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .gtx small{display:block;font-size:12px;color:var(--mute)}.gtx b{font:700 19px/1.15 var(--disp)}.gtx span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .gbar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.gbar s{display:block;height:100%;background:var(--me);border-radius:4px;transition:width .6s ease}
+.chbar.rl s{background:#8f6bd6}

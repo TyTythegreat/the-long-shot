@@ -24,6 +24,10 @@ const PARTY_GOALS=[
   r:'$6M and +5 reputation',give:w=>{const o=orgOf(w);o.treasury+=6;o.reputation+=5}},
  {id:'s25',n:'A major party',d:'Reach 25% national support',p:w=>hqStanding(w)/.25,
   r:'+5 reputation',give:w=>{orgOf(w).reputation+=5}},
+ {id:'pass',n:'Overtake a major party',d:'Poll ahead of the Democrats or the Republicans nationally',p:w=>{const q=natPoll(w);return q.P/Math.min(q.D,q.R)},
+  r:'Their donors start calling: $8M',give:w=>{orgOf(w).treasury+=8}},
+ {id:'realign',n:'Realignment',d:'Break a major party\'s coalition apart by staying ahead of it',p:w=>rlMaxE(w)+(RIV.some(p=>realignOf(w)[p].gone)?1:0),
+  r:'+10 reputation',give:w=>{orgOf(w).reputation+=10}},
  {id:'power',n:'In power',d:'Win the presidency, or a majority in the House or Senate',p:w=>{const c=powerCount(w);return w.offices.pres.holder.party==='P'||c.house.P>=218||c.senate.P>=51?1:0},
   r:'A place in history',give:()=>{}}];
 const goalsOf=w=>w.parties.P.goals||(w.parties.P.goals={});

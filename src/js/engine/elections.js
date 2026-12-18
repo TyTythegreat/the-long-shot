@@ -88,7 +88,8 @@ function worldRaceShares(r,w,p,o={}){const fc=o.fc||forecastFor(r.year,w),c=o.ct
  const L=(o.L!=null?o.L:fc.lean[r.st]||0)+(o.noise?gauss()*4:0),O=.02,D0=(1-O)*clamp(.5+L/200,.04,.96),R0=1-O-D0;
  let sh={t:0,d:D0,r:R0};
  if(o.contest){let T=(o.T!=null?o.T:partyT(r,w,c))*(o.noise?Math.max(.4,1+gauss()*.12):1);
-  const fR=partyFR(w),tR=softCap(T*fR,.62*R0),tD=softCap(T*(1-fR),.62*D0);sh={t:tR+tD,d:D0-tD,r:R0-tR}}
+  const fR=partyFR(w),rl=w.realign,eD=rl?rl.D.e:0,eR=rl?rl.R.e:0,tR=softCap(T*fR,rlTake(.62,eR)*R0),tD=softCap(T*(1-fR),rlTake(.62,eD)*D0);sh={t:tR+tD,d:D0-tD,r:R0-tR};
+  if(rl)sh=squeezeThird(sh,{D:eD,R:eR},fR)}
  for(const m of RACE_MODS.all())if(m.apply){const n=m.apply(sh,r,{w,world:true,ctx:c,contest:o.contest,p});if(n)sh=n}
  const tot=sh.t+sh.d+sh.r;for(const k in sh)sh[k]=Math.max(0,sh[k])/tot;return sh}
 

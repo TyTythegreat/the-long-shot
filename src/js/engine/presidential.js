@@ -69,7 +69,7 @@ function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,
   vol:Math.round(o.volunteers*.6+400+(vp.b.vol||0)),eth:0,N:n.N,st,dp:{},env:(opp.R.str-opp.D.str)*.8+gauss()*.8,bounce:{D:0,R:0},coopt:rivalCoopt(w),staff:{},queue:[],hist:[],news:[],
   mods:{cons:(A.cons||0)+(Y.cons||0)+winsBonus(w)+(n.inc?(apOf(w.offices.pres.holder)-50)*.0008:0),viab:0},prep:0,endorse:[],flags:{},evUsed:{},bank:{},bankN:0,tab:'state',mode:'proj',sel:n.home,debated:[],
   wid:w.id,cycle:{year:y,kind:'presidential'},lean:forecastFor(y,w).lean,house:houseControl(w),fed,nom:pp.nom};
- g.cap=partyCap(w);G=g;useLeans(g);g.sal=coreSal(g);g.eth=ethBase(g);g.hot=pickHot(g);g.shift={};g.bm={};g.lyd=A.lyd||0;
+ g.cap=partyCap(w);g.rl=rlCampaign(w);g.tire=presTire(w);G=g;useLeans(g);g.sal=coreSal(g);g.eth=ethBase(g);g.hot=pickHot(g);g.shift={};g.bm={};g.lyd=A.lyd||0;
  if(g.dna.arch==='region')for(const s of STATES)if(s.region===g.dna.region)st[s.ab].lc+=.08*(1-st[s.ab].lc);
  bump();computePolls(g);computePolls(g);g.hist.push({t:g.poll,d:g.pollD,r:g.pollR});
  const lines=STATES.filter(s=>st[s.ab].status==='on').length;
@@ -79,6 +79,9 @@ function campaignFromWorld(w,y,pp){const P=w.parties.P,o=orgOf(w),pf=P.platform,
 
 /* The national ceiling: a little more than twice the party's standing for a small party, closer to its
  standing as it grows (a presidential run brings exposure, but third parties fade by Election Day). */
+/* Time for a change: after two terms in the White House, voters tire of your party too (forecast.js does the same for the major parties). */
+function presTerms(w,party){let n=0;for(const x of w.history.filter(x=>x.kind==='presidential'&&!x.down&&x.winner).sort((a,b)=>b.year-a.year)){if(x.winner===party)n++;else break}return n}
+const presTire=w=>{const ph=w.offices.pres&&w.offices.pres.holder;return ph&&ph.party==='P'?Math.max(.85,1-.05*Math.max(0,presTerms(w,'P')-1)):1};   // read by shares() as g.tire
 function partyCap(w){const S=hqStanding(w),o=orgOf(w);return{n:+(.02+S*1.55).toFixed(4),ch:{...o.chapters}}}
 
 /* ===== Launching, running and taking over ===== */
@@ -122,7 +125,7 @@ function botTurn(g,pp){const S=STATES,t=g.turn,tset=new Set(pp.targets||[]);
 /* Run the party's campaign up to the end of this month; in November, count the votes. */
 function runPartyCampaign(w,rep){const h=w.hq,pp=h.pres;if(!pp||!pp.running||!G||G.cycle.year!==h.y)return;
  const until=new Date(h.y,h.m+1,1),a=AUTO,s=SILENT,d0=G.debated.length,p0=G.poll,t0=G.turn;AUTO=true;SILENT=true;
- G.cap=partyCap(w);
+ G.cap=partyCap(w);G.rl=rlCampaign(w);
  try{let guard=0;while(G.phase==='campaign'&&tStart(G.turn)<until&&guard++<20){botTurn(G,pp);endTurn()}}finally{AUTO=a;SILENT=s}
  if(G.turn>t0){const nd=G.debated.length-d0,dl=nd?` ${G.cand.name} was on the debate stage${nd>1?` ${nd} times`:''} this month.`:'';
   const line=`Campaign: ${G.cand.name} polls ${pct(G.poll)} (${pct(G.pollD)} D, ${pct(G.pollR)} R)${p0!=null?`, ${G.poll>=p0?'up':'down'} ${Math.abs((G.poll-p0)*100).toFixed(1)} pts`:''}.${dl}`;

@@ -192,7 +192,7 @@ const PARTY_EVENTS=[
    {t:`Offer ${surname(f.leader)} the vice-presidential slot`,h:'Unites the party behind the ticket',fx:()=>{pp.vpOpts.unshift({k:'fac',name:f.leader,title:`Leader of the party's ${T.s.toLowerCase()}`,home,b:{homeB:.04,eth:.06,vol:1500},d:`Unites the party: the ${T.s.toLowerCase()} campaign hard`});
      pp.vpOpts.length=Math.min(pp.vpOpts.length,5);pp.vp=0;f.mood=clamp(f.mood+14,0,100);o.unity+=4;return`${f.leader} accepts and will be ${surname(nom.name)}'s running mate.`}},
    {t:'Clear the field',h:'Party rules: no contest',fx:()=>{f.mood=clamp(f.mood-12,0,100);o.unity-=5;return`Party rules keep ${f.leader} off the ballot. The ${T.s.toLowerCase()} are furious.`}}]}}},
- {id:'defect',cool:12,wt:w=>defectReady(w)?clamp((hqStanding(w)-.15)*8,.2,1.2):0,make:w=>{const c=defectPick(w);if(!c)return null;const o=orgOf(w),P=w.parties.P,pt=c.pt,x=c.x,ab=x.st;
+ {id:'defect',cool:12,wt:w=>defectReady(w)?clamp((hqStanding(w)-.15)*8,.2,1.2)*(1+1.5*rlMaxE(w)):0,make:w=>{const c=defectPick(w);if(!c)return null;const o=orgOf(w),P=w.parties.P,pt=c.pt,x=c.x,ab=x.st;
   const n=c.house?1+(Math.random()<.3?1:0):1,who=c.house?`${n===1?'A':'Two'} ${PNAME[pt]} House member${n>1?'s':''} from ${SM[ab].name}`:`${honor(x)} ${x.holder.name} (${pt}) of ${SM[ab].name}`;
   const moodFx=k=>{for(const f of o.factions)if(!FTYPES[f.type].reform)f.mood=clamp(f.mood+k*(5-10*dist(f.t,PARTY[pt])),0,100)};
   const join=()=>{if(c.house){x.split[pt]-=n;x.split.P=(x.split.P||0)+n;x.control=controlOf(x.split)}

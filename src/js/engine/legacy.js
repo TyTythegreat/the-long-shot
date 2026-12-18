@@ -27,6 +27,7 @@ const LEGACY_ACH=[
  {id:'gov5',t:2,n:'Statehouse power',d:'Hold 5 governorships',chk:w=>powerCount(w).governor.P>=5},
  {id:'fifty',t:2,n:'Coast to coast',d:'Build a chapter of 40 or more in every state',chk:w=>STATES.every(s=>s.ab==='DC'||(orgOf(w).chapters[s.ab]||0)>=40)},
  {id:'major',t:2,n:'A major party',d:'Hold more House seats than the Democrats or the Republicans',chk:w=>{const c=powerCount(w).house;return c.P>Math.min(c.D,c.R)}},
+ {id:'whig',t:3,n:'Realignment',d:'Break apart the Democrats or the Republicans, as the Republicans did to the Whigs',chk:w=>!!w.realign&&RIV.some(p=>w.realign[p].gone)},
  {id:'wh',t:3,n:'The White House',d:'Win the presidency',chk:w=>presWins(w)>0||(w.offices.pres.holder&&w.offices.pres.holder.party==='P')},
  {id:'reelect',t:3,n:'Four more years',d:'Win the presidency twice',chk:w=>presWins(w)>=2},
  {id:'landslide',t:3,n:'Landslide',d:'Win 400 electoral votes',chk:w=>presRecs(w).some(h=>h.ev.t>=400)},

@@ -27,7 +27,7 @@ function play(cfg){
     if(G.money>40)L.enqueue({a:'natads',cost:12});
     L.endTurn();snaps.push(strip(G));
   }
-  L.computeFinal();snaps.push(JSON.stringify(G.res));
+  L.computeFinal();snaps.push(JSON.stringify(G.res,(k,v)=>k==='fd'||k==='fr'?undefined:v));   // fd/fr: votes taken from each party, recorded since the realignment update
   return snaps;
 }
 (async()=>{

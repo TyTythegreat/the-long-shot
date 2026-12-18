@@ -39,8 +39,11 @@ function recordElection(g,o){const w=ensureWorld(g),r=g.res;
   pv:{...r.pv},ev:{...r.ev},winner:PKEY[o.winner],house:!!g.cg,goal:{id:goalOf(g).id,met:!!o.goalMet},
   won:ENT.filter(e=>r.ent[e.id].win==='t').map(e=>e.id),
   share:Object.fromEntries(STATES.map(s=>[s.ab,+r.ent[s.ab].t.toFixed(4)]))};
- rec.dr={};for(const e of ENT){const x=r.ent[e.id];if(x&&x.d+x.r>0)rec.dr[e.id]=+((x.d-x.r)/(x.d+x.r)*100).toFixed(2)}
- rec.natDR=+((r.pv.d-r.pv.r)/(r.pv.d+r.pv.r)*100).toFixed(2);
+ /* The two parties' margin as if your voters went back where they came from (fd, fr: the votes you took from each).
+  Otherwise the party you drew from would look permanently weaker, and the other would win every election after. */
+ const two=x=>({d:x.d+(x.fd||0),r:x.r+(x.fr||0)});
+ rec.dr={};for(const e of ENT){const x=r.ent[e.id];if(!x)continue;const t=two(x);if(t.d+t.r>0)rec.dr[e.id]=+((t.d-t.r)/(t.d+t.r)*100).toFixed(2)}
+ {let nd=0,nr=0;for(const s of STATES){const x=r.ent[s.ab];if(!x)continue;const t=two(x);nd+=t.d*s.votes;nr+=t.r*s.votes}rec.natDR=+((nd-nr)/(nd+nr||1)*100).toFixed(2)}
  w.history.push(rec);
  const P=w.parties.P;P.history.push(rec.year);
  P.org.fedFunding=r.pv.t>=PARTY_RULES.fedFundingShare;

@@ -30,7 +30,7 @@
   "engine/founding.js",
   "engine/office.js",
   "engine/party.js",
-  "engine/rivals.js",
+  "engine/rivals.js", "engine/realign.js",
   "engine/census.js",
   "engine/legacy.js", "engine/goals.js",
   "ui/modals.js",

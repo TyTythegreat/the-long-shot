@@ -23,7 +23,9 @@ function baseLean(w=W){const rec=w&&w.history.filter(h=>h.dr).slice(-1)[0];
 /* National mood for a year, in points toward Democrats. Drawn once per year and kept in W.mood. */
 function moodFor(y,w=W){w.mood=w.mood||{};if(w.mood[y]!=null)return w.mood[y];
  const kind=electionKind(y),h=w.offices.pres&&w.offices.pres.holder,pp=h&&h.party;
- const pen=MOOD_PENALTY[kind]*(kind==='presidential'?.5:1);
+ /* Time for a change: after two terms in the White House a party usually pays for it at the next presidential election. */
+ let terms=1;if(kind==='presidential'&&pp){const ps=w.history.filter(x=>x.kind==='presidential'&&!x.down&&x.year<y&&x.winner).sort((a,b)=>b.year-a.year);terms=0;for(const x of ps){if(x.winner===pp)terms++;else break}terms=Math.max(1,terms)}
+ const pen=MOOD_PENALTY[kind]*(kind==='presidential'?.5:1)+(kind==='presidential'?Math.min(7,3.5*(terms-1)):0);
  const m=(pp==='D'?-pen:pp==='R'?pen:0)+gauss()*MOOD_SD[kind];
  return w.mood[y]=+m.toFixed(2)}
 

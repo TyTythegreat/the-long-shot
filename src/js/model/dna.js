@@ -85,7 +85,7 @@ function shares(e,g,mode){
  const R0=e.r/100+sw/200,D0=e.d/100-sw/200,O0=Math.max(.008,1-R0-D0);
  const aw=1-(1-g.N)*(1-x.lc);
  let v=viab(g);if(RCV.has(s.ab))v=.5+.5*v;
- let T=aw*consid(e,g)*v*consolidate(g);const raw=T;
+ let T=aw*consid(e,g)*v*consolidate(g)*(g.tire||1);const raw=T;   // g.tire: time for a change, after your party has held the White House two terms
  if(fin){
   const gotv=x.fo?(g.staff.field?.07:.05):0;
   T*=(.84+.16*v)*(1+gotv);
@@ -100,9 +100,10 @@ function shares(e,g,mode){
  /* Partisan floor: roughly half of each party's voters are loyalists who will not leave it for anyone,
   so the share you can take from a party flattens out well before it collapses.
   A party close to one side can win over much more of that side's wing, as Sanders did in Vermont. */
- const k=DIFF[g.diff].loyal,rc=partyReach(g),kR=k+.85*Math.max(0,rc.R-rc.D),kD=k+.85*Math.max(0,rc.D-rc.R);
+ const k=DIFF[g.diff].loyal,rc=partyReach(g),rl=g.rl;let kR=k+.85*Math.max(0,rc.R-rc.D),kD=k+.85*Math.max(0,rc.D-rc.R);
+ if(rl){kR=rlTake(kR,rl.R);kD=rlTake(kD,rl.D)}   // a party coming apart can't hold its loyalists (engine/realign.js)
  const tR=softCap(rest*fR,kR*R0),tD=softCap(rest*(1-fR),kD*D0);T=fo+tR+tD;
- return{t:T,d:D0-tD,r:R0-tR,o:O0-fo,fr:tR,fd:tD,raw}}
+ const out={t:T,d:D0-tD,r:R0-tR,o:O0-fo,fr:tR,fd:tD,raw};return rl?squeezeThird(out,rl,fR):out}
 /* How much of each party's coalition sits near you: the more of it you reach, the more of its voters you can win. */
 function partyReach(g){const c=cacheOf(g);if(c._rc)return c._rc;const K=blocK(g),nw=natBW();let r=0,rw=0,d=0,dw=0;BLOCS.forEach((b,i)=>{const a=K[i].a,v=K[i].v;r+=nw[i]*(1-b.pd)*v*a;rw+=nw[i]*(1-b.pd)*v;d+=nw[i]*b.pd*v*a;dw+=nw[i]*b.pd*v});return c._rc={R:r/rw,D:d/dw}}
 /* A campaign launched by a party you built is held under a ceiling in each state: the party's national
@@ -112,7 +113,7 @@ const capFactor=ch=>.45+1.05*(ch||0)/100;
 const strengthCap=(g,ab)=>g.cap.n*capFactor(g.cap.ch[ab])*(ab===g.cand.home?1.3:1);
 const softCap=(w,c)=>c<=0?0:w/Math.pow(1+Math.pow(w/c,4),1/4);
 /* "Stop them" effect: once you lead the national race, both parties' voters consolidate against you. */
-const consolidate=g=>{const p=g.poll||0,lead=p-Math.max(g.pollD||0,g.pollR||0);return lead>-.04?clamp(1-.9*Math.max(0,p-.25),.78,1):1};
+const consolidate=g=>{const p=g.poll||0,lead=p-Math.max(g.pollD||0,g.pollR||0),E=g.rl?Math.max(g.rl.D,g.rl.R):0;return lead>-.04?clamp(1-.9*Math.max(0,p-.25)*(1-.7*E),.78,1):1};   // fades once a major party is breaking apart
 function computePolls(g){
  const acc=g.staff.poll?.012:.025;let V=0,T=0,Dd=0,Rr=0,FD=0,FR=0;g.raw={};
  for(const e of ENT){const x=shares(e,g);g.raw[e.id]=x.raw;

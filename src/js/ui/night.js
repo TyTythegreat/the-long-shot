@@ -4,7 +4,7 @@ function computeFinal(){
  const g=G,err={sw:gauss()*2.2,nat:gauss()*.03-.01,reg:{},st:{}};
  for(const r of Object.keys(REGION))err.reg[r]=gauss()*.025;for(const e of ENT)err.st[e.id]=gauss()*.02;
  g.fin={err};const ent={},ev={t:0,d:0,r:0};let V=0,pv={t:0,d:0,r:0,o:0};
- for(const e of ENT){const x=shares(e,g,'final');const win=x.t>x.d&&x.t>x.r?'t':x.d>x.r?'d':'r';ent[e.id]={t:x.t,d:x.d,r:x.r,o:x.o,win};ev[win]+=e.ev;
+ for(const e of ENT){const x=shares(e,g,'final');const win=x.t>x.d&&x.t>x.r?'t':x.d>x.r?'d':'r';ent[e.id]={t:x.t,d:x.d,r:x.r,o:x.o,fd:x.fd,fr:x.fr,win};ev[win]+=e.ev;
   if(!e.dist){V+=e.votes;pv.t+=x.t*e.votes;pv.d+=x.d*e.votes;pv.r+=x.r*e.votes;pv.o+=x.o*e.votes}}
  for(const k in pv)pv[k]/=V;g.res={ent,ev,pv,V};delete g.fin;Hooks.emit('election:computed',g)}
 function startNight(opts={}){

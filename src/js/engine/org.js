@@ -39,10 +39,11 @@ function hqStart(g=G){const w=ensureWorld(g);w.diff=w.diff||g.diff||'normal';if(
 function standingParts(w=W){const o=orgOf(w),pf=w.parties.P.platform,iss=ISSUES.filter(is=>!(pf.dodge&&pf.dodge[is.id]));
  const app=iss.length?sum(iss.map(is=>natSup(optOf(pf,is.id))))/iss.length/50:1;
  /* Being known only counts in full once there is an organization behind the name. */
- const reach=chapterReach(o),p={base:.012,name:.24*o.N*(.4+o.reputation/125)*app*(.65+.35*Math.min(1,reach/30)),ground:reach/100*.14,office:officeBonus(w)};
- const raw0=p.base+p.name+p.ground+p.office,raw=raw0*(1-splinterHit(w))*(1-rivalSqueeze(w))*(1+rivalBoost(w));
- const total=clamp(raw>.33?.33+(raw-.33)*.5:raw,.01,.45),k=total/raw0;   // above a third of the country, each point is harder to win
- return{base:p.base*k,name:p.name*k,ground:p.ground*k,office:p.office*k,total,app}}
+ const reach=chapterReach(o),rl=w.realign,p={base:.012,name:.24*o.N*(.4+o.reputation/125)*app*(.65+.35*Math.min(1,reach/30)),ground:reach/100*.14,office:officeBonus(w),
+  realign:rl?RIV.reduce((a,q)=>a+rl[q].e*rlProx(w,q),0)*.09:0};   // voters inherited from a major party coming apart
+ const E=rl?Math.max(rl.D.e,rl.R.e):0,knee=.33+.12*E,raw0=p.base+p.name+p.ground+p.office+p.realign,raw=raw0*(1-splinterHit(w))*(1-rivalSqueeze(w))*(1+rivalBoost(w));
+ const total=clamp(raw>knee?knee+(raw-knee)*.5:raw,.01,.45+.1*E),k=total/raw0;   // above a third of the country each point is harder to win, until a major party breaks apart
+ return{base:p.base*k,name:p.name*k,ground:p.ground*k,office:p.office*k,realign:p.realign*k,total,app}}
 function hqStanding(w=W){return standingParts(w).total}
 /* The best a presidential run could do if the election were today: the ceiling in every state, weighted by votes. */
 function presCeiling(w=W){const c=partyCap(w);let t=0,v=0;const by=[];
@@ -148,7 +149,7 @@ function hqEndMonth(){if(hqBusy||!W||W.stage!=='hq')return;hqBusy=true;
 /* At most one surprise a month. Priority events (a walkout, a new Congress choosing a Speaker) always run;
  otherwise there is an EVENT_P chance of one event, drawn by weight from the office, party, rival and HQ pools. */
 const EVENT_P=.55,HQ_P=.4,HQ_EV_COOL=24;
-function monthEvents(w){const pri=[];if(w.census&&w.census.show)pri.push(censusEvent);if(hasOffice(w)&&officePri(w))pri.push(officeEvent);if(partyPri(w))pri.push(partyEvent);
+function monthEvents(w){const pri=[];if(w.census&&w.census.show)pri.push(censusEvent);if(w.realign&&w.realign.show)pri.push(realignEvent);if(hasOffice(w)&&officePri(w))pri.push(officeEvent);if(partyPri(w))pri.push(partyEvent);
  if(pri.length||Math.random()>=EVENT_P)return pri;
  const opts=[[HQ_P,hqEvent],[PARTY_P,partyEvent]];if(hasOffice(w))opts.push([OFFICE_P,officeEvent]);const rw=rivalWeight(w);if(rw)opts.push([rw,rivalEvent]);
  let r=Math.random()*sum(opts.map(o=>o[0]));for(const[p,f]of opts)if((r-=p)<0)return[f];return[opts[0][1]]}
